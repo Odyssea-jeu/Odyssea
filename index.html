@@ -1065,7 +1065,7 @@ const pubDip=D=>D?{share:D.share,recv:D.recv,pass:D.pass,passIn:D.passIn,air:D.a
 const CMDS={};
 /* ---------- Requests between two human players (trade, alliance, peace, agreement asked): the other player accepts or refuses. */
 const reqs=()=>(GS.req??=[]);
-const HUMSAY="Avec un joueur, ce n'est pas encore possible : passe par un échange.";
+const AINO="L'IA ne vend pas de troupes et n'en envoie pas : tu peux seulement lui en vendre ou lui en envoyer.";
 function reqAdd(to,k,a,txt){const me=myCode();if(!isHum(to)||to===me)return false;if(reqs().some(r=>r.from===me&&r.to===to&&r.k===k)){toast("Une demande de ce type attend déjà sa réponse.");return false}
   reqs().push({id:(GS.rseq=(GS.rseq||0)+1),from:me,to,k,a,t:GS.t,txt});const m=`Demande envoyée à ${COUNTRY_NAME(to)} : ${txt}.`;toast(m);dlog(m);
   const n=`${COUNTRY_NAME(me)} te propose : ${txt}. Réponds depuis Diplomatie.`;asCtx(to,()=>dlog(n));toastFor(to,n);saveGS();return true}
@@ -1079,6 +1079,20 @@ function reqDo(r){const{from,to,a}=r,F=SL(from),T=SL(to),fn=COUNTRY_NAME(from),t
   if(r.k==="ally"){const bad=alliesOf(to).find(x=>atWar(from,x))||alliesOf(from).find(x=>atWar(to,x));if(bad)return"Vous êtes dans des camps opposés.";
     const al=allyOf(from,to);setAlly(from,to,{t:a.t,since:al?.since??GS.t});news("dip",al?`L'alliance entre ${fn} et ${tn} devient ${ALT[a.t]}.`:`${fn} et ${tn} signent une alliance ${ALT[a.t]}.`);return null}
   if(r.k==="peace"){if(!warOf(from,to))return"Vous n'êtes plus en guerre.";endWar(from,to);news("dip",`Paix signée entre ${fn} et ${tn}.`);return null}
+  /* troops: taken from the armies at the moment of the agreement; the units travel to the buyer's capital */
+  const idle=u=>!u.fight&&!u.path.length&&!u.end;
+  const take=(c,ids)=>{const U=ids.map(id=>GS.units.find(u=>u.id===id&&u.o===c&&idle(u)));if(U.some(u=>!u))return null;GS.units=GS.units.filter(u=>!U.includes(u));return U.flatMap(u=>u.k)};
+  const takeType=(c,t,n)=>{const out=[];for(const u of GS.units){if(u.o!==c||!idle(u)||out.length>=n)continue;u.k=u.k.filter(x=>{if(out.length<n&&x.t===t&&!x.v){out.push(x);return false}return true})}
+    if(out.length<n){return null}GS.units=GS.units.filter(u=>u.k.length);return out};
+  const pay=(P,Q,v)=>{if((P.stock.d||0)<v)return false;P.stock.d-=v;Q.stock.d+=v;return true};
+  if(r.k==="sell"){if((T.stock.d||0)<a.price)return`${tn} n'a plus assez de $.`;const k=take(from,a.ids);if(!k)return`Les troupes proposées ne sont plus disponibles (déplacées, au combat ou perdues).`;
+    pay(T,F,a.price);depart(k,to,from,false,"sale");PRCM={};return null}
+  if(r.k==="buy"){if((F.stock.d||0)<a.price)return`${fn} n'a plus assez de $.`;const k=takeType(to,a.t,a.n);if(!k)return`Tu n'as pas ${a.n} ${UT[a.t]?.n||a.t} au repos à vendre.`;
+    pay(F,T,a.price);depart(k,from,to,false,"sale");PRCM={};return null}
+  if(r.k==="vol"){const n=a.n||0;if(a.kind==="merc"&&(T.stock.d||0)<a.price*n)return`Tu n'as plus assez de $ pour payer ces mercenaires.`;const k=take(from,a.ids);if(!k)return`Les troupes proposées ne sont plus disponibles.`;
+    for(const x of k){x.v=from;x.vk=a.kind}if(a.kind==="merc")pay(T,F,a.price*k.length);depart(k,to,from,false,a.kind);PRCM={};return null}
+  if(r.k==="askvol"){if(a.kind==="merc"&&(F.stock.d||0)<a.n*MERC)return`${fn} n'a plus assez de $.`;const k=takeType(to,"inf",a.n);if(!k)return`Tu n'as pas ${a.n} unités d'infanterie au repos à envoyer.`;
+    for(const x of k){x.v=to;x.vk=a.kind}if(a.kind==="merc")pay(F,T,a.n*MERC);depart(k,from,to,false,a.kind);PRCM={};return null}
   if(r.k==="ask"){const ag=AG[a.g];if(!ag)return"?";((T.dip??={})[ag[0]]??={})[from]=true;((F.dip??={})[ag[1]]??={})[to]=true;return null}
   return"?"}
 /* orders given on the map; grp: the other armies of the group (ids) */
@@ -1851,7 +1865,8 @@ function volExtra(c){const me=myCode(),mineThere=GS.units.reduce((n,u)=>n+(u.o==
   return tr+(btn?`<li><span><small class="mut">Les troupes rappelées ou renvoyées quittent la carte et réapparaissent dans la capitale de leur pays après le voyage.</small></span><span class="mkb">${btn}</span></li>`:"")}
 function sendVol(c){const me=myCode(),cn=COUNTRY_NAME(c),A=volArmies().filter(u=>VS.pick.has(u.id)),n=A.reduce((s,u)=>s+u.k.length,0),merc=VS.kind==="merc";
   if(!n)return;if(merc&&embOf(c)){toast(embMsg(c));return}if(n>VOLMAX-volOut(me)){toast(`Limite atteinte : ${VOLMAX} unités à l'étranger au plus.`);return}
-  const price=merc?Math.max(0,+(VS.price??$("vprice")?.value)||0):0;VS.price=null;if(merc&&isHum(c)){toast(HUMSAY);return}
+  const price=merc?Math.max(0,+(VS.price??$("vprice")?.value)||0):0;VS.price=null;
+  if(isHum(c)){if(capNow(c)<0){toast(`${cn} n'a plus de territoire.`);return}reqAdd(c,"vol",{ids:A.map(u=>u.id),n,kind:merc?"merc":"vol",price},`envoi de ${n} unité${n>1?"s":""} de ${COUNTRY_NAME(me)} à ${cn}, en ${merc?`mercenaires à ${price} $ l'unité`:"volontaires"} (${A.map(comp).join(" ; ")})`);VS.pick.clear();return}
   if(merc&&price>MERC+100){toast(`${cn} refuse : ${price} $ par unité, c'est trop cher (au plus ${MERC+100} $).`);dlog(`${cn} refuse tes mercenaires à ${price} $ l'unité.`);return}
   if(capNow(c)<0){toast(`${cn} n'a plus de territoire.`);return}
   for(const u of A){for(const x of u.k){x.v=me;x.vk=merc?"merc":"vol"}depart(u.k,c,me,false,merc?"merc":"vol");if(state.selU===u.id)state.selU=null}
@@ -1859,7 +1874,9 @@ function sendVol(c){const me=myCode(),cn=COUNTRY_NAME(c),A=volArmies().filter(u=
   if(merc){GS.stock.d+=price*n;ach("merc",n)}PRCM={};VS.pick.clear();
   const msg=`${COUNTRY_NAME(me)} envoie ${n} unité${n>1?"s":""} de ${merc?"mercenaires":"volontaires"} à ${cn}.`;news("dip",msg);dlog(msg);toast(`${msg} Arrivée prévue ${whenTxt(GS.transit.at(-1).at)}.`+(merc?` Tu reçois ${(price*n).toLocaleString("fr-FR")} $.`:""));saveGS();drawUnits();drawRbar();renderCard()}
 function askVol(c){const me=myCode(),cn=COUNTRY_NAME(c),merc=VS.kind==="merc",n=Math.max(1,Math.min(VOLMAX-volOut(c),Math.round(+(VS.askN??$("vn")?.value)||1)));VS.n=n;VS.askN=null;
-  if(isHum(c)){toast(HUMSAY);return}
+  if(!isHum(c)){toast(AINO);return}
+  if(merc&&GS.stock.d<n*MERC){toast(`Il te faut ${(n*MERC).toLocaleString("fr-FR")} $ pour payer ces mercenaires.`);return}
+  reqAdd(c,"askvol",{n,kind:merc?"merc":"vol"},`envoi de ${n} unité${n>1?"s":""} d'infanterie de ${cn} à ${COUNTRY_NAME(me)}, en ${merc?`mercenaires (${(n*MERC).toLocaleString("fr-FR")} $ payés par ${COUNTRY_NAME(me)})`:"volontaires"}`);VS.pick?.clear?.();return
   if(VOLMAX-volOut(c)<=0){toast(`${cn} a déjà ${VOLMAX} unités à l'étranger.`);return}
   if(merc&&embOf(c)){toast(embMsg(c));return}
   if(!merc&&!warsOf(me).length){toast(`${cn} refuse : il n'envoie des volontaires qu'à un pays en guerre.`);dlog(`${cn} refuse d'envoyer des volontaires.`);return}
@@ -1888,25 +1905,27 @@ function saleHTML(){const c=SV.with,cn=esc(COUNTRY_NAME(c)),me=myCode();
     <div class="row"><button class="g" data-pc="sback">Annuler</button><button class="p" data-pc="ssell" ${n?"":"disabled"}>Vendre ${n||""} unité${n>1?"s":""}</button></div>`}
   const L=sellLv(c),T=saleTypes(c);if(!T.includes(SV.t))SV.t="inf";const p=buyPrice(SV.t,L);
   return`<div class="phead"><h3>Acheter des troupes à ${cn}</h3><button class="g x" data-pc="sback" aria-label="Retour">←</button></div>
-  <p class="mut" style="margin:0;font-size:14px">${cn} te vend des unités neuves au niveau ${L}, celui de ses propres troupes. Elles voyagent ${Math.round(travelH(c,me)/24*10)/10} jours de jeu, puis apparaissent dans ta capitale (les navires au large) et sont à toi pour de bon. Prix : 130 % de leur valeur, payé à la commande. Un pays en guerre ne vend pas ses troupes. Tu peux acheter ${TRLIM} unités par jour : encore ${trLeft("buy")} aujourd'hui.</p>
+  <p class="mut" style="margin:0;font-size:14px">${isHum(c)?`${cn} reçoit ta demande et peut l'accepter : les unités sont prises dans ses armées au repos. `:""}${cn} te vend des unités neuves au niveau ${L}, celui de ses propres troupes. Elles voyagent ${Math.round(travelH(c,me)/24*10)/10} jours de jeu, puis apparaissent dans ta capitale (les navires au large) et sont à toi pour de bon. Prix : 130 % de leur valeur, payé à la commande. Un pays en guerre ne vend pas ses troupes. Tu peux acheter ${TRLIM} unités par jour : encore ${trLeft("buy")} aujourd'hui.</p>
   <div class="tgrid" style="margin-top:12px"><label class="lbl">Type d'unité<select id="sbt">${T.map(t=>`<option value="${t}" ${t===SV.t?"selected":""}>${esc(UT[t].n)} · ${buyPrice(t,L).toLocaleString("fr-FR")} $</option>`).join("")}</select></label><label class="lbl">Nombre<input type="number" id="sbn" min="1" step="1" value="${SV.n}"></label></div>
   <p class="mut" id="sbtot" style="margin:8px 0 0">Total : ${(p*SV.n).toLocaleString("fr-FR")} $ · tu as ${Math.floor(GS.stock.d).toLocaleString("fr-FR")} $</p>
   <div class="row"><button class="g" data-pc="sback">Annuler</button><button class="p" data-pc="sbuy">Commander</button></div>`}
 function sellTroops(c){const me=myCode(),cn=COUNTRY_NAME(c),A=volArmies().filter(u=>SV.pick.has(u.id)),n=A.reduce((s,u)=>s+u.k.length,0);if(!n)return false;
   if(n>trLeft("sell")){toast(`Tu ne peux plus vendre que ${trLeft("sell")} unité(s) aujourd'hui (${TRLIM} par jour).`);return false}
-  const val=A.reduce((s,u)=>s+u.k.reduce((t,x)=>t+uvalue(x),0),0),price=Math.max(0,Math.round(+(SV.price??$("sprice")?.value)||0));SV.price=null;if(isHum(c)){toast(HUMSAY);return false}
+  const val=A.reduce((s,u)=>s+u.k.reduce((t,x)=>t+uvalue(x),0),0),price=Math.max(0,Math.round(+(SV.price??$("sprice")?.value)||0));SV.price=null;
+  if(isHum(c)){if(capNow(c)<0){toast(`${cn} n'a plus de territoire.`);return false}const ok=reqAdd(c,"sell",{ids:A.map(u=>u.id),price},`vente de ${n} unité${n>1?"s":""} (${A.map(comp).join(" ; ")}) de ${COUNTRY_NAME(me)} à ${cn} pour ${price.toLocaleString("fr-FR")} $`);if(ok){SV.pick.clear();SV.pe=false;GS.trl.s+=n}return ok}
   if(capNow(c)<0){toast(`${cn} n'a plus de territoire.`);return false}
   if(price>val*1.2){const m=`${cn} refuse : ${price.toLocaleString("fr-FR")} $, c'est trop cher (au plus ${Math.floor(val*1.2).toLocaleString("fr-FR")} $).`;toast(m);dlog(m);return false}
   for(const u of A){depart(u.k,c,me,false,"sale");if(state.selU===u.id)state.selU=null}
   GS.units=GS.units.filter(u=>!A.includes(u));GS.stock.d+=price;PRCM={};SV.pick.clear();SV.pe=false;GS.trl.s+=n;
   const msg=`Tu vends ${n} unité${n>1?"s":""} à ${cn} pour ${price.toLocaleString("fr-FR")} $.`;dlog(msg);hist("evt",msg);toast(`${msg} Arrivée chez ${cn} ${whenTxt(GS.transit.at(-1).at)}.`);saveGS();drawUnits();drawRbar();renderCard();return true}
-function buyTroops(c){const me=myCode(),cn=COUNTRY_NAME(c),L=sellLv(c),t=SV.t,n=Math.max(1,Math.round(+(SV.buyN??$("sbn")?.value)||1)),tot=buyPrice(t,L)*n;SV.n=n;SV.buyN=null;if(isHum(c)){toast(HUMSAY);return false}
+function buyTroops(c){const me=myCode(),cn=COUNTRY_NAME(c),L=sellLv(c),t=SV.t,n=Math.max(1,Math.round(+(SV.buyN??$("sbn")?.value)||1)),tot=buyPrice(t,L)*n;SV.n=n;SV.buyN=null;if(!isHum(c)){toast(AINO);return false}
   if(!saleTypes(c).includes(t))return false;
   if(n>trLeft("buy")){toast(`Tu ne peux plus acheter que ${trLeft("buy")} unité(s) aujourd'hui (${TRLIM} par jour).`);return false}
   if(warsOf(c).length){const m=`${cn} refuse : il est en guerre et garde toutes ses troupes.`;toast(m);dlog(m);return false}
   const fa=alliesOf(c).find(x=>atWar(me,x));if(fa){const m=`${cn} refuse : il ne vend pas de troupes à l'ennemi de son allié ${COUNTRY_NAME(fa)}.`;toast(m);dlog(m);return false}
   if(capNow(me)<0){toast("Tu n'as plus de territoire pour recevoir ces troupes.");return false}
   if(GS.stock.d<tot){toast(`Il te faut ${tot.toLocaleString("fr-FR")} $ pour cette commande.`);return false}
+  if(isHum(c)){const ok=reqAdd(c,"buy",{t,n,price:tot},`achat de ${n} × ${UT[t].n} par ${COUNTRY_NAME(me)} à ${cn} pour ${tot.toLocaleString("fr-FR")} $ (unités prises dans les armées au repos de ${cn})`);if(ok)GS.trl.b+=n;return ok}
   const k=[];for(let j=0;j<n;j++)k.push({t,hp:UT[t].hp*lf(L),l:L});depart(k,me,c,false,"sale");GS.stock.d-=tot;PRCM={};GS.trl.b+=n;
   const msg=`Tu achètes ${n} × ${UT[t].n} (niveau ${L}) à ${cn} pour ${tot.toLocaleString("fr-FR")} $.`;dlog(msg);hist("evt",msg);toast(`${msg} Arrivée ${whenTxt(GS.transit.at(-1).at)}.`);saveGS();drawRbar();return true}
 function warHTML(){const c=WP.with,cn=COUNTRY_NAME(c),d0=today(),h0=Math.floor(GS.t%24);
@@ -1949,8 +1968,8 @@ function countryHTML(c){const D=dipState(),me=myCode(),x=nations().find(n=>n.c==
   ${w?sec("Accords","<li><span><small class=\"mut\">Les accords sont rompus pendant la guerre.</small></span></li>"):sec("Accords",agHTML(c))}
   ${sec("Commerce",`<li><span><b>Échange</b><small class="mut">${!w&&embOf(c)?esc(embMsg(c)):"Ressources et territoires, sans limite"}</small></span><span class="mkb"><button data-tr="${c}" ${!w&&embOf(c)?"disabled":""}>Échanger</button></span></li>
   ${w?"":`<li><span><b>Embargo</b><small class="mut">${D.emb[c]?`Tu imposes un embargo à ${esc(COUNTRY_NAME(c))}`:embOf(c)?esc(embMsg(c)):"Aucun embargo"} · un embargo bloque le commerce, la vente de troupes et les mercenaires</small></span><span class="mkb"><button data-em="${c}" class="${D.emb[c]?"on":""}" aria-pressed="${!!D.emb[c]}">${D.emb[c]?"Lever l'embargo":"Imposer un embargo"}</button></span></li>`}`)}
-  ${w?"":sec("Troupes",`<li><span><b>Volontaires et mercenaires</b><small class="mut">Tu as ${volOut(me)} / ${VOLMAX} unités à l'étranger · ${esc(COUNTRY_NAME(c))} en a ${volOut(c)} / ${VOLMAX}</small></span><span class="mkb"><button data-vs="${c}">Envoyer des troupes…</button><button data-vr="${c}">Demander des troupes…</button></span></li>${volExtra(c)}
-  <li><span><b>Achat et vente de troupes</b><small class="mut">Les unités vendues changent de pays pour de bon et gardent leur niveau</small></span><span class="mkb"><button data-sv="${c}" ${embOf(c)?"disabled":""}>Vendre des troupes…</button><button data-sb="${c}" ${embOf(c)?"disabled":""}>Acheter des troupes…</button></span></li>`)}
+  ${w?"":sec("Troupes",`<li><span><b>Volontaires et mercenaires</b><small class="mut">Tu as ${volOut(me)} / ${VOLMAX} unités à l'étranger · ${esc(COUNTRY_NAME(c))} en a ${volOut(c)} / ${VOLMAX}</small></span><span class="mkb"><button data-vs="${c}">Envoyer des troupes…</button>${isHum(c)?`<button data-vr="${c}">Demander des troupes…</button>`:""}</span></li>${volExtra(c)}
+  <li><span><b>Achat et vente de troupes</b><small class="mut">Les unités vendues changent de pays pour de bon et gardent leur niveau</small></span><span class="mkb"><button data-sv="${c}" ${embOf(c)?"disabled":""}>Vendre des troupes…</button>${isHum(c)?`<button data-sb="${c}" ${embOf(c)?"disabled":""}>Acheter des troupes…</button>`:""}</span></li>`)}
   ${sec("Espionnage",`<li><span><b>Espions</b><small class="mut">${spyState().m.filter(m=>m.c===c).length} espion(s) en mission dans ce pays</small></span><span class="mkb"><button data-dsp="${c}">Envoyer un espion…</button></span></li>`)}`}
 const pval=i=>PV[i].f&4?2000:300+PV[i].res.reduce((s,[t,v])=>s+(t==="d"?v*5:v*PRICE[t]*8),0);
 const rval=o=>Object.entries(o).reduce((s,[t,v])=>s+Math.floor(+v||0)*(t==="d"?1:mktAvg(t)),0);
@@ -3016,7 +3035,10 @@ wBrief(["Volontaires : prêtés gratuitement. Mercenaires : payés par le pays q
 <h3>Le voyage</h3>
 <p>Les troupes ne se téléportent pas : elles quittent la carte et voyagent <b>2 jours, plus 1 jour par 1 200 km</b> entre les deux capitales, puis apparaissent dans la capitale du pays qui les reçoit. Le retour se fait de la même façon. La technologie Logistique raccourcit le voyage.</p>
 <h3>Vendre des troupes</h3>
-<p>Une unité vendue appartient définitivement à l'acheteur, avec son niveau. Elle voyage comme un volontaire, mais ne compte pas dans la limite des unités à l'étranger. Chaque pays peut vendre <b>10 unités</b> et en acheter <b>10</b> par jour réel (heure de Paris).</p>`+
+<p>Une unité vendue appartient définitivement à l'acheteur, avec son niveau. Elle voyage comme un volontaire, mais ne compte pas dans la limite des unités à l'étranger. Chaque pays peut vendre <b>10 unités</b> et en acheter <b>10</b> par jour réel (heure de Paris).</p>
+  <h3>Avec un joueur ou avec l'IA</h3>
+  <p>Entre deux joueurs, chaque proposition (vente, achat, volontaires, mercenaires) arrive comme une <b>demande</b> dans la Diplomatie de l'autre joueur, qui l'accepte ou la refuse. L'argent est payé et les troupes partent au moment où il accepte. Pour un achat, les unités sont prises dans les armées au repos du vendeur.</p>
+  <p>L'IA, elle, ne vend pas de troupes et n'en envoie pas : tu peux seulement lui vendre des unités ou lui envoyer des volontaires et des mercenaires.</p>`+
 wWarn("Un embargo entre deux pays bloque le commerce, les ventes de troupes et les mercenaires.")},
 
 {t:"Factions, doctrines et pays",s:"Les bonus et malus de ton camp, de ta doctrine et de ton pays.",f:()=>
