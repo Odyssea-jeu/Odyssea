@@ -3230,7 +3230,7 @@ async function refreshGames(){const[{data:G},{data:P},{data:K}]=await Promise.al
     SB.from("game_players").select("game_id,user_id,pays,stats"),SB.from("game_kicks").select("game_id,user_id,pays")]);
   GROWS=G||[];KICKS=K||[];GPL=P||[];GAMES.length=0;
   for(const g of GROWS){const pris={};for(const x of(P||[]).filter(x=>x.game_id===g.id))pris[x.pays]=PROF.find(a=>a.id===x.user_id)?.pseudo||"?";const c=g.config||{};
-    GAMES.push({id:g.id,nom:g.nom,carte:"1939 · "+(c.max||30)+" joueurs",statut:g.statut,jour:Math.max(1,Math.floor((Date.now()-Date.parse(g.created_at))/432e5)+1),max:c.max||30,vitesse:c.vitesse||"x1",seed:c.seed||1,pris,by:PROF.find(a=>a.id===g.created_by)?.pseudo,cree:Date.parse(g.created_at),pw:c.pw||null})}
+    GAMES.push({id:g.id,nom:g.nom,carte:"1939 · "+(c.max||30)+" joueurs",statut:g.statut,jour:Math.max(1,Math.floor((Date.now()-Date.parse(g.created_at))/432e5)+1),max:c.max||30,vitesse:c.vitesse||"x1",seed:c.seed||1,pris,by:PROF.find(a=>a.id===g.created_by)?.pseudo,cree:Date.parse(g.created_at),pw:c.pw||null,closed:c.closed||null})}
   const me=state.user&&PROF.find(a=>a.pseudo===state.user.pseudo);state.joined={};if(me)for(const x of P||[])if(x.user_id===me.id)state.joined[x.game_id]=x.pays}
 async function netBoot(){const{data:{session}}=await SB.auth.getSession();if(!session)return false;await loadProfiles();const u=PROF.find(a=>a.id===session.user.id);if(!u)return false;state.user=u;await refreshGames();return true}
 /* the game state from the server: replaces the one on screen, then the orders not yet sent are replayed on it */
