@@ -3081,8 +3081,7 @@ $("rform").addEventListener("submit",async e=>{e.preventDefault();const err=m=>{
   if(A.some(a=>a.email&&a.email.toLowerCase()===em.toLowerCase()))return err("Cette adresse e-mail est déjà utilisée par un autre compte.");
   if(c.length<6)return err("Le code doit faire 6 caractères au moins.");
   if(c!==c2)return err("Les deux codes ne sont pas identiques.");
-  if(ONLINE){err("Création du compte…");const{data:free}=await SB.rpc("pseudo_libre",{p:ps});if(free===false)return err("Ce pseudo est déjà pris (ou réservé).");
-    const{data,error}=await SB.auth.signUp({email:em,password:c,options:{data:{pseudo:ps}}});
+  if(ONLINE){err("Création du compte…");const{data,error}=await SB.auth.signUp({email:em,password:c,options:{data:{pseudo:ps}}});
     if(error)return err(/registered|already/i.test(error.message)?"Cette adresse e-mail a déjà un compte.":/PSEUDO_RESERVE|Database/i.test(error.message)?"Ce pseudo est réservé ou déjà pris.":"Inscription impossible : "+error.message);
     if(!data.session)return err("Compte créé : clique sur le lien reçu par e-mail, puis connecte-toi.");
     err("");if(!(await netBoot()))return err("Compte créé, mais le profil est introuvable : réessaie de te connecter.");enter(state.user);toast(`Bienvenue, ${state.user.pseudo} ! Ton compte est créé.`);return}
