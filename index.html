@@ -882,6 +882,13 @@ function buildEdges(){const M=new Map(),E=[];
   for(let i=0;i<NLAND;i++){const d=PATHS[i]?.getAttribute("d");if(!d)continue;
     for(const sub of d.split(/[Mm]/)){const n=sub.match(/-?\d+\.?\d*/g);if(!n||n.length<4)continue;const P=[];for(let k=0;k+1<n.length;k+=2)P.push(n[k]+","+n[k+1]);if(P[0]!==P.at(-1))P.push(P[0]);
       for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k];if(a===b)continue;const key=a<b?a+"|"+b:b+"|"+a;const e=M.get(key);if(e){if(e.j<0&&e.i!==i)e.j=i}else{const r={a,b,i,j:-1};M.set(key,r);E.push(r)}}}}
+  /* two neighbours whose outlines do not share exactly the same points: an unmatched piece that lies on the other
+     province's outline is a land border, not a coast (otherwise a false border line shows inside a country) */
+  {const C=10,grid=new Map(),pt=k=>k.split(",").map(Number),key=(x,y)=>Math.floor(x/C)+":"+Math.floor(y/C);
+    for(const e of E){const[ax,ay]=pt(e.a),[bx,by]=pt(e.b);for(const[x,y]of[[ax,ay],[bx,by],[(ax+bx)/2,(ay+by)/2]]){const k=key(x,y);let L=grid.get(k);if(!L)grid.set(k,L=[]);if(L.at(-1)!==e)L.push(e)}}
+    const near=(x,y,e)=>{const[ax,ay]=pt(e.a),[bx,by]=pt(e.b),dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l)),px=ax+t*dx-x,py=ay+t*dy-y;return px*px+py*py<.25};
+    for(const e of E){if(e.j>=0)continue;const[ax,ay]=pt(e.a),[bx,by]=pt(e.b),mx=(ax+bx)/2,my=(ay+by)/2;
+      for(let gx=-1;gx<=1&&e.j<0;gx++)for(let gy=-1;gy<=1&&e.j<0;gy++)for(const f of grid.get(key(mx+gx*C,my+gy*C))||[])if(f.i!==e.i&&near(mx,my,f)){e.j=f.i;break}}}
   EDG={coast:E.filter(e=>e.j<0),land:E.filter(e=>e.j>=0)};$("olcoast").innerHTML=cells(chainD(EDG.coast),"ol")}
 function chainD(L){const adj=new Map();for(const e of L){(adj.get(e.a)??adj.set(e.a,[]).get(e.a)).push(e);(adj.get(e.b)??adj.set(e.b,[]).get(e.b)).push(e)}
   const used=new Set(),d=[];
@@ -1458,11 +1465,9 @@ function achDay(){const me=myCode();if(!me||state.mode!=="play")return;const c=m
 function newDay(){const d=today();if(GS.dayG==null)GS.dayG=d;else if(d>GS.dayG){GS.dayG=d;checkWin()}
   forHum(c=>{if(GS.dayseen==null){GS.dayseen=d;return}if(d>GS.dayseen){GS.dayseen=d;achDay();if(isViewer(c))$("bJournal").classList.add("new");toast(`La Gazette du jour ${d-1} est parue.`)}})}
 function refreshMarket(){const M=mkState(),h=Math.floor(GS.t);if(M.last===h)return;M.last=h;
-  M.offers=M.offers.filter(o=>isHum(o.by)||GS.t-o.ts<24);
+  M.offers=M.offers.filter(o=>isHum(o.by));
   const T=asCtx(null,traders),rnd=a=>a[Math.floor(Math.random()*a.length)];
-  for(const t of RORD.filter(t=>t!=="d"))for(const side of["sell","buy"]){
-    while(M.offers.filter(o=>!isHum(o.by)&&o.t===t&&o.side===side).length<4){const b=PRICE[t];
-      M.offers.push({id:M.seq++,by:rnd(T),side,t,q:200*Math.round(5+Math.random()*75),price:Math.max(1,Math.round(b*(side==="sell"?.95+Math.random()*.45:.55+Math.random()*.4))),ts:GS.t})}}
+  // only players publish offers (no ready-made offers from the AI)
   // other players fill your offers when your price is attractive
   for(const o of M.offers.filter(o=>isHum(o.by)))asCtx(o.by,()=>{const me=o.by,b=PRICE[o.t],x=o.side==="sell"?(b*1.35-o.price)/(b*.6):(o.price-b*.65)/(b*.6),p=Math.max(0,Math.min(.85,x))*.35;
     if(Math.random()<p){const n=Math.min(o.q,200*Math.round(2+Math.random()*30)),who=rnd(T);o.q-=n;
@@ -1497,8 +1502,9 @@ function marketClick(d){const M=mkState(),me=myCode();
   if(d.mr){MRES=d.mr;return true}
   if(d.ms){MSIDE=d.ms;return true}
   if(d.take){const o=M.offers.find(x=>x.id==d.take);if(!o)return true;const n=Math.min(MQ,o.q),tot=n*o.price;
-    if(o.side==="sell"){if(GS.stock.d<tot)return true;GS.stock.d-=tot;GS.stock[o.t]+=Math.round(n*(1+(MODS(myCode()).market||0)));toast(`${n} ${RES[o.t].n} achetés pour ${f2(tot)} $.`);hist("mkt",`Achat de ${n.toLocaleString("fr-FR")} ${RES[o.t].n} à ${COUNTRY_NAME(o.by)} pour ${f2(tot)} $ (${f2(o.price)} $ l'unité).`)}
-    else{if(GS.stock[o.t]<n)return true;GS.stock[o.t]-=n;GS.stock.d+=tot;toast(`${n} ${RES[o.t].n} vendus pour ${f2(tot)} $.`);hist("mkt",`Vente de ${n.toLocaleString("fr-FR")} ${RES[o.t].n} à ${COUNTRY_NAME(o.by)} pour ${f2(tot)} $ (${f2(o.price)} $ l'unité).`)}
+    const S2=isHum(o.by)&&o.by!==me?SL(o.by):null;if(o.by===me)return true;
+    if(o.side==="sell"){if(GS.stock.d<tot)return true;GS.stock.d-=tot;GS.stock[o.t]+=Math.round(n*(1+(MODS(myCode()).market||0)));if(S2?.stock){S2.stock.d+=tot;asCtx(o.by,()=>hist("mkt",`${COUNTRY_NAME(me)} t'achète ${n.toLocaleString("fr-FR")} ${RES[o.t].n} à ${f2(o.price)} $ l'unité (ton offre).`));toastFor(o.by,`Ton offre sur le ${RES[o.t].n.toLowerCase()} a trouvé preneur (${n}).`)}toast(`${n} ${RES[o.t].n} achetés pour ${f2(tot)} $.`);hist("mkt",`Achat de ${n.toLocaleString("fr-FR")} ${RES[o.t].n} à ${COUNTRY_NAME(o.by)} pour ${f2(tot)} $ (${f2(o.price)} $ l'unité).`)}
+    else{if(GS.stock[o.t]<n)return true;GS.stock[o.t]-=n;GS.stock.d+=tot;if(S2?.stock){S2.stock[o.t]+=n;asCtx(o.by,()=>hist("mkt",`${COUNTRY_NAME(me)} te vend ${n.toLocaleString("fr-FR")} ${RES[o.t].n} à ${f2(o.price)} $ l'unité (ton offre).`));toastFor(o.by,`Ton offre sur le ${RES[o.t].n.toLowerCase()} a trouvé preneur (${n}).`)}toast(`${n} ${RES[o.t].n} vendus pour ${f2(tot)} $.`);hist("mkt",`Vente de ${n.toLocaleString("fr-FR")} ${RES[o.t].n} à ${COUNTRY_NAME(o.by)} pour ${f2(tot)} $ (${f2(o.price)} $ l'unité).`)}
     o.q-=n;M.offers=M.offers.filter(x=>x.q>0);ach("marchand");ach("magnat",GS.stock.d);saveGS();drawRbar();return true}
   if(d.pub){const q=Math.floor(+(d.q2??$("mq").value)||0),p=Math.round(+(d.p2??$("mp").value)||0),t=MRES;
     if(q<=0||p<1){toast("Indique une quantité et un prix d'au moins 1 $ (sans centimes).");return false}
