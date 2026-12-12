@@ -3218,12 +3218,13 @@ const errTxt=m=>ERRS[m]||m||"Le serveur ne répond pas.";
 async function call(op,body={}){const{data,error}=await SB.functions.invoke("game",{body:{op,...body}});
   if(error){let m=error.message;try{const j=await error.context?.json?.();if(j?.error)m=j.error}catch(e){}throw new Error(errTxt(m))}return data}
 const profOf=p=>({id:p.id,pseudo:p.pseudo,role:p.role,cree:Date.parse(p.created_at),depuis:new Date(p.created_at).toLocaleDateString("fr-FR"),title:p.title,avatar:p.avatar,...(p.career||{})});
-async function loadProfiles(){const{data}=await SB.from("profiles").select("id,pseudo,role,created_at,title,avatar,career");PROF=(data||[]).map(profOf);PROF0={};for(const a of PROF)PROF0[a.id]={title:a.title,avatar:a.avatar,role:a.role};
-  for(const a of PROF)earnAch(a)}
+async function loadProfiles(){const{data}=await SB.from("profiles").select("id,pseudo,role,created_at,title,avatar,career");PROF=(data||[]).map(profOf);for(const a of PROF)earnAch(a);
+  PROF0={};for(const a of PROF)PROF0[a.id]={title:a.title,avatar:a.avatar,role:a.role,car:JSON.stringify({ach:a.ach||{},cnt:a.cnt||{}})}}
 /* changes made on screen to accounts: my title and avatar; roles given by the principal administrator */
 function profSync(A){const me=state.user&&A.find(a=>a.pseudo===state.user.pseudo);
   for(const a of A){const o=PROF0[a.id];if(!o)continue;
     if(a===me&&(a.title!==o.title||JSON.stringify(a.avatar)!==JSON.stringify(o.avatar))){o.title=a.title;o.avatar=a.avatar;SB.from("profiles").update({title:a.title??null,avatar:a.avatar??null}).eq("id",a.id).then(({error})=>{if(error)toast("Profil non enregistré : "+error.message)})}
+    {const car=JSON.stringify({ach:a.ach||{},cnt:a.cnt||{}});if(car!==o.car&&isPrincipal(state.user)){o.car=car;SB.rpc("set_career",{cible:a.id,ach:a.ach||{},cnt:a.cnt||{}}).then(({error})=>{if(error)toast("Succès non enregistré : "+error.message)})}}   // achievements given by the principal administrator
     if(a.role!==o.role&&isPrincipal(state.user)){o.role=a.role;SB.rpc("set_role",{cible:a.id,nouveau:a.role}).then(({error})=>{if(error)toast("Rôle non enregistré : "+error.message)})}}}
 async function refreshGames(){const[{data:G},{data:P},{data:K}]=await Promise.all([SB.from("games").select("id,nom,statut,config,created_at,mj,created_by").order("id",{ascending:false}),
     SB.from("game_players").select("game_id,user_id,pays,stats"),SB.from("game_kicks").select("game_id,user_id,pays")]);
