@@ -404,6 +404,9 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .dlg h3{font-size:28px}
 .dlg .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .ov{overflow:hidden}
+html{touch-action:manipulation}button,input,select,textarea,a,[role=button]{touch-action:manipulation}
+.step input{width:3.4em;text-align:center;font-size:16px;font-weight:700;padding:6px 2px;-moz-appearance:textfield}.step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media (pointer:coarse){input,select,textarea{font-size:max(16px,1em)}}
 .dlg{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .dlg>.row:last-child{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:10px 20px 14px;background:var(--sheet);border-top:1px dashed rgba(127,127,127,.5);z-index:1}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:4px;font-weight:600;z-index:50;max-width:calc(100% - 32px)}
@@ -2694,16 +2697,19 @@ $("card").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   if(b.dataset.c==="dipl"){const c=b.dataset.cc;state.selProv=null;state.sel=null;renderCard();TR.with=null;WP.with=null;VS.with=null;keepOpen(c)}});
 /* Call of War split: choose how many units of each type leave to form a new army. A single unit cannot be split. */
 const canSplit=u=>!u.fight&&u.k.length>1;
-function splitDialog(u){const c=counts(u),sel={};for(const t in c)sel[t]=Math.floor(c[t]/2);
-  if(!Object.values(sel).some(Boolean))sel[Object.keys(c).at(-1)]=1;
-  const draw=()=>{const nNew=Object.values(sel).reduce((a,b)=>a+b,0),ok=nNew>0&&nNew<u.k.length;
-    $("dlgBox").innerHTML=`<h3>Diviser l'armée</h3><p style="margin:0" class="mut">Choisis les unités qui forment la nouvelle armée.</p>
-    <ul class="blds">${Object.entries(c).map(([t,n])=>`<li><span><b>${UT[t].n}</b><small class="mut">${n-sel[t]} restent · ${sel[t]} partent</small></span><span class="step"><button data-s="${t}" data-d="-1" ${sel[t]?"":"disabled"} aria-label="Moins">−</button><b>${sel[t]}</b><button data-s="${t}" data-d="1" ${sel[t]<n?"":"disabled"} aria-label="Plus">+</button></span></li>`).join("")}</ul>
-    <div class="row"><button class="g" id="dNo">Annuler</button><button class="p" id="dOk" ${ok?"":"disabled"}>Diviser (${nNew} unité${nNew>1?"s":""})</button></div>`;
-    $("dNo").onclick=()=>$("dlg").classList.add("hide");
-    $("dOk").onclick=()=>{$("dlg").classList.add("hide");act("split",u.id,{...sel})};
-    for(const bt of $("dlgBox").querySelectorAll("[data-s]"))bt.onclick=()=>{sel[bt.dataset.s]+=+bt.dataset.d;draw()}};
-  draw();$("dlg").classList.remove("hide")}
+function splitDialog(u){const c=counts(u),sel={};for(const t in c)sel[t]=0;   // nothing leaves until the player chooses
+  $("dlgBox").innerHTML=`<h3>Diviser l'armée</h3><p style="margin:0" class="mut">Choisis les unités qui forment la nouvelle armée : avec − et +, ou en tapant le nombre.</p>
+    <ul class="blds">${Object.entries(c).map(([t,n])=>`<li><span><b>${UT[t].n}</b><small class="mut" data-sl="${t}"></small></span><span class="step"><button data-s="${t}" data-d="-1" aria-label="Moins">−</button><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${n}" value="0" data-si="${t}" aria-label="Nombre de ${esc(UT[t].n)} qui partent"><button data-s="${t}" data-d="1" aria-label="Plus">+</button></span></li>`).join("")}</ul>
+    <div class="row"><button class="g" id="dNo">Annuler</button><button class="p" id="dOk"></button></div>`;
+  const B=$("dlgBox"),upd=()=>{let nNew=0;for(const[t,n]of Object.entries(c)){nNew+=sel[t];B.querySelector(`[data-sl="${t}"]`).textContent=`${n-sel[t]} restent · ${sel[t]} partent`;
+      B.querySelector(`[data-s="${t}"][data-d="-1"]`).disabled=!sel[t];B.querySelector(`[data-s="${t}"][data-d="1"]`).disabled=sel[t]>=n}
+    const ok=nNew>0&&nNew<u.k.length;$("dOk").disabled=!ok;$("dOk").textContent=nNew>=u.k.length?"Il doit rester au moins une unité":`Diviser (${nNew} unité${nNew>1?"s":""})`};
+  const set=(t,v)=>{sel[t]=Math.max(0,Math.min(c[t],Math.floor(+v)||0));upd()};
+  for(const bt of B.querySelectorAll("[data-s]"))bt.onclick=()=>{const t=bt.dataset.s;set(t,sel[t]+ +bt.dataset.d);B.querySelector(`[data-si="${t}"]`).value=sel[t]};
+  for(const inp of B.querySelectorAll("[data-si]")){inp.oninput=()=>{if(inp.value!=="")set(inp.dataset.si,inp.value)};inp.onblur=()=>{set(inp.dataset.si,inp.value);inp.value=sel[inp.dataset.si]};inp.onfocus=()=>inp.select()}
+  $("dNo").onclick=()=>$("dlg").classList.add("hide");
+  $("dOk").onclick=()=>{$("dlg").classList.add("hide");act("split",u.id,{...sel})};
+  upd();$("dlg").classList.remove("hide")}
 function nearestNode(u){let b=u.p,bd=Math.hypot(PV[b].x-u.x,PV[b].y-u.y);for(const i of MAP.adj[u.p]){const d=Math.hypot(PV[i].x-u.x,PV[i].y-u.y);if(d<bd){bd=d;b=i}}return b}
 
 async function openMap(id,mode){if(GAMES.find(x=>x.id===id)?.statut==="done"&&mode!=="view")mode="view";if((!isAdmin(state.user)||ONLINE)&&ACC!==1){ACC=1;$("acc").value="1";try{localStorage.setItem("ody-acc",1)}catch(e){}}$("accl").classList.toggle("hide",!isAdmin(state.user)||ONLINE);state.game=id;state.mode=mode;state.sel=null;state.selProv=null;state.selU=null;state.tab="map";save();render();
