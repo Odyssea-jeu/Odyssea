@@ -172,7 +172,7 @@ dd{margin:0;font-weight:600;font-size:17px}
 #world .lk-l{fill:none;stroke:rgba(20,21,16,.45);stroke-width:1.1;stroke-dasharray:.1 3.5;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
 #world .canal{fill:none;stroke:var(--sea);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #world .lk-s{fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.1;stroke-dasharray:.1 3.5;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
-#world .hum{pointer-events:none;opacity:.8}#world .hum circle{fill:#fff;stroke:#111;stroke-width:1}#world .hum text{font:600 7px/1 system-ui,sans-serif;fill:#fff;stroke:#111;stroke-width:1.6px;paint-order:stroke}#world.no-hu .hum{display:none}
+.hum{pointer-events:none}.humi{transform:scale(var(--us,1));opacity:.45}.humi circle,.humi path{fill:#fff;stroke:#111;stroke-width:1.6}#world.no-hu .hum{display:none}
 #world.no-bdl .pv,#world.no-bdl .pv.big{stroke:none} #world.no-bds .sea{stroke:none} #world.no-lk #glk,#world.no-lkl .lk-l,#world.no-lks .lk-s,#world.no-rs #gres{display:none}
 #world[data-z="1"] #glk,#world[data-z="1"] #gres,#world[data-z="2"] #gres{display:none}
 #world.join .pv.ai{fill-opacity:.35}
@@ -942,7 +942,7 @@ function commit(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;vb0={...vb}
 /* the map's display classes are copied onto #gmap, so that the copies of the map at the east-west edges (<use>) follow them */
 function syncGM(){return;const G=$("gmap");if(!G)return;const c=["gm",...[...svg.classList].filter(c=>c!=="drag")].join(" ");if(G.getAttribute("class")!==c)G.setAttribute("class",c);if(svg.dataset.z&&G.dataset.z!==svg.dataset.z)G.dataset.z=svg.dataset.z}
 function apply(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;
-  $("ov").setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(MAP)wrapUses($("ov"),"ovw",vb.x,vb.x+vb.w,"wo");$("gun").style.setProperty("--us",(vb.w/r.width).toFixed(6));$("gun").style.setProperty("--sp",pileSp().toFixed(3));   // unit icons keep the same size on screen
+  $("ov").setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(MAP)wrapUses($("ov"),"ovw",vb.x,vb.x+vb.w,"wo");$("gun").style.setProperty("--us",(vb.w/r.width).toFixed(6));$("gx").style.setProperty("--us",(vb.w/r.width).toFixed(6));$("gun").style.setProperty("--sp",pileSp().toFixed(3));   // unit icons keep the same size on screen
   if(!vb0){commit();return}
   const k=r.width/vb.w,k0=r.width/vb0.w,s=k/k0;if(s>2.5||s<.4){commit();return}const tx=k*(vb0.x-vb0.w*OS-vb.x)+r.width*OS,ty=k*(vb0.y-vb0.h*OS-vb.y)+r.height*OS;
   svg.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
@@ -1227,7 +1227,7 @@ const capOf=c=>{const ps=PV.filter(p=>p.o===c&&p.f&2);return ps.length?ps[0].i:P
 function myCapital(){const me=myCode();return GS?.capital??capOf(me)}
 function drawCap(){const g=$("gx");if(!g)return;const me=myCode();let h="";
   if(GS&&OPTS.hu!==false)for(const c of humans()){if(c===me)continue;const i=capNow(c);if(i==null||i<0)continue;const p=PV[i],w=SL(c).who||"";
-    h+=`<g class="hum"><circle cx="${p.x}" cy="${p.y-9}" r="2.4"/><text x="${p.x+4}" y="${p.y-7.6}">${esc(w)}</text></g>`}   // a player's pseudo, small, above his capital
+    h+=`<g class="hum" transform="translate(${p.x} ${p.y})"><g class="humi"><title>${esc(w)} (joueur)</title><circle cx="0" cy="-27" r="5"/><path d="M-9 -12a9 8.5 0 0 1 18 0z"/></g></g>`}   // a small see-through "player" icon above his capital (same size at every zoom)
   if(GS&&me&&GS.capital!=null){const p=PV[GS.capital];h+=`<path class="cap" d="M${p.x} ${p.y}h0" style="stroke:#2563c9;stroke-width:13"/><path class="cap2" d="M${p.x} ${p.y}h0"/>`}
   g.innerHTML=h}
 function gsKey(){return"ody-gs-"+state.user.pseudo+"-"+state.game+(state.mode==="mj"?"-mj":"")}
