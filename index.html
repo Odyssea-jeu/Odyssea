@@ -1396,9 +1396,9 @@ const umode=u=>{const T=ut(u);return T.air&&!u.dr?"air":T.sea?"sea":"land"};
 function segPoint(to,pt,m){if(!pt)return null;const A=PV[to];let best={d:Math.hypot(A.x-pt[0],A.y-pt[1]),e:null};
   for(const v of MAP.adj[to]){if(m==="sea"&&v<NLAND&&!isCanal(v))continue;const V=vline(to,v);if(!V)continue;const tot=V.L.at(-1);
     for(let i=1;i<V.P.length;i++){const[ax,ay]=V.P[i-1],[bx,by]=V.P[i],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1,f=Math.max(0,Math.min(1,((pt[0]-ax)*dx+(pt[1]-ay)*dy)/L)),qx=ax+dx*f,qy=ay+dy*f,d=Math.hypot(qx-pt[0],qy-pt[1]),t=(V.L[i-1]+f*(V.L[i]-V.L[i-1]))/tot;
-      if(d<best.d&&t<=.5){const B=PV[v];best={d,e:t>.04?{x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t,a:to,b:v}:null}}}}
+      if(d<best.d&&t<=.96){const B=PV[v];best={d,e:t>.04?{x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t,a:to,b:v}:null}}}}   // anywhere on the line (sea zones are uneven: the middle of a line is often inside the bigger zone)
   for(const v of MAP.adj[to]){if(m==="sea"&&v<NLAND||vline(to,v))continue;const B=PV[v],dx=B.x-A.x,dy=B.y-A.y,L=dx*dx+dy*dy;if(!L)continue;
-    const t=Math.max(0,Math.min(.5,((pt[0]-A.x)*dx+(pt[1]-A.y)*dy)/L)),qx=A.x+dx*t,qy=A.y+dy*t,d=Math.hypot(qx-pt[0],qy-pt[1]);
+    const t=Math.max(0,Math.min(.96,((pt[0]-A.x)*dx+(pt[1]-A.y)*dy)/L)),qx=A.x+dx*t,qy=A.y+dy*t,d=Math.hypot(qx-pt[0],qy-pt[1]);
     if(d<best.d)best={d,e:t>.04?{x:qx,y:qy,a:to,b:v}:null}}
   return best.e}
 function order(u,to,pt,quiet){const m=umode(u),say=x=>{if(!quiet)toast(x)};
@@ -1409,12 +1409,20 @@ function order(u,to,pt,quiet){const m=umode(u),say=x=>{if(!quiet)toast(x)};
   // an army already on the move starts from where it is now: it may go on to the next point or turn back, whichever is shorter
   const cur=u.path.length?[u.p,u.path[0]]:u.end?[u.p,u.end.a,u.end.b]:u.seg?u.seg:[u.p];
   const starts=[...new Set(cur)].filter(s=>s!=null&&(m!=="sea"||s>=NLAND));if(!starts.length)starts.push(u.p);
+  /* A point on a line between two zones: the army stops there. At sea, the line may start from a neighbouring zone, and
+     whichever end of the line is reached first is used (no detour through the centre of the zone beyond). */
+  let goals=[{to,end:segPoint(to,pt,m)}];
+  if(pt&&m==="sea"){const dd=g=>g.end?Math.hypot(g.end.x-pt[0],g.end.y-pt[1]):Math.hypot(PV[g.to].x-pt[0],PV[g.to].y-pt[1]);
+    for(const n of MAP.adj[to])if(n>=NLAND){const e=segPoint(n,pt,m);if(e)goals.push({to:n,end:e})}
+    const g0=goals.reduce((a,b)=>dd(b)<dd(a)-.01?b:a);goals=[g0]}
+  if(goals[0].end?.b!=null){const e=goals[0].end;goals.push({to:e.b,end:{...e,a:e.b,b:e.a}})}
   let best=null;
-  for(const s of starts){const r=route(s,to,m,u.o);if(!r)continue;const lead=Math.hypot(PV[s].x-u.x,PV[s].y-u.y);let len=lead,px=PV[s].x,py=PV[s].y;
+  for(const g of goals)for(const s of starts){const r=route(s,g.to,m,u.o);if(!r)continue;const lead=Math.hypot(PV[s].x-u.x,PV[s].y-u.y);let len=lead,px=PV[s].x,py=PV[s].y;
     for(const n of r){len+=Math.hypot(PV[n].x-px,PV[n].y-py);px=PV[n].x;py=PV[n].y}
-    const path=lead>.3?[s,...r]:r;if(!best||len<best.len)best={len,path}}
+    if(g.end)len+=Math.hypot(g.end.x-px,g.end.y-py);
+    const path=lead>.3?[s,...r]:r;if(!best||len<best.len)best={len,path,end:g.end}}
   if(!best){say(m==="sea"?"Les navires restent en mer : choisis une zone maritime.":"Aucun passage possible : le chemin traverse un pays qui ne t'a pas accordé le droit de passage.");return false}
-  u.path=best.path;u.end=segPoint(to,pt,m);u.seg=null;u.fight=null;saveGS();drawUnits();return true}
+  u.path=best.path;u.end=best.end;u.seg=null;u.fight=null;saveGS();drawUnits();return true}
 function nearestAny(x,y){let b=0,bd=1e18;for(let i=0;i<PV.length;i++){const d=(PV[i].x-x)**2+(PV[i].y-y)**2;if(d<bd){bd=d;b=i}}return b}
 function stepEnd(u,gh){const e=u.end,air=umode(u)==="air",rem=km(u.x,u.y,e.x,e.y),mv=speedTo(u,air?u.p:e.b)*gh;
   if(rem>mv){const f=mv/rem;u.x=wrapX(u.x+wdx(u.x,e.x)*f);u.y+=(e.y-u.y)*f}
