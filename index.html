@@ -184,6 +184,7 @@ dd{margin:0;font-weight:600;font-size:17px}
 #world.no-cl .cl{display:none}
 .u-ring{stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
 .uic{transform:scale(var(--us,1));pointer-events:none}
+.uic.pile{transform:scale(var(--us,1)) translate(calc((var(--sx) + (var(--rx) - var(--sx)) * var(--sp,0)) * 1px),calc((var(--sy) + (var(--ry) - var(--sy)) * var(--sp,0)) * 1px))}
 .mine{pointer-events:none}.mine circle{fill:#1d1d1d;stroke:#f3ecdc;stroke-width:1;vector-effect:non-scaling-stroke}.mine path{stroke:#1d1d1d;stroke-width:1.4;vector-effect:non-scaling-stroke}
 .mine.foe circle{fill:#b3261e}.mine.foe path{stroke:#b3261e}
 table.st{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}table.st th{text-align:left;font-size:12.5px;color:var(--mut);border-bottom:1.5px solid var(--ink);padding:4px}
@@ -932,7 +933,7 @@ function commit(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;vb0={...vb}
 /* the map's display classes are copied onto #gmap, so that the copies of the map at the east-west edges (<use>) follow them */
 function syncGM(){return;const G=$("gmap");if(!G)return;const c=["gm",...[...svg.classList].filter(c=>c!=="drag")].join(" ");if(G.getAttribute("class")!==c)G.setAttribute("class",c);if(svg.dataset.z&&G.dataset.z!==svg.dataset.z)G.dataset.z=svg.dataset.z}
 function apply(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;
-  $("ov").setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(MAP)wrapUses($("ov"),"ovw",vb.x,vb.x+vb.w,"wo");$("gun").style.setProperty("--us",(vb.w/r.width).toFixed(6));   // unit icons keep the same size on screen
+  $("ov").setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(MAP)wrapUses($("ov"),"ovw",vb.x,vb.x+vb.w,"wo");$("gun").style.setProperty("--us",(vb.w/r.width).toFixed(6));$("gun").style.setProperty("--sp",pileSp().toFixed(3));   // unit icons keep the same size on screen
   if(!vb0){commit();return}
   const k=r.width/vb.w,k0=r.width/vb0.w,s=k/k0;if(s>2.5||s<.4){commit();return}const tx=k*(vb0.x-vb0.w*OS-vb.x)+r.width*OS,ty=k*(vb0.y-vb0.h*OS-vb.y)+r.height*OS;
   svg.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
@@ -1113,7 +1114,7 @@ function reqDo(r){const{from,to,a}=r,F=SL(from),T=SL(to),fn=COUNTRY_NAME(from),t
 const withGrp=(sel,grp,fn)=>{const ps=state.selU,pg=state.grp;state.selU=sel;state.grp=grp||[];try{return fn()}finally{if(ENG.srv){state.selU=ps;state.grp=pg}}};
 Object.assign(CMDS,{
   mergeTo(id,uid){const sel=myU(id),u=myU(uid);if(!sel||!u||u===sel||umode(u)!==umode(sel))return;
-    if(Math.hypot(u.x-sel.x,u.y-sel.y)<1.6&&!u.path.length&&!sel.path.length&&!u.end&&!sel.end&&!u.fight&&!sel.fight){merge(sel,u)}
+    if(Math.hypot(u.x-sel.x,u.y-sel.y)<1.6&&!u.path.length&&!sel.path.length&&!u.end&&!sel.end&&!u.fight&&!sel.fight){merge(u,sel)}
     else if(order(sel,u.p,[u.x,u.y])){sel.merge=u.id;sel.target=null;toast(`L'armée rejoint l'autre armée à ${PV[u.p].n} pour se rassembler.`)}},
   place(id,to){const u=myU(id);if(u)return placeArmy(u,to)},
   setupDone(){if(!GS.setup)return;GS.setup.done=true;saveGS();drawRbar();renderCard();toast("Préparation terminée. Bonne partie !")},
@@ -1448,7 +1449,7 @@ function pursue(){for(const u of [...GS.units]){
       else if(outOfRange(u,f.x,f.y)&&km(PV[baseOf(u)].x,PV[baseOf(u)].y,f.x,f.y)>AR(u)*1.05){goHome(u);toastFor(u.o,"La cible est sortie du rayon d'action : les avions rentrent à leur base.")}
       else if(u.end){u.end.x=f.x;u.end.y=f.y}continue}if(u.merge!=null){const b=GS.units.find(v=>v.id===u.merge);
     if(!b||b.o!==u.o){u.merge=null}else if(!u.path.length&&!u.end&&!u.fight){const idle=!b.path.length&&!b.end&&!b.fight;
-      if(idle&&Math.hypot(b.x-u.x,b.y-u.y)<1.6)merge(u,b);else if(idle){const id=u.merge;if(!order(u,b.p,[b.x,b.y],true))u.merge=null;else u.merge=id}}continue}
+      if(idle&&Math.hypot(b.x-u.x,b.y-u.y)<1.6)merge(b,u);else if(idle){const id=u.merge;if(!order(u,b.p,[b.x,b.y],true))u.merge=null;else u.merge=id}}continue}
     if(u.target==null||u.fight)continue;const f=GS.units.find(v=>v.id===u.target);
     if(!f){u.target=null;continue}if(umode(u)!=="air"&&allRanged(u)&&km(u.x,u.y,f.x,f.y)<=RG(u))continue;const ep=u.end||(u.path.length?PV[u.path.at(-1)]:u);if(Math.hypot(ep.x-f.x,ep.y-f.y)>2){const id=u.target;if(!atWar(u.o,f.o)||!order(u,f.p,[f.x,f.y],true)){u.target=null;continue}u.target=id}}}
 /* ---------- Fog of war: you see your territory and its neighbours, two links around your armies,
@@ -2428,13 +2429,22 @@ function routeD0(s){const[x,y]=shown(s);let d=`M${x} ${y}`,prev=null;const l=lin
     if(V&&(prev===e.a||prev==null)){const r=onLink(e.x,e.y,e.a,e.b);if(r){const T=r.t*V.L.at(-1);const t0=prev==null&&l&&l.a===e.a&&l.b===e.b?l.t*V.L.at(-1):0;for(let i=1;i<V.P.length-1;i++)if(V.L[i]>t0&&V.L[i]<T)d+=`L${V.P[i][0]} ${V.P[i][1]}`}}
     d+=`L${p[0]} ${p[1]}`}
   return d}
+const UOFF=new Map();let PILE="";   // unit id → {sx,sy: shift in the pile, rx,ry: place in the circle} (px), when several armies share a point
+const pileSp=()=>Math.max(0,Math.min(1,Math.log(300/vb.w)/Math.log(300/40)));   // 0 zoomed out … 1 zoomed in all the way
+const offOf=id=>{const o=UOFF.get(id);if(!o)return[0,0];const t=pileSp();return[o.sx+(o.rx-o.sx)*t,o.sy+(o.ry-o.sy)*t]};
 function drawUnits(){const gun=$("gun");
   if(!GS){gun.innerHTML="";UN.clear();$("groute").innerHTML="";$("gfx").innerHTML="";fxSig=rtSig="";return}
   const me=myCode(),alive=new Set();let fx="",fsig="";
-  for(const u of GS.units){if(!seen(u))continue;alive.add(u.id);let e=UN.get(u.id);const mine=u.o===me,sel=state.selU===u.id||mine&&!!state.grp?.includes(u.id),cat=ucat(u),rel=relOf(u.o),sig=rel+"|"+(sel?1:0)+"|"+u.o+"|"+cat+"|"+u.k.length;
+  /* armies standing on the same point: a pile of slightly shifted cards when zoomed out, which opens up as one zooms in,
+     until, zoomed in all the way, every army stands in a circle around the point (the CSS mixes both with --sp) */
+  {const B=new Map(),old=UOFF.size;UOFF.clear();for(const u of GS.units){if(!seen(u)||!u.k.length)continue;const[x,y]=shown(u),k=Math.round(x*2)+":"+Math.round(y*2);let L=B.get(k);if(!L)B.set(k,L=[]);L.push(u)}
+    let order="";for(const L of B.values())if(L.length>1){L.sort((a,b)=>(a.o===me)-(b.o===me)||b.id-a.id);const n=L.length,R=Math.max(26,n*30/(2*Math.PI));   // the top card (drawn last) is mine
+      L.forEach((u,j)=>{const d=Math.min(n-1-j,4),a=-Math.PI/2+2*Math.PI*(n-1-j)/n;UOFF.set(u.id,{sx:-d*3.5,sy:d*3.5,rx:Math.round(R*Math.cos(a)),ry:Math.round(R*Math.sin(a))});order+=u.id+","})}
+    if(order!==PILE){PILE=order;for(const L of B.values())if(L.length>1)for(const u of L){const e=UN.get(u.id);if(e)gun.appendChild(e.g)}}}
+  for(const u of GS.units){if(!seen(u))continue;alive.add(u.id);let e=UN.get(u.id);const mine=u.o===me,sel=state.selU===u.id||mine&&!!state.grp?.includes(u.id),cat=ucat(u),rel=relOf(u.o),off=UOFF.get(u.id),sig=rel+"|"+(sel?1:0)+"|"+u.o+"|"+cat+"|"+u.k.length+"|"+(off?off.sx+","+off.sy+","+off.rx+","+off.ry:"");
     if(!e){const g=document.createElementNS(NS,"g");gun.appendChild(g);e={g,sig:"",x:NaN,y:NaN};UN.set(u.id,e)}
     if(e.sig!==sig){const c=MAP.countries[u.o].c,fill=UREL[rel]||c,ring=mine?"#fff":"#141510",ink=UREL[rel]?"#fff":inkOn(c),k=mine?1:.92;
-      e.g.innerHTML=`<g class="uic"><g transform="scale(${k})">${sel?'<rect x="-16.5" y="-14" width="33" height="28" rx="8" fill="rgba(255,255,255,.7)" stroke="#2563c9" stroke-width="2.5"/>':""}${mine?"":'<rect x="-13.4" y="-10.9" width="26.8" height="21.8" rx="5.6" fill="#fff"/>'}<rect x="-12" y="-9.5" width="24" height="19" rx="4.5" fill="${fill}" stroke="${ring}" stroke-width="${mine?2:2.4}"/><g fill="${ink}">${UGLYPH[cat]}</g>${u.k.length>1?`<g transform="translate(11 -8)"><circle r="5.6" fill="#141510" stroke="#fff" stroke-width="1.2"/><text y="2.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff">${u.k.length>99?"99+":u.k.length}</text></g>`:""}</g></g>`;e.sig=sig}
+      e.g.innerHTML=`<g class="uic${off?" pile":""}"${off?` style="--sx:${off.sx};--sy:${off.sy};--rx:${off.rx};--ry:${off.ry}"`:""}><g transform="scale(${k})">${sel?'<rect x="-16.5" y="-14" width="33" height="28" rx="8" fill="rgba(255,255,255,.7)" stroke="#2563c9" stroke-width="2.5"/>':""}${mine?"":'<rect x="-13.4" y="-10.9" width="26.8" height="21.8" rx="5.6" fill="#fff"/>'}<rect x="-12" y="-9.5" width="24" height="19" rx="4.5" fill="${fill}" stroke="${ring}" stroke-width="${mine?2:2.4}"/><g fill="${ink}">${UGLYPH[cat]}</g>${u.k.length>1?`<g transform="translate(11 -8)"><circle r="5.6" fill="#141510" stroke="#fff" stroke-width="1.2"/><text y="2.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff">${u.k.length>99?"99+":u.k.length}</text></g>`:""}</g></g>`;e.sig=sig}
     const[ux,uy]=shown(u);
     if(e.x!==ux||e.y!==uy){e.g.setAttribute("transform",`translate(${ux} ${uy})`);e.x=ux;e.y=uy}
     if(u.fight&&u.path.length){fx+=`<path class="fight" d="M${ux} ${uy}h0"/>`;fsig+=u.id+","}}
@@ -2468,7 +2478,7 @@ function airTap(sel,u,t,pt){const me=myCode(),foe=u&&u.o!==me?u:null,n=nearestAn
   airGo(sel,PV[i].x,PV[i].y);sel.mis={k:"reb",b:i};done(`Changement de base vers ${PV[i].n}.`)}
 /* Several armies, or an army and a city, under the same touch: a small menu lets you pick which one you mean. */
 function unitsNear(cx,cy){if(!GS)return[];const r=$("stage").getBoundingClientRect(),k=r.width/vb.w,L=[];
-  for(const u of GS.units){if(!u.k.length||!seen(u))continue;const d=Math.hypot(r.left+wdx(vb.x+(cx-r.left)/k,u.x)*k,r.top+(u.y-vb.y)*k-cy);if(d<18)L.push([d,u])}
+  for(const u of GS.units){if(!u.k.length||!seen(u))continue;const[ox,oy]=offOf(u.id),d=Math.hypot(wdx(vb.x+(cx-r.left)/k,u.x)*k+ox,r.top+(u.y-vb.y)*k+oy-cy);if(d<18)L.push([d,u])}
   return L.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 let CH=null;
 function closeChooser(){CH=null;$("chooser").classList.add("hide")}
@@ -2488,7 +2498,7 @@ function choiceItems(t,cx,cy){const L=unitsNear(cx,cy),pi=t?.dataset?.i!=null?+t
   if(L.length>=2||(L.length===1&&city)){if(pi!=null)items.push({p:pi,html:`<span class="dot" style="background:${MAP.countries[owner(pi)]?.c||"#999"}"></span><span><b>${PV[pi].f&4?"Ville":PV[pi].sea?"Zone maritime":"Province"} : ${esc(PV[pi].n)}</b></span><small>${esc(COUNTRY_NAME(owner(pi))||"")}</small>`});return items}
   return null}
 function unitNear(cx,cy){if(!GS)return null;const r=$("stage").getBoundingClientRect(),k=r.width/vb.w;let best=null,bd=18;
-  for(const u of GS.units){if(!seen(u))continue;const sx=cx+wdx(vb.x+(cx-r.left)/k,u.x)*k,sy=r.top+(u.y-vb.y)*k,d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=u}}return best}
+  for(const u of GS.units){if(!seen(u))continue;const[ox,oy]=offOf(u.id),sx=cx+wdx(vb.x+(cx-r.left)/k,u.x)*k+ox,sy=r.top+(u.y-vb.y)*k+oy,d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=u}}return best}
 /* Multiple selection: the selected army leads a group of other land or sea armies; Déplacer, Attaquer, Arrêter
    and Rassembler then apply to the whole group. */
 const grpUnits=()=>{const me=myCode();return(state.grp||[]).map(id=>GS.units.find(u=>u.id===id)).filter(u=>u&&u.o===me&&u.id!==state.selU&&umode(u)!=="air")};
