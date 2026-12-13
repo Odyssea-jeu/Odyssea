@@ -2497,7 +2497,7 @@ function airTap(sel,u,t,pt){const me=myCode(),foe=u&&u.o!==me?u:null,n=nearestAn
   airGo(sel,PV[i].x,PV[i].y);sel.mis={k:"reb",b:i};done(`Changement de base vers ${PV[i].n}.`)}
 /* Several armies, or an army and a city, under the same touch: a small menu lets you pick which one you mean. */
 function unitsNear(cx,cy){if(!GS)return[];const r=$("stage").getBoundingClientRect(),k=r.width/vb.w,L=[];
-  for(const u of GS.units){if(!u.k.length||!seen(u))continue;const[ox,oy]=offOf(u.id),d=Math.hypot(wdx(vb.x+(cx-r.left)/k,u.x)*k+ox,r.top+(u.y-vb.y)*k+oy-cy);if(d<18)L.push([d,u])}
+  for(const u of GS.units){if(!u.k.length||!seen(u))continue;const[ux,uy]=shown(u),[ox,oy]=offOf(u.id),d=Math.hypot(wdx(vb.x+(cx-r.left)/k,ux)*k+ox,r.top+(uy-vb.y)*k+oy-cy);if(d<18)L.push([d,u])}
   return L.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 let CH=null;
 function closeChooser(){CH=null;$("chooser").classList.add("hide")}
@@ -2517,7 +2517,7 @@ function choiceItems(t,cx,cy){const L=unitsNear(cx,cy),pi=t?.dataset?.i!=null?+t
   if(L.length>=2||(L.length===1&&city)){if(pi!=null)items.push({p:pi,html:`<span class="dot" style="background:${MAP.countries[owner(pi)]?.c||"#999"}"></span><span><b>${PV[pi].f&4?"Ville":PV[pi].sea?"Zone maritime":"Province"} : ${esc(PV[pi].n)}</b></span><small>${esc(COUNTRY_NAME(owner(pi))||"")}</small>`});return items}
   return null}
 function unitNear(cx,cy){if(!GS)return null;const r=$("stage").getBoundingClientRect(),k=r.width/vb.w;let best=null,bd=18;
-  for(const u of GS.units){if(!seen(u))continue;const[ox,oy]=offOf(u.id),sx=cx+wdx(vb.x+(cx-r.left)/k,u.x)*k+ox,sy=r.top+(u.y-vb.y)*k+oy,d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=u}}return best}
+  for(const u of GS.units){if(!seen(u))continue;const[ux,uy]=shown(u),[ox,oy]=offOf(u.id),sx=cx+wdx(vb.x+(cx-r.left)/k,ux)*k+ox,sy=r.top+(uy-vb.y)*k+oy,d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=u}}return best}
 /* Multiple selection: the selected army leads a group of other land or sea armies; Déplacer, Attaquer, Arrêter
    and Rassembler then apply to the whole group. */
 const grpUnits=()=>{const me=myCode();return(state.grp||[]).map(id=>GS.units.find(u=>u.id===id)).filter(u=>u&&u.o===me&&u.id!==state.selU&&umode(u)!=="air")};
@@ -2536,6 +2536,7 @@ function tap(t,cx,cy){
       act("mergeTo",sel.id,u.id);state.cmd=null;renderCard();return}
     /* An order needs its button first (Déplacer, Attaquer, Patrouiller…). With no order chosen, touching another
        of your armies selects it, and touching anywhere else closes the army's menu. */
+    if(sel&&u===sel&&state.cmd&&state.cmd!=="grp"&&state.cmd!=="place"){toast("Touche maintenant la destination sur la carte.");return}   // touching the army itself is not an order
     if(sel&&state.cmd==="grp"){if(u&&u.o===me&&u!==sel&&umode(u)!=="air"){const G=(state.grp??=[]),j=G.indexOf(u.id);j<0?G.push(u.id):G.splice(j,1)}else{state.cmd=null;if(u&&u.o===me&&umode(u)==="air")toast("Les avions ne font pas partie des groupes.")}renderCard();drawUnits();return}
     if(sel&&!state.cmd&&setupOn()&&sel.o===me&&!sel.fight&&!(u&&u.o===me&&u!==sel))state.cmd="place";
     if(sel&&state.cmd==="place"&&u&&u.o===me&&u!==sel){state.selU=u.id;state.cmd=null;renderCard();drawUnits();setupBar();return}
