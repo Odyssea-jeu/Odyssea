@@ -350,6 +350,7 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .panel.win{left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,calc(100vw - 24px));max-height:calc(100% - 40px);box-shadow:0 0 0 100vmax rgba(20,21,16,.35),0 12px 40px rgba(0,0,0,.35);z-index:6}
 .dipn summary{gap:10px}.dipn .dn{display:grid}.dipn .dn small{font-size:13px}.dipn .blds{padding:4px 0 8px}
 .htag{color:#2563c9}
+.mjtabs{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}.mjtabs button{white-space:nowrap}.mjhelp li{cursor:pointer}.mjhelp li:hover b{text-decoration:underline}
 .mgch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.mgch button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;text-align:left}.mgch b{font-size:18px}
 .mgtools{display:flex;gap:8px;margin-top:10px}.mgtools input{flex:1;min-width:0}.mgtools select{max-width:45%}
 .mgl li{align-items:flex-start}.mgn{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
@@ -1577,24 +1578,46 @@ const MJ={paint:null,spawn:null,a:null,b:null,c:null,t:"inf",n:1};
 function enterSub(){const g=curGame(),me=myCode();$("gSub").textContent=(g.statut==="wait"?"En recrutement":"Jour "+g.jour)+" · mode MJ"+(me?" · tu commandes "+COUNTRY_NAME(me):"")}
 function mjCountries(){return Object.keys(MAP.countries).filter(c=>landCount(c)||PV.some(p=>p.o===c)).sort((a,b)=>COUNTRY_NAME(a).localeCompare(COUNTRY_NAME(b)))}
 const mjSel=(id,v,all)=>`<select id="${id}">${all?`<option value="">—</option>`:""}${mjCountries().map(c=>`<option value="${c}" ${c===v?"selected":""}>${esc(COUNTRY_NAME(c))}</option>`).join("")}</select>`;
-function mjHTML(){const me=myCode(),off=GS.aiOff||{},W=Object.keys(GS.wars||{});
-  return`<div class="phead"><h3>Outils du MJ</h3><button class="g x" data-pc="close" aria-label="Fermer">×</button></div>
-  <p class="mut" style="margin:0;font-size:14px">Tu vois tout. Touche une armée pour en prendre le commandement : tu donnes ensuite ses ordres comme un joueur.</p>
-  ${(()=>{const L=secReqs().filter(r=>r.st==="wait");return`<p class="sect">Alliances secrètes à approuver</p>${L.length?`<ul class="blds">${L.map(r=>`<li><span><b>${esc(COUNTRY_NAME(r.a))} + ${esc(COUNTRY_NAME(r.b))}</b><small class="mut">demandée par ${esc(r.by)} · jour ${Math.floor((r.t||0)/24)+1}</small></span><span class="mkb"><button class="p" data-secok="${r.id}">Approuver</button><button data-secno="${r.id}">Refuser</button></span></li>`).join("")}</ul>`:`<p class="mut" style="margin:0;font-size:14px">Aucune demande en attente.</p>`}`})()}
-  <p class="sect">IA des pays sans joueur</p><p class="mut" style="margin:0;font-size:14px">${aiLive()?"Active : les pays sans joueur sont dirigés par l'IA jusqu'à ce qu'un joueur les rejoigne.":`En attente : elle prendra le relais le ${aiWhen()}, 24 heures après le lancement de la partie.`}</p>${aiLive()?"":`<div class="row"><button data-mj="ainow">Activer l'IA maintenant</button></div>`}
-  <p class="sect">Commandement</p><label class="lbl">Pays commandé${mjSel("mjc",me,true)}</label>
-  <div class="row"><button data-mj="as">Commander ce pays</button>${me?`<button data-mj="ai">${off[me]?"Rendre ce pays à l'IA":"Passer ce pays en manuel (IA arrêtée)"}</button>`:""}</div>
-  <p class="sect">Guerres</p><div class="tgrid">${mjSel("mja",MJ.a)}${mjSel("mjb",MJ.b)}</div>
-  <div class="row"><button class="d" data-mj="war">Déclarer la guerre</button><button data-mj="peace">Faire la paix</button></div>
-  <ul class="blds">${W.length?W.map(k=>{const[a,b]=k.split("|");return`<li><span>${esc(COUNTRY_NAME(a))} contre ${esc(COUNTRY_NAME(b))}<small class="mut">depuis le jour ${Math.floor((GS.wars[k].t||0)/24)+1}</small></span><button data-mjp="${k}">Paix</button></li>`}).join(""):'<li class="mut">Aucune guerre en cours.</li>'}</ul>
-  <p class="sect">Territoires</p><label class="lbl">Donner des territoires à${mjSel("mjo",MJ.c)}</label><div class="row"><button data-mj="paint">Choisir les territoires sur la carte</button></div>
-  <p class="sect">Créer des troupes</p><div class="tgrid">${mjSel("mjsc",MJ.c||me)}<select id="mjst">${UTK.filter(k=>k!=="gar").map(k=>`<option value="${k}" ${k===MJ.t?"selected":""}>${UT[k].n}</option>`).join("")}</select></div>
-  <label class="lbl">Nombre d'unités<input type="number" id="mjsn" min="1" max="20" value="${MJ.n}"></label><div class="row"><button data-mj="spawn">Placer sur la carte</button></div>
-  <p class="mut" style="font-size:13px">Pour supprimer une armée : touche-la, puis « Supprimer cette armée (MJ) » sur sa fiche.</p>
-  ${isAdmin(state.user)?`<p class="sect">Vitesse de la partie</p><p class="mut" style="margin:0;font-size:13px">Pour tous les joueurs à la fois : déplacements, production, constructions, recherches et recrutements. Réservé aux administrateurs.</p><div class="qty">${SPEEDS.map(v=>`<button data-mjspd="${v}" class="${(GS?.spd||1)===v?"on":""}">×${v}</button>`).join("")}</div>`:""}
-  ${(()=>{const g=curGame(),P=gamePlayers(g),Kd=kicks()[g.id]||[];return`<p class="sect">Joueurs</p><p class="mut" style="margin:0;font-size:13px">Un joueur exclu ne peut plus rejoindre la partie. Son pays passe sous le contrôle de l'IA.</p>
-  <ul class="blds">${P.length?P.map(x=>`<li><span><b>${esc(x.p)}</b>${titleOf(x.p)?`<small class="ptitle">${esc(titleOf(x.p))}</small>`:""}<small class="mut">${esc(COUNTRY_NAME(x.c))}</small></span>${x.p===state.user.pseudo?`<small class="mut">toi</small>`:`<button class="d" data-mjk="${esc(x.p)}" data-mjkc="${x.c}">Exclure</button>`}</li>`).join(""):'<li class="mut">Aucun joueur dans cette partie.</li>'}</ul>
-  ${Kd.length?`<p class="sect">Joueurs exclus</p><ul class="blds">${Kd.map(k=>`<li><span><b>${esc(k.p)}</b><small class="mut">jouait ${esc(COUNTRY_NAME(k.c))}</small></span><button data-mju="${esc(k.p)}">Lever l'exclusion</button></li>`).join("")}</ul>`:""}`})()}`}
+/* MJ window, in tabs: what is waiting for the MJ first, then one tab per kind of action */
+let MJTAB="home";
+function mjHTML(){const me=myCode(),off=GS.aiOff||{},W=Object.keys(GS.wars||{}),SR=secReqs().filter(r=>r.st==="wait"),g=curGame(),P=gamePlayers(g),Kd=kicks()[g.id]||[];
+  const T=[["home","Accueil"+(SR.length?` (${SR.length})`:"")],["play","Joueurs"],["cmd","Pays"],["war","Guerres"],["map","Carte"],["set","Partie"]];
+  const sect=(t,d)=>`<p class="sect">${t}</p>${d?`<p class="mut" style="margin:0 0 6px;font-size:13px">${d}</p>`:""}`;
+  let h=`<div class="phead"><h3>Outils du MJ</h3><button class="g x" data-pc="close" aria-label="Fermer">×</button></div>
+  <div class="qty stabs mjtabs">${T.map(([k,n])=>`<button data-mjtab="${k}" class="${MJTAB===k?"on":""}">${n}</button>`).join("")}</div>`;
+  if(MJTAB==="home"){
+    h+=`<div class="sgrid"><div class="stile"><b>${P.length}</b><span>Joueurs</span></div><div class="stile"><b>${W.length}</b><span>Guerres en cours</span></div><div class="stile"><b>×${GS.spd||1}</b><span>Vitesse</span></div><div class="stile"><b>${aiLive()?"Active":"En attente"}</b><span>IA des pays sans joueur</span></div></div>
+    ${sect("À traiter","Les demandes qui attendent ta décision.")}
+    ${SR.length?`<ul class="blds">${SR.map(r=>`<li><span><b>Alliance secrète : ${esc(COUNTRY_NAME(r.a))} + ${esc(COUNTRY_NAME(r.b))}</b><small class="mut">demandée par ${esc(r.by)} · jour ${Math.floor((r.t||0)/24)+1}</small></span><span class="mkb"><button class="p" data-secok="${r.id}">Approuver</button><button data-secno="${r.id}">Refuser</button></span></li>`).join("")}</ul>`:`<p class="mut" style="margin:0;font-size:14px">Rien à traiter pour le moment.</p>`}
+    ${sect("Ce que tu peux faire","Touche une ligne pour ouvrir l'onglet.")}<ul class="blds mjhelp">
+      <li data-mjtab="play" role="button" tabindex="0"><span><b>Joueurs</b><small class="mut">Voir qui joue quel pays, exclure un joueur, lever une exclusion.</small></span></li>
+      <li data-mjtab="cmd" role="button" tabindex="0"><span><b>Pays</b><small class="mut">Prendre le commandement d'un pays, ou arrêter son IA.</small></span></li>
+      <li data-mjtab="war" role="button" tabindex="0"><span><b>Guerres</b><small class="mut">Déclarer une guerre ou imposer la paix entre deux pays.</small></span></li>
+      <li data-mjtab="map" role="button" tabindex="0"><span><b>Carte</b><small class="mut">Donner des territoires, créer ou supprimer des troupes.</small></span></li>
+      <li data-mjtab="set" role="button" tabindex="0"><span><b>Partie</b><small class="mut">Activer l'IA${isAdmin(state.user)?", changer la vitesse":""}.</small></span></li></ul>`}
+  if(MJTAB==="play"){
+    h+=sect(`Joueurs (${P.length})`,"Un joueur exclu ne peut plus rejoindre la partie. Son pays passe sous le contrôle de l'IA, et un autre joueur peut le reprendre.")+
+    `<ul class="blds">${P.length?P.map(x=>`<li><span><b>${esc(x.p)}</b>${titleOf(x.p)?`<small class="ptitle">${esc(titleOf(x.p))}</small>`:""}<small class="mut">${esc(COUNTRY_NAME(x.c))}</small></span>${x.p===state.user.pseudo?`<small class="mut">toi</small>`:`<button class="d" data-mjk="${esc(x.p)}" data-mjkc="${x.c}">Exclure</button>`}</li>`).join(""):'<li class="mut">Aucun joueur dans cette partie.</li>'}</ul>
+    ${Kd.length?sect("Joueurs exclus")+`<ul class="blds">${Kd.map(k=>`<li><span><b>${esc(k.p)}</b><small class="mut">jouait ${esc(COUNTRY_NAME(k.c))}</small></span><button data-mju="${esc(k.p)}">Lever l'exclusion</button></li>`).join("")}</ul>`:""}`}
+  if(MJTAB==="cmd"){
+    h+=sect("Commander un pays","Choisis un pays, puis « Commander ce pays » : tu donnes ses ordres comme un joueur. Tu peux aussi toucher directement une armée sur la carte.")+
+    `<label class="lbl">Pays commandé${mjSel("mjc",me,true)}</label><div class="row"><button class="p" data-mj="as">Commander ce pays</button></div>
+    ${me?sect("IA de ce pays",off[me]?`L'IA de ${esc(COUNTRY_NAME(me))} est arrêtée : le pays ne bouge que sur tes ordres.`:`${esc(COUNTRY_NAME(me))} est dirigé par l'IA quand tu ne le commandes pas.`)+`<div class="row"><button data-mj="ai">${off[me]?"Rendre ce pays à l'IA":"Passer ce pays en manuel (IA arrêtée)"}</button></div>`:""}`}
+  if(MJTAB==="war"){
+    h+=sect("Déclarer une guerre ou faire la paix","Choisis les deux pays, puis l'action.")+
+    `<div class="tgrid">${mjSel("mja",MJ.a)}${mjSel("mjb",MJ.b)}</div><div class="row"><button class="d" data-mj="war">Déclarer la guerre</button><button data-mj="peace">Faire la paix</button></div>
+    ${sect(`Guerres en cours (${W.length})`)}<ul class="blds">${W.length?W.map(k=>{const[a,b]=k.split("|");return`<li><span>${esc(COUNTRY_NAME(a))} contre ${esc(COUNTRY_NAME(b))}<small class="mut">depuis le jour ${Math.floor((GS.wars[k].t||0)/24)+1}</small></span><button data-mjp="${k}">Paix</button></li>`}).join(""):'<li class="mut">Aucune guerre en cours.</li>'}</ul>`}
+  if(MJTAB==="map"){
+    h+=sect("Donner des territoires","Choisis le pays qui les reçoit, puis touche les provinces sur la carte. « Terminé » en bas de l'écran pour arrêter.")+
+    `<label class="lbl">Pays qui reçoit${mjSel("mjo",MJ.c)}</label><div class="row"><button class="p" data-mj="paint">Choisir les territoires sur la carte</button></div>
+    ${sect("Créer des troupes","Choisis le pays, le type et le nombre, puis touche la province où les placer.")}
+    <div class="tgrid">${mjSel("mjsc",MJ.c||me)}<select id="mjst">${UTK.filter(k=>k!=="gar").map(k=>`<option value="${k}" ${k===MJ.t?"selected":""}>${UT[k].n}</option>`).join("")}</select></div>
+    <label class="lbl">Nombre d'unités<input type="number" id="mjsn" min="1" max="20" value="${MJ.n}"></label><div class="row"><button class="p" data-mj="spawn">Placer sur la carte</button></div>
+    ${sect("Supprimer une armée","Touche l'armée sur la carte, puis « Supprimer cette armée (MJ) » sur sa fiche.")}`}
+  if(MJTAB==="set"){
+    h+=sect("IA des pays sans joueur",aiLive()?"Active : les pays sans joueur sont dirigés par l'IA jusqu'à ce qu'un joueur les rejoigne.":`En attente : elle prendra le relais le ${aiWhen()}, 24 heures après le lancement de la partie.`)+(aiLive()?"":`<div class="row"><button class="p" data-mj="ainow">Activer l'IA maintenant</button></div>`)+
+    (isAdmin(state.user)?sect("Vitesse de la partie","Pour tous les joueurs à la fois : déplacements, production, constructions, recherches et recrutements. Réservé aux administrateurs.")+`<div class="qty">${SPEEDS.map(v=>`<button data-mjspd="${v}" class="${(GS?.spd||1)===v?"on":""}">×${v}</button>`).join("")}</div>`:sect("Vitesse de la partie",`×${GS.spd||1}. Seuls les administrateurs peuvent la changer.`))}
+  return h}
 function mjSetOwner(i,c){const was=owner(i);if(was===c)return;if(c===PV[i].o)delete GS.owners[i];else GS.owners[i]=c;PATHS[i].setAttribute("fill",fillOf(i,c));
   news("dip",`${PV[i].n} passe sous le contrôle de ${COUNTRY_NAME(c)}${was?` (auparavant ${COUNTRY_NAME(was)})`:""}.`);PRCM={};saveGS()}
 function mjSpawn(i){const{c,t,n}=MJ.spawn;if(i==null)return;if(UT[t].sea&&i<NLAND){toast("Les navires se placent sur une zone maritime.");return}if(!UT[t].sea&&i>=NLAND){toast("Ces troupes se placent sur la terre ferme.");return}
@@ -2720,6 +2743,7 @@ $("panel").addEventListener("click",e=>{
     const p=b.dataset.mjk,c=b.dataset.mjkc;return ask("Exclure ce joueur ?",`${p} quitte « ${g.nom} » et ne pourra plus la rejoindre. ${COUNTRY_NAME(c)} passe sous le contrôle de l'IA, avec ses provinces et ses armées.`,"Exclure",()=>{kickPlayer(g,p,c);toast(`${p} est exclu de la partie.`);showPanel("mj")},true)}}
   {const b=e.target.closest("[data-mgk]");if(b){MG.k=b.dataset.mgk||null;MG.q="";MG.miss="";return showPanel("mgmt")}}
   {const b=e.target.closest("[data-mgo]");if(b){goProv(+b.dataset.mgo);return}}
+  {const b=e.target.closest("[data-mjtab]");if(b){MJTAB=b.dataset.mjtab;return showPanel("mj")}}
   {const b=e.target.closest("[data-mjspd]");if(b){act("mjSpeed",+b.dataset.mjspd);showPanel("mj");return}}
   {const b=e.target.closest("[data-mjp]");if(b){const[a,c]=b.dataset.mjp.split("|");act("mjPeace",a,c);showPanel("mj");return}}const b=e.target.closest("button");if(!b||!GS)return;const D=dipState(),d=b.dataset;
   if(d.pc==="close")return showPanel(null);
