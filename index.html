@@ -314,7 +314,9 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
 .gtog{position:absolute;left:12px;top:12px;width:44px;padding:0;display:grid;place-items:center;background:var(--sheet);z-index:2}
 .gtog svg{width:20px;height:20px}
-.lbtns{position:absolute;left:12px;top:64px;display:grid;gap:6px;z-index:2}
+.lbtns{position:absolute;left:12px;top:64px;display:grid;gap:6px;z-index:2;max-height:calc(100% - 76px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:2px}
+.lbtns::-webkit-scrollbar{display:none}
+@media (max-height:620px){.lbtns{gap:4px}.lbtns button{min-height:38px;height:38px}}
 .lbtns button{display:flex;align-items:center;justify-content:center;background:var(--sheet);width:44px;padding:0}
 .lbtns span{display:none}
 .lbtns svg{width:20px;height:20px;flex:none}
@@ -401,6 +403,9 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .dlg{width:min(420px,100%);background:var(--sheet);border:2px solid var(--ink);border-radius:4px;padding:20px;display:grid;gap:12px}
 .dlg h3{font-size:28px}
 .dlg .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.ov{overflow:hidden}
+.dlg{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.dlg>.row:last-child{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:10px 20px 14px;background:var(--sheet);border-top:1px dashed rgba(127,127,127,.5);z-index:1}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:4px;font-weight:600;z-index:50;max-width:calc(100% - 32px)}
 @media(max-width:700px){.rbar{gap:4px 10px;font-size:14px;padding:4px 10px}.rbar .mut{display:none}.gbar{gap:6px;padding:6px 10px}.gbar h3{font-size:19px}.gbar button{min-height:40px;padding:0 10px;font-size:15px}#mapView .card{max-height:52%}.record{grid-template-columns:1fr}.photo{width:150px}.game{grid-template-columns:86px minmax(0,1fr)}.gact{grid-column:1/-1;grid-template-columns:1fr 1fr}.who .nm{display:none}.brand b{display:none}.legend{display:none}.card{left:8px;right:8px;bottom:8px;width:auto}.banner{top:auto;bottom:auto;top:8px;font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.arrow{stroke-dasharray:14 10;animation:march 1.4s linear infinite}@keyframes march{to{stroke-dashoffset:-24}}}
@@ -999,6 +1004,9 @@ function applyOpts(){for(const k of["cl","pr","vi","lkl","lks","bdl","bds","rs",
   $("legend").innerHTML=OPTS.lay==="ter"?Object.entries(TER).map(([k,v])=>`<span><i style="background:${TERC[k]}"></i>${v[0]}</span>`).join(""):OPTS.lay==="mor"?[1,.66,.33,0].map(m=>`<span><i style="background:${morCol(m)}"></i>${Math.round(m*100)} %</span>`).join(""):OPTS.lay==="ali"?[["#2f6fc0","Toi"],["#3f8f3f","Alliés"],["#b23a32","En guerre"],["#8b8b8f","Neutres"]].map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join(""):`<span><i style="background:#c8372d"></i>National</span><span><i style="background:${shade("#c8372d",.3)}"></i>Colonie (plus clair)</span><span><i style="background:${darken("#c8372d",.3)}"></i>Occupé (plus foncé)</span>`;
   if(MAP&&PV.length)paintOwners();if(vb0&&MAP){const k=aspect().r.width/vb.w;labels(k,+svg.dataset.z)}}
 $("zmenu").onclick=()=>{const m=$("menu"),open=m.classList.toggle("hide");$("zmenu").setAttribute("aria-expanded",!open)};
+/* a window closes when one touches outside it: the display menu, a dialog (on its dark background) */
+document.addEventListener("pointerdown",e=>{const m=$("menu"),t=e.target;if(!m.classList.contains("hide")&&!m.contains(t)&&!$("zmenu").contains(t)){m.classList.add("hide");$("zmenu").setAttribute("aria-expanded","false")}},true);
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").classList.add("hide")});
 for(const el of document.querySelectorAll('input[name=lay]'))el.addEventListener("change",e=>{OPTS.lay=e.target.value;applyOpts();try{localStorage.setItem("ody-opts",JSON.stringify(OPTS))}catch(err){}});
 for(const k of["cl","pr","vi","lkl","lks","bdl","bds","rs","hu"])$("o-"+k).addEventListener("change",e=>{OPTS[k]=e.target.checked;applyOpts();if(k==="hu")drawCap();try{localStorage.setItem("ody-opts",JSON.stringify(OPTS))}catch(err){}});
 
@@ -2508,6 +2516,7 @@ function tap(t,cx,cy){
   if(state.mode==="mj"&&GS&&MJ.paint){const i=t?.dataset?.i!=null?+t.dataset.i:null;if(i!=null&&i<NLAND)act("mjOwner",i,MJ.paint);return}
   if(state.mode==="mj"&&GS&&MJ.spawn){const i=t?.dataset?.i!=null?+t.dataset.i:nearestAny(...toMap(cx,cy));if(MJ.spawn&&i!=null)act("mjSpawn",i,MJ.spawn.c,MJ.spawn.t,MJ.spawn.n);return}
   if(CH){closeChooser()}
+  if(PANEL&&!state.cmd){showPanel(null);return}
   if((state.mode==="play"||state.mode==="mj")&&GS&&!state.cmd){const items=choiceItems(t,cx,cy);if(items){openChooser(cx,cy,items);return}}
   if(state.mode==="mj"&&GS&&!state.cmd){const u=unitNear(cx,cy);if(u){state.mjAs=u.o;state.selU=u.id;state.selProv=null;renderCard();drawUnits();enterSub();return}}
   if((state.mode==="play"||state.mode==="mj")&&GS){const u=unitNear(cx,cy),me=myCode(),sel=GS.units.find(v=>v.id===state.selU),pt=toMap(cx,cy);
