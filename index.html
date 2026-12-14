@@ -168,6 +168,7 @@ dd{margin:0;font-weight:600;font-size:17px}
 #world .city{stroke:#141510;stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
 #world text{pointer-events:none;font-family:"Barlow Condensed",sans-serif;font-weight:700;fill:#141510;paint-order:stroke;stroke:rgba(242,234,211,.85);stroke-linejoin:round;text-anchor:middle}
 #world .cl{font-weight:700;letter-spacing:.04em}
+#world .mtn{fill:url(#mtnp);stroke:rgba(50,42,34,.55);stroke-width:.8;vector-effect:non-scaling-stroke}
 #world .sea{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.13);stroke-width:.6;vector-effect:non-scaling-stroke}
 #world .lk-l{fill:none;stroke:rgba(20,21,16,.2);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
 #world .canal{fill:none;stroke:var(--sea);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -770,13 +771,17 @@ function games(){const f=state.filtre;
 
 /* ---------- map ---------- */
 let MAP=null,loadP=null,PV=[],CN={};
+/* map of each game: "v1" for the games started before December 2026, "v2" (1939 borders, lakes, straits, mountains) for the new ones.
+   The page holds one map: opening a game on the other map reloads the page on that map. */
+const MAPFILE={v1:"map1939.json",v2:"map1939b.json"};
+let MAPW=(()=>{try{return sessionStorage.getItem("ody-map")}catch(e){return null}})()||"v2";
 const COUNTRY_NAME=c=>MAP?.countries[c]?.n||CN[c]||c;
 const svg=$("world");
 let vb={x:0,y:0,w:4000,h:1864};
 function loadMap(){
   if(loadP)return loadP;
   loadP=(async()=>{
-    const res=await fetch("map1939.json");if(!res.ok)throw new Error("carte introuvable");
+    const res=await fetch(MAPFILE[MAPW]||MAPFILE.v1);if(!res.ok)throw new Error("carte introuvable");
     const tot=+res.headers.get("Content-Length")||0,rd=res.body?.getReader?.();let txt;
     if(rd){const parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
         $("lbytes").textContent=(got/1e6).toFixed(1)+" Mo reçus";$("lbar").style.width=(tot?Math.min(100,got/tot*100):Math.min(95,got/12500))+"%"}
@@ -876,7 +881,9 @@ function buildMap(){
   g+='<g id="gmap" class="gm">';
   g+='<defs>'+RORD.map(t=>`<symbol id="ri-${t}" viewBox="0 0 20 20">${ICO[t]}</symbol>`).join("")+'</defs><g id="gsea">';
   sea.forEach((z,j)=>{g+=`<path class="sea" fill="rgba(255,255,255,.04)" data-i="${NLAND+j}" d="${z[3]}"/>`});
-  g+='</g><g id="gp">';
+  g+='</g>';
+  if(MAP.mtn)g+=`<defs><pattern id="mtnp" width="5" height="3.4" patternUnits="userSpaceOnUse"><rect width="5" height="3.4" fill="#a1978a"/><path d="M.6 2.9L1.9 .9L3.2 2.9" fill="none" stroke="#6a6154" stroke-width=".4"/></pattern></defs><g id="gmtn"><path class="mtn" d="${MAP.mtn}"><title>Montagnes infranchissables</title></path></g>`;
+  g+='<g id="gp">';
   PV=provinces.map((p,i)=>({i,o:p[0],n:p[1].replace(/^Région de (?=[AEIOUYÂÉÈÊÎÔÛÅÖÜH])/,"Région d'"),r:p[2],x:p[3],y:p[4],f:p[5],res:p[7]||[]}))
     .concat(sea.map((z,j)=>({i:NLAND+j,o:null,n:z[0],r:"Zone maritime",x:z[1],y:z[2],f:0,res:[],sea:true})));
   /* Production per real day, 24 real hours (sheet "Production ville et province"), kept per game day (1/G real day): a city gives money, manpower and its resource
@@ -2395,7 +2402,7 @@ const costStr=c=>Object.entries(c).filter(([,v])=>v>0).map(([t,v])=>v.toLocaleSt
 /* National territory = the nation's own land only (France: metropolitan France and Corsica, not its colonies).
    Spain: all Spanish land for both sides; China: all Chinese land (Japanese-occupied China included) for both. */
 const HOME={ESN:["Espagne","Catalogne","Espagne républicaine","Minorque"],CHN:["Chine","Chine communiste","Chine occupée","Canton occupé"],
-  JPN:["Japon","Karafuto","Kouriles"],EGY:["Égypte","Canal de Suez"],DEN:["Danemark","Îles Féroé"],FIN:["Finlande","Åland"]};
+  JPN:["Japon","Karafuto","Kouriles"],EGY:["Égypte","Canal de Suez"],TUR:["Turquie","Bosphore","Dardanelles"],GER:["Allemagne","Canal de Kiel"],DEN:["Danemark","Îles Féroé"],FIN:["Finlande","Åland"]};
 HOME.ESR=HOME.ESN;HOME.CCP=HOME.CHN;
 const HOMEC=new Map(),homeOf=c=>{if(!HOMEC.has(c))HOMEC.set(c,HOME[c]||[PV[capOf(c)]?.r].filter(Boolean));return HOMEC.get(c)};
 const natOf=(i,c)=>i<NLAND&&homeOf(c).includes(PV[i].r)&&(PV[i].o===c||NATG.some(G=>G.includes(PV[i].o)&&G.includes(c))||c==="CHN"||c==="CCP");
@@ -2801,7 +2808,9 @@ function splitDialog(u){const c=counts(u),sel={};for(const t in c)sel[t]=0;   //
   upd();$("dlg").classList.remove("hide")}
 function nearestNode(u){let b=u.p,bd=Math.hypot(PV[b].x-u.x,PV[b].y-u.y);for(const i of MAP.adj[u.p]){const d=Math.hypot(PV[i].x-u.x,PV[i].y-u.y);if(d<bd){bd=d;b=i}}return b}
 
-async function openMap(id,mode){if(GAMES.find(x=>x.id===id)?.statut==="done"&&mode!=="view")mode="view";if((!isAdmin(state.user)||ONLINE)&&ACC!==1){ACC=1;$("acc").value="1";try{localStorage.setItem("ody-acc",1)}catch(e){}}$("accl").classList.toggle("hide",!isAdmin(state.user)||ONLINE);state.game=id;state.mode=mode;state.sel=null;state.selProv=null;state.selU=null;state.tab="map";save();render();
+async function openMap(id,mode){
+  {const want=ONLINE?(GAMES.find(x=>x.id===id)?.mapv||"v1"):"v2";
+   if(want!==MAPW&&!globalThis.ODY_SERVER){try{sessionStorage.setItem("ody-map",want)}catch(e){}state.tab="map";state.game=id;state.mode=mode;save();$("loading").classList.remove("hide");location.reload();return}}if(GAMES.find(x=>x.id===id)?.statut==="done"&&mode!=="view")mode="view";if((!isAdmin(state.user)||ONLINE)&&ACC!==1){ACC=1;$("acc").value="1";try{localStorage.setItem("ody-acc",1)}catch(e){}}$("accl").classList.toggle("hide",!isAdmin(state.user)||ONLINE);state.game=id;state.mode=mode;state.sel=null;state.selProv=null;state.selU=null;state.tab="map";save();render();
   $("loading").classList.remove("hide");
   try{await loadMap()}catch(e){$("loading").innerHTML='<div>La carte n\'a pas pu être chargée. <button id="retry">Réessayer</button></div>';$("retry").onclick=()=>openMap(id,mode);return}
   $("loading").classList.add("hide");enterGameUI()}
@@ -3021,7 +3030,7 @@ wBrief(["Touche une armée, choisis un ordre (Déplacer, Attaquer…), puis touc
 <h3>Lire la carte</h3>
 <ul><li>Couleur des armées : <b class="c-me">toi en bleu</b>, <b class="c-al">tes alliés en vert</b>, <b class="c-en">tes ennemis en rouge</b>.</li>
 <li>Les filtres « Tracés terrestres » et « Tracés maritimes » affichent ou cachent les tracés.</li>
-<li>Les canaux de <b>Suez</b> et de <b>Panama</b> laissent passer les navires, sauf si leur propriétaire est en guerre contre toi.</li></ul>
+<li>Les canaux de <b>Suez</b> et de <b>Panama</b> laissent passer les navires, sauf si leur propriétaire est en guerre contre toi. Sur la carte v2 (nouvelles parties), le <b>canal de Kiel</b>, le <b>Bosphore</b> et les <b>Dardanelles</b> marchent de la même façon.</li><li>Carte v2 : les <b>grands lacs</b> ne se traversent pas, et les <b>montagnes infranchissables</b> (zones grises hachurées : Himalaya, Karakoram, Kunlun, Andes, Caucase, Mont-Blanc…) bloquent les troupes au sol ; seuls les cols laissés ouverts permettent de passer.</li></ul>
 <h3>Le brouillard de guerre</h3>
 <p>Tu vois ton territoire et ses provinces voisines, deux tracés autour de chacune de tes armées, et tout ce que voient les pays qui partagent leurs informations avec toi. Les troupes ennemies dans une <b>base secrète</b> restent cachées, sauf si un de tes espions surveille la zone.</p>
 <h3>Vitesse</h3>
@@ -3377,7 +3386,7 @@ $("view").addEventListener("submit",async e=>{if(e.target.id!=="cform")return;e.
   if(pw&&pw.length<4)return err("Le mot de passe doit faire 4 caractères au moins.");
   const id=Math.max(...GAMES.map(g=>g.id))+1,g={id,nom,carte:"1939 · 30 joueurs",statut:"wait",jour:0,max:+$("cmax").value,vitesse:$("cspeed").value,seed:1+Math.floor(Math.random()*20),pris:{},by:state.user.pseudo,cree:Date.now(),pw:null};
   if(pw){const salt=newSalt();g.pw={salt,hash:await hashCode(pw,salt)}}
-  if(ONLINE){err("Création…");try{await call("create",{nom,config:{max:g.max,vitesse:g.vitesse,seed:g.seed,pw:g.pw}})}catch(x){return err(x.message)}await refreshGames();CREATE=false;state.filtre="open";render();toast(`Partie « ${nom} » créée${pw?" avec un mot de passe":""}.`);return}
+  if(ONLINE){err("Création…");try{await call("create",{nom,config:{max:g.max,vitesse:g.vitesse,seed:g.seed,pw:g.pw,carte:"v2"}})}catch(x){return err(x.message)}await refreshGames();CREATE=false;state.filtre="open";render();toast(`Partie « ${nom} » créée${pw?" avec un mot de passe":""}.`);return}
   const L=myCreated();L.push(g);try{localStorage.setItem("ody-games",JSON.stringify(L))}catch(x){}
   GAMES.unshift(g);CREATE=false;state.filtre="open";render();toast(`Partie « ${nom} » créée${pw?" avec un mot de passe":""}.`)},true);
 
@@ -3416,7 +3425,7 @@ async function refreshGames(){const[{data:G},{data:P},{data:K}]=await Promise.al
     SB.from("game_players").select("game_id,user_id,pays,stats"),SB.from("game_kicks").select("game_id,user_id,pays")]);
   GROWS=G||[];KICKS=K||[];GPL=P||[];GAMES.length=0;
   for(const g of GROWS){const pris={};for(const x of(P||[]).filter(x=>x.game_id===g.id))pris[x.pays]=PROF.find(a=>a.id===x.user_id)?.pseudo||"?";const c=g.config||{};
-    GAMES.push({id:g.id,nom:g.nom,carte:"1939 · "+(c.max||30)+" joueurs",statut:g.statut,jour:Math.max(1,Math.floor((Date.now()-Date.parse(g.created_at))/432e5)+1),max:c.max||30,vitesse:c.vitesse||"x1",seed:c.seed||1,pris,by:PROF.find(a=>a.id===g.created_by)?.pseudo,cree:Date.parse(g.created_at),pw:c.pw||null,closed:c.closed||null})}
+    GAMES.push({id:g.id,nom:g.nom,mapv:c.carte||"v1",carte:"1939"+(c.carte==="v2"?" (carte v2)":"")+" · "+(c.max||30)+" joueurs",statut:g.statut,jour:Math.max(1,Math.floor((Date.now()-Date.parse(g.created_at))/432e5)+1),max:c.max||30,vitesse:c.vitesse||"x1",seed:c.seed||1,pris,by:PROF.find(a=>a.id===g.created_by)?.pseudo,cree:Date.parse(g.created_at),pw:c.pw||null,closed:c.closed||null})}
   const me=state.user&&PROF.find(a=>a.pseudo===state.user.pseudo);state.joined={};if(me)for(const x of P||[])if(x.user_id===me.id)state.joined[x.game_id]=x.pays}
 async function netBoot(){const{data:{session}}=await SB.auth.getSession();if(!session)return false;await loadProfiles();const u=PROF.find(a=>a.id===session.user.id);if(!u)return false;state.user=u;await refreshGames();return true}
 /* the game state from the server: replaces the one on screen, then the orders not yet sent are replayed on it */
