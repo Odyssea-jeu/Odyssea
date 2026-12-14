@@ -3387,7 +3387,7 @@ $("view").addEventListener("submit",async e=>{if(e.target.id!=="cform")return;e.
   if(pw&&pw.length<4)return err("Le mot de passe doit faire 4 caractères au moins.");
   const id=Math.max(...GAMES.map(g=>g.id))+1,g={id,nom,carte:"1939 · 30 joueurs",statut:"wait",jour:0,max:+$("cmax").value,vitesse:$("cspeed").value,seed:1+Math.floor(Math.random()*20),pris:{},by:state.user.pseudo,cree:Date.now(),pw:null};
   if(pw){const salt=newSalt();g.pw={salt,hash:await hashCode(pw,salt)}}
-  if(ONLINE){err("Création…");try{await call("create",{nom,config:{max:g.max,vitesse:g.vitesse,seed:g.seed,pw:g.pw,carte:"v2"}})}catch(x){return err(x.message)}await refreshGames();CREATE=false;state.filtre="open";render();toast(`Partie « ${nom} » créée${pw?" avec un mot de passe":""}.`);return}
+  if(ONLINE){err("Création…");try{await call("create",{nom,config:{max:g.max,vitesse:g.vitesse,seed:g.seed,pw:g.pw}})}catch(x){return err(x.message)}await refreshGames();CREATE=false;state.filtre="open";render();toast(`Partie « ${nom} » créée${pw?" avec un mot de passe":""}.`);return}
   const L=myCreated();L.push(g);try{localStorage.setItem("ody-games",JSON.stringify(L))}catch(x){}
   GAMES.unshift(g);CREATE=false;state.filtre="open";render();toast(`Partie « ${nom} » créée${pw?" avec un mot de passe":""}.`)},true);
 
