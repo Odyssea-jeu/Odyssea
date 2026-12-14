@@ -168,10 +168,10 @@ dd{margin:0;font-weight:600;font-size:17px}
 #world .city{stroke:#141510;stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
 #world text{pointer-events:none;font-family:"Barlow Condensed",sans-serif;font-weight:700;fill:#141510;paint-order:stroke;stroke:rgba(242,234,211,.85);stroke-linejoin:round;text-anchor:middle}
 #world .cl{font-weight:700;letter-spacing:.04em}
-#world .sea{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.28);stroke-width:.6;vector-effect:non-scaling-stroke}
-#world .lk-l{fill:none;stroke:rgba(20,21,16,.45);stroke-width:1.1;stroke-dasharray:.1 3.5;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+#world .sea{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.13);stroke-width:.6;vector-effect:non-scaling-stroke}
+#world .lk-l{fill:none;stroke:rgba(20,21,16,.2);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
 #world .canal{fill:none;stroke:var(--sea);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#world .lk-s{fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.1;stroke-dasharray:.1 3.5;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+#world .lk-s{fill:none;stroke:rgba(255,255,255,.22);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
 .hum{pointer-events:none}.humi{transform:scale(var(--us,1));opacity:.45}.humi circle,.humi path{fill:#fff;stroke:#111;stroke-width:1.6}#world.no-hu .hum{display:none}
 #world.no-bdl .pv,#world.no-bdl .pv.big{stroke:none} #world.no-bds .sea{stroke:none} #world.no-lk #glk,#world.no-lkl .lk-l,#world.no-lks .lk-s,#world.no-rs #gres{display:none}
 #world[data-z="1"] #glk,#world[data-z="1"] #gres,#world[data-z="2"] #gres{display:none}
@@ -353,6 +353,12 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .panel.win{left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,calc(100vw - 24px));max-height:calc(100% - 40px);box-shadow:0 0 0 100vmax rgba(20,21,16,.35),0 12px 40px rgba(0,0,0,.35);z-index:6}
 .dipn summary{gap:10px}.dipn .dn{display:grid}.dipn .dn small{font-size:13px}.dipn .blds{padding:4px 0 8px}
 .htag{color:#2563c9}
+#world,#world *{cursor:default}#world.drag,#world.drag *{cursor:grabbing}
+#selbox{border:1.5px dashed #2563c9;background:rgba(37,99,201,.12);pointer-events:none;z-index:50}
+.uname{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:700;color:inherit;text-align:left;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;min-height:0}
+.cbig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.cbig button{min-height:48px;font-size:16px;font-weight:700}
+.usheet table{width:100%;border-collapse:collapse;font-size:14px}.usheet td,.usheet th{padding:4px 6px;border-bottom:1px dashed var(--line);text-align:right}.usheet td:first-child,.usheet th:first-child{text-align:left}
+.usheet svg{width:16px;height:16px;vertical-align:-3px}.usheet td span{white-space:nowrap}.usheet .lvs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.usheet .lvs button{min-width:42px}.usheet .lvs button.on{border-color:#2563c9;background:rgba(37,99,201,.14)}
 .mjtabs{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}.mjtabs button{white-space:nowrap}.mjhelp li{cursor:pointer}.mjhelp li:hover b{text-decoration:underline}
 .mgch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.mgch button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;text-align:left}.mgch b{font-size:18px}
 .mgtools{display:flex;gap:8px;margin-top:10px}.mgtools input{flex:1;min-width:0}.mgtools select{max-width:45%}
@@ -386,7 +392,7 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .zoom button.txt{font-size:13px;font-weight:700}
 .card.big{width:min(560px,calc(100% - 24px))}
 .chead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.chead h3{margin:0}.chead .x{flex:none}
-.ctabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.ctabs button{min-height:48px;font-size:17px;font-weight:700}.ctabs button.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.ctabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:4px}.ctabs button[data-t=""]{font-size:15px}.ctabs button{min-height:48px;font-size:17px;font-weight:700}.ctabs button.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
 .card{position:absolute;z-index:3;left:66px;bottom:12px;width:min(360px,calc(100% - 24px));background:var(--sheet);border:2px solid var(--ink);border-radius:4px;padding:16px;box-shadow:6px 6px 0 rgba(0,0,0,.25);display:grid;gap:10px}
 .card h3{font-size:26px}
 .card .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -861,7 +867,6 @@ function buildMap(){
   const{W,H,countries,provinces,outlines}=MAP;
   for(const k in countries)CN[k]=countries[k].n;
   let g=`<rect x="-4000" y="-2000" width="${W+8000}" height="${H+4000}" fill="var(--sea)"/>`;
-  for(let lon=-180;lon<=180;lon+=30){const x=(lon+180)/360*W;g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--seagrid)" stroke-width="1" vector-effect="non-scaling-stroke"/>`}
   NLAND=provinces.length;const sea=MAP.sea||[];
   /* The world wraps east-west, as in Call of War: the sea zones cut by the left and right edges of the map
      (Pacific, Arctic) are joined across the edge. */
@@ -884,12 +889,18 @@ function buildMap(){
   g+='</g><g id="ghl" fill="none"></g><g id="gpts" fill="none">';
   for(const p of PV){if(p.f&2)g+=`<path class="cap" d="M${p.x} ${p.y}h0"/><path class="cap2" d="M${p.x} ${p.y}h0"/>`;else if(p.f&1&&!(p.f&4))g+=`<path class="city" d="M${p.x} ${p.y}h0"/>`}
   VLC.clear();
-  {const L=[],S=[];const A=MAP.adj;for(let i=0;i<A.length;i++)for(const j of A[i]){if(j<=i)continue;const a=PV[i],b=PV[j];const seg=Math.abs(b.x-a.x)>W/2?`M${a.x} ${a.y}L${b.x+(b.x>a.x?-W:W)} ${b.y}M${b.x} ${b.y}L${a.x+(a.x>b.x?-W:W)} ${a.y}`:`M${a.x} ${a.y}${(MAP.via?.[i+","+j]||[]).map(q=>`L${q[0]} ${q[1]}`).join("")}L${b.x} ${b.y}`;(i<NLAND&&j<NLAND?L:S).push([a.x,a.y,seg])}
+  {const L=[],S=[];const A=MAP.adj;for(let i=0;i<A.length;i++)for(const j of A[i]){if(j<=i)continue;const a=PV[i],b=PV[j];if(Math.abs(b.x-a.x)>W/2)continue;   // the joins across the east-west edge are not drawn (they made a zigzag at the seam)
+      const seg=`M${a.x} ${a.y}${(MAP.via?.[i+","+j]||[]).map(q=>`L${q[0]} ${q[1]}`).join("")}L${b.x} ${b.y}`;(i<NLAND&&j<NLAND?L:S).push([a.x,a.y,seg])}
    g+=`</g><g id="glk" fill="none">${cells(S,"lk-s")}${cells(L,"lk-l")}</g><g id="gres">`;
    for(const p of PV){if(p.sea)continue;const r=p.res.find(x=>x[0]!=="d");if(r)g+=`<use href="#ri-${r[0]}" x="${p.x-1.7}" y="${p.y+(p.f&4?1.6:1.2)}" width="3.4" height="3.4"/>`}
    }
   g+='</g><g id="gpl"></g><g id="gcl"></g></g>';
   svg.innerHTML=g;syncGM();
+  /* the copies of the map at the east-west edges (<use>) do not see the page's styles: the map's own styles are copied
+     inside it (otherwise the sea grid and the province lines stop at the edge of the map) */
+  {let css="";for(const sh of document.styleSheets){let R;try{R=sh.cssRules}catch(e){continue}for(const r of R){const t=r.selectorText;if(!t)continue;const P=t.split(",").map(x=>x.trim());
+      if(P.every(x=>x.startsWith("#world ")&&!x.includes("#world *")))css+=P.map(x=>"#gmap "+x.slice(7)).join(",")+"{"+r.style.cssText+"}"}}
+    const st=document.createElementNS(NS,"style");st.textContent=css;$("gmap").prepend(st)}
   PATHS=[...svg.querySelectorAll("#gp path")];buildEdges();drawBorders();PBB=null;
   UN.clear();$("gun").innerHTML="";
   let cl="";for(const k in countries){const home=PV.filter(p=>p.o===k&&p.r===countries[k].n),set=home.length?home:PV.filter(p=>p.o===k);
@@ -936,7 +947,7 @@ let vb0=null,settleT=0;const OS=.25; // overscan on each side, matches #world CS
    a <use> copy is rebuilt by the browser at every change of what it copies, so it is kept out the rest of the time */
 function wrapUses(el,ref,x0,x1,id){const W=MAP.W;for(const[side,on,dx]of[["l",x0<0,-W],["r",x1>W,W]]){const k=id+side;let u=document.getElementById(k);
     if(on&&!u){u=document.createElementNS(NS,"use");u.id=k;u.setAttribute("class","wrapc");u.setAttribute("href","#"+ref);u.setAttribute("x",dx);el.appendChild(u)}else if(!on&&u)u.remove()}}
-function commit(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;vb0={...vb};if(MAP&&$("gmap"))wrapUses(svg,"gmap",vb.x+.5,vb.x+vb.w-.5,"wm");
+function commit(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;vb0={...vb};if(MAP&&$("gmap"))wrapUses(svg,"gmap",vb.x-vb.w*OS,vb.x+vb.w*(1+OS),"wm");
   svg.setAttribute("viewBox",`${vb.x-vb.w*OS} ${vb.y-vb.h*OS} ${vb.w*(1+2*OS)} ${vb.h*(1+2*OS)}`);svg.style.transform="";
   const k=r.width/vb.w,z=k<0.9?1:k<3.2?2:3;if(svg.dataset.z!=z){svg.dataset.z=z;syncGM()}labels(k,z)}
 /* the map's display classes are copied onto #gmap, so that the copies of the map at the east-west edges (<use>) follow them */
@@ -984,16 +995,31 @@ const toMapRaw=(cx,cy)=>{const r=$("stage").getBoundingClientRect();return[vb.x+
 const toMap=(cx,cy)=>{const[x,y]=toMapRaw(cx,cy);return[wrapX(x),y]};
 svg.addEventListener("wheel",e=>{e.preventDefault();const[mx,my]=toMapRaw(e.clientX,e.clientY);zoomAt(mx,my,Math.exp(e.deltaY*.0015))},{passive:false});
 const ptrs=new Map();let moved=0,downT=null;
-svg.addEventListener("pointerdown",e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1){moved=0;downT=e.target}svg.classList.add("drag")});
-svg.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId),r=$("stage").getBoundingClientRect();
+let BOX=null,MODK=false;   // rectangle selection (right button), Ctrl held during a click
+svg.addEventListener("contextmenu",e=>e.preventDefault());
+function boxEnd(e){const B=BOX;BOX=null;$("selbox")?.remove();svg.classList.remove("drag");ptrs.clear();if(!GS||Math.abs(e.clientX-B.x)+Math.abs(e.clientY-B.y)<8)return;
+  const x0=Math.min(B.x,e.clientX),x1=Math.max(B.x,e.clientX),y0=Math.min(B.y,e.clientY),y1=Math.max(B.y,e.clientY),me=myCode(),r=$("stage").getBoundingClientRect(),k=r.width/vb.w;
+  const L=GS.units.filter(u=>{if(u.o!==me||!u.k.length||umode(u)==="air")return false;const[ux,uy]=shown(u),[ox,oy]=offOf(u.id),sx=r.left+wdx(vb.x,ux)*k+ox,sy=r.top+(uy-vb.y)*k+oy;return sx>=x0&&sx<=x1&&sy>=y0&&sy<=y1});
+  if(!L.length){toast("Aucune de tes armées dans le cadre.");return}
+  state.selProv=null;state.selFoe=null;state.cmd=null;state.selU=L[0].id;state.grp=L.slice(1).map(u=>u.id);highlight(null,"olsel");renderCard();drawUnits();
+  toast(L.length>1?`${L.length} armées sélectionnées.`:"Armée sélectionnée.")}
+svg.addEventListener("pointerdown",e=>{if(e.button===2&&e.pointerType==="mouse"&&GS&&(state.mode==="play"||state.mode==="mj")){svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});BOX={x:e.clientX,y:e.clientY};
+    const d=document.createElement("div");d.id="selbox";d.style.cssText=`position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:0;height:0`;document.body.appendChild(d);return}
+  svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1){moved=0;downT=e.target}svg.classList.add("drag")});
+svg.addEventListener("pointermove",e=>{if(BOX){const d=$("selbox");if(d)Object.assign(d.style,{left:Math.min(BOX.x,e.clientX)+"px",top:Math.min(BOX.y,e.clientY)+"px",width:Math.abs(e.clientX-BOX.x)+"px",height:Math.abs(e.clientY-BOX.y)+"px"});return}
+  if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId),r=$("stage").getBoundingClientRect();
   if(ptrs.size===1){const dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);vb.x-=dx/r.width*vb.w;vb.y-=dy/r.height*vb.h;clamp();schedule()}
   else if(ptrs.size===2){const[a,b]=[...ptrs.values()],d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const[c,d]=[...ptrs.values()],d1=Math.hypot(c.x-d.x,c.y-d.y);
     moved+=99;const[mx,my]=toMapRaw((c.x+d.x)/2,(c.y+d.y)/2);if(d1>0)zoomAt(mx,my,d0/d1);return}
   p.x=e.clientX;p.y=e.clientY});
 /* what lies at map point (x,y): a province or sea zone path (used for clicks on the copies at the edges) */
+/* a city is small at most zooms: a click within 9 pixels of its dot selects it */
+function cityNear(cx,cy){if(!MAP)return null;const[x,y]=toMap(cx,cy),k=$("stage").getBoundingClientRect().width/vb.w,R=9/k;let best=null,bd=R*R;
+  for(let i=0;i<NLAND;i++){const p=PV[i];if(!(p.f&5))continue;const dx=wdx(x,p.x),dy=p.y-y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=i}}return best}
 let PBB=null;function areaAt(x,y){const L=[...svg.querySelectorAll("#gp path,#gsea path")];if(!PBB)PBB=L.map(el=>el.getBBox());const pt=new DOMPoint(x,y);
   for(let k=0;k<L.length;k++){const b=PBB[k];if(x<b.x||x>b.x+b.width||y<b.y||y>b.y+b.height)continue;if(L[k].isPointInFill(pt))return L[k]}return null}
-function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(!ptrs.size){svg.classList.remove("drag");if(moved<8&&downT){let t=downT;if(t.classList?.contains("wrapc")){const[x,y]=toMap(e.clientX,e.clientY);t=areaAt(x,y)||svg}tap(t,e.clientX,e.clientY)}}}
+function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(BOX){boxEnd(e);return}if(!ptrs.size){svg.classList.remove("drag");if(moved<8&&downT){let t=downT;if(t.classList?.contains("wrapc")||t.dataset?.i==null){const[x,y]=toMap(e.clientX,e.clientY);t=areaAt(x,y)||t}
+    {const c=cityNear(e.clientX,e.clientY);if(c!=null&&(t.dataset?.i==null||+t.dataset.i<NLAND))t=PATHS[c]}MODK=e.ctrlKey||e.metaKey;tap(t,e.clientX,e.clientY);MODK=false}}}
 svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",e=>{ptrs.delete(e.pointerId);moved=99;svg.classList.remove("drag")});
 svg.addEventListener("dblclick",e=>{const[mx,my]=toMapRaw(e.clientX,e.clientY);zoomAt(mx,my,.5)});
 $("zin").onclick=()=>zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,.6);
@@ -2151,7 +2177,7 @@ function techHTML(){const T=techState(),q=GS.resq,cats=[...BR.map(([b,n])=>[b,n]
     else if(tmiss(k,nx).length)act=`<span class="mut">Il faut : ${tmiss(k,nx).map(([b,l])=>(BNAME[b]||b)+" niv. "+l).join(", ")}</span>`;
     else{const c=tcost(k,nx);act=`<button data-tk="${k}" ${q.length<SLOTS&&canPay(c)?"":"disabled"}>Rechercher le niveau ${nx}<small>${Object.entries(c).map(([t,v])=>v+" "+(t==="d"?"$":RES[t].n.toLowerCase())).join(", ")} · ${fmtH(thours(k,nx)/G)}</small></button>`}
     const sub=TX[k]?TX[k].d:L?"Niveau "+L+" · statistiques ×"+lf(L).toFixed(2).replace(".",",")+(L<5?" · niv. "+(L+1)+" : "+ureq(k,L+1).map(([b,l])=>bname(b)+" "+l).join(" + "):""):"Pas encore débloquée · "+ureq(k,1).map(([b,l])=>bname(b)+" "+l).join(" + ");
-    return`<div class="tcard${L?" got":""}${busy?" busy":""}"><div class="tch"><b>${TX[k]?TX[k].n:UT[k].n}</b><span class="pips">${dots}</span></div><small class="mut">${sub}</small><div class="tact">${act}</div></div>`};
+    return`<div class="tcard${L?" got":""}${busy?" busy":""}"><div class="tch">${TX[k]?`<b>${TX[k].n}</b>`:`<button class="uname" data-us="${k}" title="Fiche de l'unité">${UT[k].n}</button>`}<span class="pips">${dots}</span></div><small class="mut">${sub}</small><div class="tact">${act}</div></div>`};
   return`<div class="phead"><h3>Recherche</h3><button class="g x" data-pc="close" aria-label="Fermer">×</button></div>
   <p class="mut" style="margin:0;font-size:14px">Le niveau 1 débloque l'unité, chaque niveau suivant la rend 15 % plus forte (PV, attaque, défense). Pour la produire, il faut ensuite le bâtiment indiqué au bon niveau dans la ville. ${SLOTS} recherches en même temps.</p>
   <div class="tqueue"><b>En cours (${q.length}/${SLOTS})</b>${q.map(r=>`<span class="tq"><b>${tname(r.k)} niv. ${r.L}</b><small class="mut">prête dans ${fmtH(Math.max(0,r.end-GS.t)/G/ACC)}</small><span class="hpbar"><i style="width:${Math.min(100,(GS.t-r.start)/(r.end-r.start)*100)}%"></i></span></span>`).join("")||'<span class="mut">Aucune recherche en cours.</span>'}</div>
@@ -2390,7 +2416,26 @@ function production(code){const pr={h:0,m:0,c:0,b:0,p:0,e:0,d:0},use={h:0,p:0},m
   const CP=SL(code)?.capital;if(CP!=null&&me){const o=capOf(code);if(owner(o)===code)pr.d-=10;if(owner(CP)===code)pr.d+=10}
   if(me&&GS){const md=MODS(code);use.p=GS.units.filter(u=>u.o===code).reduce((s,u)=>s+u.k.reduce((t,x)=>t+ULV(x.t,x.l).up,0),0)*(1+(md.oil||0))}
   return{pr,use}}
-let PRCM={};function produce(gh){const me=myCode();if(!me||!GS?.stock)return;const PRC=(PRCM[me]??=production(me));
+/* Unit sheet: all its statistics, level by level */
+function unitSheet(k,L){const T=UT[k];if(!T)return;const cur=GS?tlv(k):0;L=L||Math.max(1,cur);
+  const mode=T.air?"Aviation":T.c==="s"||T.c==="u"?"Marine":"Terre",cl=Object.keys(CLS).filter(c=>(T.at[c]||0)||(T.df[c]||0));
+  const f=(v,key)=>Math.round(v*LVF(key,L)*10)/10,c=GS?rcost(k,L):ULV(k,L).c;
+  $("dlgBox").innerHTML=`<div class="usheet"><h3>${esc(T.n)}</h3><p class="mut" style="margin:0">${esc(T.info)}</p>
+    <p style="margin:8px 0 0">${CLS[T.c]} · ${mode}${BNAME[T.b]?` · produite dans : ${esc(BNAME[T.b])}`:""}${cur?` · <b>ton niveau : ${cur}</b>`:GS?" · pas encore recherchée":""}</p>
+    <div class="lvs" role="group" aria-label="Niveau">${[1,2,3,4,5].map(l=>`<button data-usl="${l}" class="${l===L?"on":""}">Niv. ${l}</button>`).join("")}</div>
+    <table><tr><th>Niveau ${L}</th><th></th></tr>
+      <tr><td>Points de vie</td><td>${Math.round(T.hp*lf(L))}</td></tr>
+      <tr><td>Vitesse</td><td>${Math.round(T.sp*MOVEX*LVF("sp",L))} km/h${T.air?" (vol)":""}</td></tr>
+      ${T.rg?`<tr><td>Portée de tir</td><td>${Math.round(T.rg*LVF("rg",L))} km</td></tr>`:""}${T.ar?`<tr><td>Rayon d'action</td><td>${Math.round(T.ar*LVF("ar",L))} km</td></tr>`:""}
+      <tr><td>Coût</td><td>${Object.entries(c).map(([t,v])=>`<span>${ico(t)} ${v.toLocaleString("fr-FR")}</span>`).join(" ")}</td></tr>
+      <tr><td>Production</td><td>${fmtH(ULV(k,L).h/G/(GS?ACC:1))}</td></tr>
+      <tr><td>Entretien</td><td>${ULV(k,L).up} pétrole / jour</td></tr></table>
+    <table style="margin-top:10px"><tr><th>Contre</th><th>Attaque</th><th>Défense</th></tr>${cl.map(x=>`<tr><td>${CLS[x]}</td><td>${f(T.at[x]||0,"at")}</td><td>${f(T.df[x]||0,"df")}</td></tr>`).join("")}</table>
+    <p class="mut" style="font-size:13px;margin:8px 0 0">Attaque et défense : dégâts infligés à chaque type de cible. Choisis un niveau pour voir l'effet de la recherche.</p></div>
+    <div class="row"><button class="p" id="dNo">Fermer</button></div>`;
+  $("dNo").onclick=()=>$("dlg").classList.add("hide");for(const b of $("dlgBox").querySelectorAll("[data-usl]"))b.onclick=()=>unitSheet(k,+b.dataset.usl);$("dlg").classList.remove("hide")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-us]");if(b){e.stopPropagation();unitSheet(b.dataset.us)}},true);
+let CTABP=null;let PRCM={};function produce(gh){const me=myCode();if(!me||!GS?.stock)return;const PRC=(PRCM[me]??=production(me));
   for(const t of RORD)GS.stock[t]=Math.max(0,GS.stock[t]+(PRC.pr[t]-(PRC.use[t]||0))*gh/24)}
 /* Preparation, after choosing a country: for 24 real hours, or until the player ends it, starting armies can be put
    anywhere on the player's territory or demobilised for half their cost. */
@@ -2554,6 +2599,10 @@ function tap(t,cx,cy){
   if(state.mode==="mj"&&GS&&MJ.paint){const i=t?.dataset?.i!=null?+t.dataset.i:null;if(i!=null&&i<NLAND)act("mjOwner",i,MJ.paint);return}
   if(state.mode==="mj"&&GS&&MJ.spawn){const i=t?.dataset?.i!=null?+t.dataset.i:nearestAny(...toMap(cx,cy));if(MJ.spawn&&i!=null)act("mjSpawn",i,MJ.spawn.c,MJ.spawn.t,MJ.spawn.n);return}
   if(CH){closeChooser()}
+  if(MODK&&GS&&(state.mode==="play"||state.mode==="mj")){const u=unitNear(cx,cy);if(u&&u.o===myCode()&&umode(u)!=="air"){
+      if(!state.selU||!GS.units.some(v=>v.id===state.selU)){state.selU=u.id;state.grp=[]}else if(u.id===state.selU){const g=state.grp||[];state.selU=g[0]??null;state.grp=g.slice(1)}
+      else{const g=state.grp||[];state.grp=g.includes(u.id)?g.filter(x=>x!==u.id):[...g,u.id]}
+      state.selProv=null;state.selFoe=null;state.cmd=null;renderCard();drawUnits();return}}
   if(PANEL&&!state.cmd){showPanel(null);return}
   if(SPL.t&&setupOn()){const u=unitNear(cx,cy),to=u&&u.o===myCode()&&umode(u)==="land"?u.p:t?.dataset?.i!=null?+t.dataset.i:null;if(to!=null)act("placeT",SPL.t,SPL.n,to);return}
   if((state.mode==="play"||state.mode==="mj")&&GS&&!state.cmd){const items=choiceItems(t,cx,cy);if(items){openChooser(cx,cy,items);return}}
@@ -2618,7 +2667,7 @@ function recruitList(p){const city=true,brs=BR.filter(b=>b[0]!=="sea"||coastal(p
     else{h+=`<ul class="blds">`;
       for(const k of UTK.filter(k=>UT[k].b===br)){const T=UT[k],w=why(p,k);
         const L=Math.max(1,tlv(k)),cost=Object.entries(rcost(k,L)).map(([t,v])=>`<span title="${RES[t].n}">${ico(t)}${v.toLocaleString("fr-FR")}</span>`).join("");
-        h+=`<li><span><b>${T.n}</b><small class="mut">${CLS[T.c]} · PV ${Math.round(T.hp*lf(L))} · ${T.air?"vol "+T.sp*MOVEX:T.sp*MOVEX} km/h · niv. ${L} · ${fmtH(rtime(k,L)/s.f/G)} · entretien ${ULV(k,L).up} pétrole/j</small><small class="mut">Att. ${fmtV(T.at)} · Déf. ${fmtV(T.df)} — ${T.info}</small><span class="rl" style="font-size:14px;margin-top:2px">${cost}</span></span>${w?`<span class="mut" style="font-size:13px;text-align:right;max-width:110px">${w}</span>`:`<button data-r="${k}" ${canPay(T.cost)?"":"disabled"}>Recruter</button>`}</li>`}
+        h+=`<li><span><button class="uname" data-us="${k}" title="Fiche de l'unité">${T.n}</button><small class="mut">${CLS[T.c]} · PV ${Math.round(T.hp*lf(L))} · ${T.air?"vol "+T.sp*MOVEX:T.sp*MOVEX} km/h · niv. ${L} · ${fmtH(rtime(k,L)/s.f/G)} · entretien ${ULV(k,L).up} pétrole/j</small><small class="mut">Att. ${fmtV(T.at)} · Déf. ${fmtV(T.df)} — ${T.info}</small><span class="rl" style="font-size:14px;margin-top:2px">${cost}</span></span>${w?`<span class="mut" style="font-size:13px;text-align:right;max-width:110px">${w}</span>`:`<button data-r="${k}" ${canPay(T.cost)?"":"disabled"}>Recruter</button>`}</li>`}
       for(const x of q){const left=Math.max(0,x.end-GS.t);h+=`<li><span>${UT[x.t].n}<small class="mut">${GS.t>=x.start?"en production":"en attente"} · prête dans ${fmtH(left/G/ACC)}</small></span></li>`}
       h+=`</ul>`}
     h+=`</details>`}
@@ -2678,6 +2727,7 @@ function renderCard(){selOutline();const c=$("card"),g=curGame();c.classList.rem
     <div class="row"><button class="g" data-c="desel">Désélectionner</button><button data-c="stop" ${(su.path.length||su.end)&&!su.fight?"":"disabled"}>Arrêter</button></div>`}${setupOn()&&su.o===myCode()&&!su.fight?`<p class="sect">Préparation</p><div class="row"><button data-c="place" class="${state.cmd==="place"?"p":""}" aria-pressed="${state.cmd==="place"}">Placer ailleurs</button><button class="d" data-c="demob">Démobiliser</button></div>${state.cmd==="place"?`<p class="mut" style="margin:0;font-size:14px">Touche une province de ton territoire${umode(su)==="sea"?" ou une zone de mer qui le borde":""} : l'armée y est placée tout de suite.</p>`:""}`:""}${state.mode==="mj"?`<div class="row"><button class="d" data-c="mjkill">Supprimer cette armée (MJ)</button></div>`:""}`;
     c.classList.remove("hide");return}
   const p=state.selProv;if(!p){c.classList.add("hide");return}
+  if(CTABP!==p.i){CTABP=p.i;state.ctab=null}   // another province: back to its quick information
   const xb='<button class="g x" data-c="close" aria-label="Fermer">×</button>';
   if(p.sea){const mf=GS?.mines?.[p.i],mv=mf&&(mf.o===myCode()||GS.mseen?.[p.i]);c.innerHTML=`<div class="chead"><h3>${esc(p.n)}</h3>${xb}</div><dl class="kv"><dt>Type</dt><dd>Zone maritime</dd><dt>Passages</dt><dd>${MAP.adj[p.i].length} zones voisines</dd>${mv?`<dt>Champ de mines</dt><dd>${esc(COUNTRY_NAME(mf.o))}${mf.o===myCode()?" (toi)":""} · ${Math.round(mf.s)} %</dd>`:""}</dl><p class="mut" style="margin:0;font-size:14px">Tes unités terrestres peuvent traverser la mer : elles embarquent depuis une côte reliée par un tracé.</p>`;c.classList.remove("hide");return}
   const code=state.mode==="join"?p.o:owner(p.i),cn=COUNTRY_NAME(code),taker=g.pris[code];
@@ -2699,7 +2749,9 @@ function renderCard(){selOutline();const c=$("card"),g=curGame();c.classList.rem
     let mor="";if(GS&&code===me){const m=morOf(p.i),{t,why}=morTarget(p.i),dm=dmgOf(p.i);
       body+=`<dt>Moral</dt><dd>${Math.round(m*100)} %${Math.abs(t-m)>.01?` · tend vers ${Math.round(t*100)} %`:""} · production ×${MOR_P(m).toFixed(2).replace(".",",")}</dd><dt>Bâtiments</dt><dd>${dm>.005?`endommagés à ${Math.round(dm*100)} % · effets réduits d'autant`:"en bon état"}</dd>`;
       mor=`<details class="brd" data-dk="mor"${dOpen("mor",false)?" open":""}><summary>Pourquoi ce moral ?</summary><ul class="blds">${why.length?why.map(([n,v])=>`<li><span>${n}</span><span>${Math.round(v*100)} %</span></li>`).join(""):`<li><span>Rien ne pèse sur le moral.</span></li>`}</ul><p class="mut" style="margin:4px 0;font-size:13px">Le moral se rapproche de sa cible de 10 points par jour. Sous 35 %, les bâtiments se dégradent ; au-dessus de 50 %, ils sont réparés. Les combats abîment les bâtiments, d'autant plus que le moral est bas. Un territoire ne change jamais de camp à cause du moral.</p></details>`}
-    body+=`</dl>${mor}<p class="sect">Production par jour réel (24 h)${tstat(p.i,code)!=="nat"?` (${tstat(p.i,code)==="col"?"colonie : −25 %":"territoire occupé : −50 %"})`:""}</p>${resList(p,tmult(p.i,code)*(GS&&code===me?MOR_P(morOf(p.i)):1),code===me?indMult(p.i):1,code===me?manMult(p.i):1)}${GS&&code===me&&state.mode==="play"?(p.f&4?`<div class="ctabs" role="tablist"><button role="tab" aria-selected="${state.ctab!=="unit"}" data-c="ctab" data-t="bld" class="${state.ctab!=="unit"?"on":""}">Bâtiments</button><button role="tab" aria-selected="${state.ctab==="unit"}" data-c="ctab" data-t="unit" class="${state.ctab==="unit"?"on":""}">Unités</button></div>${state.ctab==="unit"?recruitList(p):buildList(p)}`:buildList(p)):""}`}
+    body+=`</dl>${mor}<p class="sect">Production par jour réel (24 h)${tstat(p.i,code)!=="nat"?` (${tstat(p.i,code)==="col"?"colonie : −25 %":"territoire occupé : −50 %"})`:""}</p>${resList(p,tmult(p.i,code)*(GS&&code===me?MOR_P(morOf(p.i)):1),code===me?indMult(p.i):1,code===me?manMult(p.i):1)}${GS&&code===me&&state.mode==="play"?`<div class="cbig"><button data-c="ctab" data-t="bld">Bâtiments</button>${p.f&4?`<button data-c="ctab" data-t="unit">Recrutement</button>`:`<button disabled title="Seules les villes recrutent">Recrutement</button>`}</div>`:""}`}
+  if(GS&&code===me&&state.mode==="play"&&state.ctab){const t=state.ctab==="unit"&&p.f&4?"unit":"bld";
+    body=`<div class="chead"><h3><span class="flag" style="background:${MAP.countries[code].c}"></span>${esc(p.n)}</h3>${xb}</div><div class="ctabs" role="tablist"><button data-c="ctab" data-t="" aria-label="Retour aux informations">← Infos</button><button role="tab" aria-selected="${t==="bld"}" data-c="ctab" data-t="bld" class="${t==="bld"?"on":""}">Bâtiments</button>${p.f&4?`<button role="tab" aria-selected="${t==="unit"}" data-c="ctab" data-t="unit" class="${t==="unit"?"on":""}">Recrutement</button>`:""}</div>${t==="unit"?recruitList(p):buildList(p)}`}
   c.innerHTML=body;c.classList.remove("hide")}
 $("card").addEventListener("pointerdown",()=>{cardBusy=Date.now()});
 $("card").addEventListener("toggle",e=>{const d=e.target;if(d.dataset?.dk)DOPEN.set(d.dataset.dk,d.open)},true);
@@ -2710,7 +2762,7 @@ $("card").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
     const txt=Object.entries(back).map(([t,v])=>v+" "+(t==="d"?"$":RES[t].n.toLowerCase())).join(", ")||"rien";
     return ask("Démobiliser cette armée ?",`${comp(u)} est dissoute. Tu récupères la moitié de son coût : ${txt}.`,"Démobiliser",()=>act("demob",u.id),true)}
   if(b.dataset.c==="colony"){act("colony",+b.dataset.i);return}
-  if(b.dataset.c==="ctab"){state.ctab=b.dataset.t;renderCard();$("card").scrollTop=0;return}
+  if(b.dataset.c==="ctab"){state.ctab=b.dataset.t||null;CTABP=state.selProv?.i;renderCard();$("card").scrollTop=0;return}
   if(b.dataset.c==="via"){state.cmd=state.cmd==="via"?null:"via";renderCard();return}
   if(b.dataset.c==="wpclr"){state.cmd=null;act("wpclr",state.selU);return}
   if(b.dataset.c==="grp"){state.cmd=state.cmd==="grp"?null:"grp";state.grp??=[];renderCard();return}
