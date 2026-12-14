@@ -168,7 +168,7 @@ dd{margin:0;font-weight:600;font-size:17px}
 #world .city{stroke:#141510;stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
 #world text{pointer-events:none;font-family:"Barlow Condensed",sans-serif;font-weight:700;fill:#141510;paint-order:stroke;stroke:rgba(242,234,211,.85);stroke-linejoin:round;text-anchor:middle}
 #world .cl{font-weight:700;letter-spacing:.04em}
-#world .mtn{fill:url(#mtnp);stroke:rgba(50,42,34,.55);stroke-width:.8;vector-effect:non-scaling-stroke}
+#world .mtn{fill:url(#mtnp);stroke:rgba(50,42,34,.6);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
 #world .sea{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.13);stroke-width:.6;vector-effect:non-scaling-stroke}
 #world .lk-l{fill:none;stroke:rgba(20,21,16,.2);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
 #world .canal{fill:none;stroke:var(--sea);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -882,7 +882,6 @@ function buildMap(){
   g+='<defs>'+RORD.map(t=>`<symbol id="ri-${t}" viewBox="0 0 20 20">${ICO[t]}</symbol>`).join("")+'</defs><g id="gsea">';
   sea.forEach((z,j)=>{g+=`<path class="sea" fill="rgba(255,255,255,.04)" data-i="${NLAND+j}" d="${z[3]}"/>`});
   g+='</g>';
-  if(MAP.mtn)g+=`<defs><pattern id="mtnp" width="5" height="3.4" patternUnits="userSpaceOnUse"><rect width="5" height="3.4" fill="#a1978a"/><path d="M.6 2.9L1.9 .9L3.2 2.9" fill="none" stroke="#6a6154" stroke-width=".4"/></pattern></defs><g id="gmtn"><path class="mtn" d="${MAP.mtn}"><title>Montagnes infranchissables</title></path></g>`;
   g+='<g id="gp">';
   PV=provinces.map((p,i)=>({i,o:p[0],n:p[1].replace(/^Région de (?=[AEIOUYÂÉÈÊÎÔÛÅÖÜH])/,"Région d'"),r:p[2],x:p[3],y:p[4],f:p[5],res:p[7]||[]}))
     .concat(sea.map((z,j)=>({i:NLAND+j,o:null,n:z[0],r:"Zone maritime",x:z[1],y:z[2],f:0,res:[],sea:true})));
@@ -893,7 +892,9 @@ function buildMap(){
   /* Germany and Japan had the most industrialised homelands for their size (INDX); the vast, thinly settled Soviet provinces (not its cities) give less (INDP). Lands outside a nation's 1939 homeland (colonies, protectorates) were little developed: a third of the money and manpower. */
   provinces.forEach((p,i)=>{g+=`<path class="pv${p[5]&4?" big":""}${countries[p[0]].p?"":" ai"}" data-i="${i}" fill="${fillOf(i,p[0],p[5])}" d="${p[6]}"/>`});
   g+='</g><g id="gcan" fill="none">'+(MAP.canals||[]).map(([i,d])=>`<path class="canal" d="${d}"/>`).join("")+'</g><g id="gol" fill="none" stroke="#141510"><g id="olcoast"></g><g id="olland"></g>';
-  g+='</g><g id="ghl" fill="none"></g><g id="gpts" fill="none">';
+  g+='</g>';
+  if(MAP.mtn)g+=`<defs><pattern id="mtnp" width="5" height="3.4" patternUnits="userSpaceOnUse"><rect width="5" height="3.4" fill="#a1978a"/><path d="M.6 2.9L1.9 .9L3.2 2.9" fill="none" stroke="#6a6154" stroke-width=".4"/></pattern></defs><g id="gmtn"><path class="mtn" d="${MAP.mtn}"></path></g>`;
+  g+='<g id="ghl" fill="none"></g><g id="gpts" fill="none">';
   for(const p of PV){if(p.f&2)g+=`<path class="cap" d="M${p.x} ${p.y}h0"/><path class="cap2" d="M${p.x} ${p.y}h0"/>`;else if(p.f&1&&!(p.f&4))g+=`<path class="city" d="M${p.x} ${p.y}h0"/>`}
   VLC.clear();
   {const L=[],S=[];const A=MAP.adj;for(let i=0;i<A.length;i++)for(const j of A[i]){if(j<=i)continue;const a=PV[i],b=PV[j];if(Math.abs(b.x-a.x)>W/2)continue;   // the joins across the east-west edge are not drawn (they made a zigzag at the seam)
@@ -3030,7 +3031,7 @@ wBrief(["Touche une armée, choisis un ordre (Déplacer, Attaquer…), puis touc
 <h3>Lire la carte</h3>
 <ul><li>Couleur des armées : <b class="c-me">toi en bleu</b>, <b class="c-al">tes alliés en vert</b>, <b class="c-en">tes ennemis en rouge</b>.</li>
 <li>Les filtres « Tracés terrestres » et « Tracés maritimes » affichent ou cachent les tracés.</li>
-<li>Les canaux de <b>Suez</b> et de <b>Panama</b> laissent passer les navires, sauf si leur propriétaire est en guerre contre toi. Sur la carte v2 (nouvelles parties), le <b>canal de Kiel</b>, le <b>Bosphore</b> et les <b>Dardanelles</b> marchent de la même façon.</li><li>Carte v2 : les <b>grands lacs</b> ne se traversent pas, et les <b>montagnes infranchissables</b> (zones grises hachurées : Himalaya, Karakoram, Kunlun, Andes, Caucase, Mont-Blanc…) bloquent les troupes au sol ; seuls les cols laissés ouverts permettent de passer.</li></ul>
+<li>Les canaux de <b>Suez</b> et de <b>Panama</b> laissent passer les navires, sauf si leur propriétaire est en guerre contre toi. Sur la carte v2 (nouvelles parties), le <b>canal de Kiel</b>, le <b>Bosphore</b> et les <b>Dardanelles</b> marchent de la même façon.</li><li>Carte v2 : les <b>grands lacs</b> ne se traversent pas, et les <b>montagnes infranchissables</b> (bandes grises hachurées le long des frontières : Himalaya, Karakoram, Kunlun, Pamir, Tian Shan, Andes, Mont-Blanc…) bloquent les troupes au sol ; seuls les cols laissés ouverts permettent de passer.</li></ul>
 <h3>Le brouillard de guerre</h3>
 <p>Tu vois ton territoire et ses provinces voisines, deux tracés autour de chacune de tes armées, et tout ce que voient les pays qui partagent leurs informations avec toi. Les troupes ennemies dans une <b>base secrète</b> restent cachées, sauf si un de tes espions surveille la zone.</p>
 <h3>Vitesse</h3>
