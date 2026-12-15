@@ -169,10 +169,11 @@ dd{margin:0;font-weight:600;font-size:17px}
 #world text{pointer-events:none;font-family:"Barlow Condensed",sans-serif;font-weight:700;fill:#141510;paint-order:stroke;stroke:rgba(242,234,211,.85);stroke-linejoin:round;text-anchor:middle}
 #world .cl{font-weight:700;letter-spacing:.04em}
 #world .mtn{fill:url(#mtnp);stroke:rgba(50,42,34,.6);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
-#world .sea{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.13);stroke-width:.6;vector-effect:non-scaling-stroke}
+#world .sea{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.2);stroke-width:.6;vector-effect:non-scaling-stroke}
 #world .lk-l{fill:none;stroke:rgba(20,21,16,.2);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
 #world .canal{fill:none;stroke:var(--sea);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #world .lk-s{fill:none;stroke:rgba(255,255,255,.22);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
+#world:not(.rts) .lk-s{display:none}   /* sea routes: shown only while a unit is selected */
 .hum{pointer-events:none}.humi{transform:scale(var(--us,1));opacity:.45}.humi circle,.humi path{fill:#fff;stroke:#111;stroke-width:1.6}#world.no-hu .hum{display:none}
 #world.no-bdl .pv,#world.no-bdl .pv.big{stroke:none} #world.no-bds .sea{stroke:none} #world.no-lk #glk,#world.no-lkl .lk-l,#world.no-lks .lk-s,#world.no-rs #gres{display:none}
 #world[data-z="1"] #glk,#world[data-z="1"] #gres,#world[data-z="2"] #gres{display:none}
@@ -319,6 +320,8 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .lbtns::-webkit-scrollbar{display:none}
 @media (max-height:620px){.lbtns{gap:4px}.lbtns button{min-height:38px;height:38px}}
 .lbtns button{display:flex;align-items:center;justify-content:center;background:var(--sheet);width:44px;padding:0}
+#bDiplo,#gtog{position:relative}.nbdg{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c83a2e;color:#fff;font:700 12px/20px Barlow,system-ui,sans-serif;font-style:normal;text-align:center;border:2px solid var(--sheet,#f2f0ea);pointer-events:none;box-sizing:border-box;animation:nbp 1.6s ease-in-out 3}
+@keyframes nbp{50%{transform:scale(1.25)}}
 .lbtns span{display:none}
 .lbtns svg{width:20px;height:20px;flex:none}
 .lbtns button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -382,6 +385,25 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 #setupbar{flex-wrap:wrap}
 @media(min-width:1000px){#setupbar{left:auto;right:12px;transform:none;width:min(560px,calc(100% - 660px))}}
 #setupbar{width:min(780px,calc(100% - 24px))}#setupbar #setuptxt{flex:1 1 260px}
+#setupstep,#setuphelp{display:none}
+/* small screens: one row of troop chips, one row of controls; the explanation is behind « ? »; the resources bar is hidden */
+#setupbar.cpt{flex-direction:column;align-items:stretch;gap:8px;padding:8px;bottom:8px;top:auto;max-height:calc(100% - 16px);overflow:auto}
+#setupbar.cpt #setuplist{order:-1;display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:6px;max-height:none;padding:0 0 2px;scrollbar-width:none;touch-action:pan-x}
+#setupbar.cpt #setuplist::-webkit-scrollbar{display:none}
+#setupbar.cpt span{flex:none}#setupbar.cpt #setuplist{border-top:0;margin:0}#setupbar.cpt #setuplist button{touch-action:pan-x;cursor:pointer}#setupbar.cpt .setupbtns{width:100%}
+#setupbar.cpt #setuplist .sl-h,#setupbar.cpt #setuplist .sl-g{display:none}
+#setupbar.cpt #setuplist button{flex:none;border-radius:18px;min-height:38px;padding:4px 12px;white-space:nowrap;gap:6px}
+#setupbar.cpt #setuplist button small{max-width:none;font-weight:600;color:var(--ink)}
+#setupbar.cpt .setupbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#setupbar.cpt #setupstep{display:flex;gap:6px;align-items:center;flex:1 1 auto!important;padding:0}
+#setupbar.cpt #setupstep button{min-height:40px;width:34px;padding:0}#setupbar.cpt #setupstep button.g{width:auto;padding:0 8px}
+#setupbar.cpt #setupstep input{width:42px;min-height:40px;text-align:center;font-size:16px;padding:0}
+#setupbar.cpt #setupstep .hint{font-size:14px;color:var(--mut)}
+#setupbar.cpt #setuphelp{display:none}#setupbar.cpt #setuplist button.hlp{min-width:38px;padding:0;justify-content:center;font-weight:700}
+#setupbar.cpt #setupdone,#setupbar.cpt #setupdem{min-height:40px;padding:0 10px}#setupbar.cpt .setupbtns{gap:5px}#setupbar.cpt #setupstep{gap:5px}
+#setupbar.cpt #setupno{display:none}
+#setupbar.cpt #setuptxt{display:none;font-size:14px}#setupbar.cpt.help #setuptxt{display:block}
+body.setupc #rlist{display:none}
 .docs{display:flex;flex-direction:column;gap:8px;margin:10px 0;max-height:55vh;overflow:auto;padding-right:2px}.doc{text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:10px 12px;height:auto!important;min-height:auto!important;max-height:none!important;white-space:normal;flex:none!important;overflow:visible}.doc>b{display:block}.doc small{display:flex;flex-wrap:wrap;gap:4px 10px}.doc .pos{color:#2f7a3a}.doc .neg{color:#a2352b}
 .jcont{border:1px solid var(--line,#c9c0a8);border-radius:4px;margin:8px 0;background:rgba(255,255,255,.25)}.jcont>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none}.jcont>summary::-webkit-details-marker{display:none}.jcont>summary::after{content:"▾";margin-left:6px}.jcont[open]>summary::after{content:"▴"}.jcont .jl{padding:0 8px 8px}
 .pickbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--sheet);border:2px solid var(--ink);border-radius:4px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:4}
@@ -490,7 +512,7 @@ html{touch-action:manipulation}button,input,select,textarea,a,[role=button]{touc
       <button class="gtog" id="gtog" aria-label="Afficher le menu de la partie" aria-expanded="false" aria-controls="gbar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
       <div class="lbtns hide" id="lbtns"><button id="bMarket" aria-label="Marché"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M4 6h12M4 6l-2.5 6h5zM16 6l-2.5 6h5zM6.5 17h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Marché</span></button><button id="bDiplo" aria-label="Diplomatie"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8l4-3 4 2 4-2 4 3-6 6-2-1-2 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 10l2 2M9 9l2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Diplomatie</span></button><button id="bJournal" aria-label="Journal"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h11v12H5a2 2 0 0 1-2-2zM14 7h3v7a2 2 0 0 1-2 2h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 7h5M6 10h5M6 13h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Journal</span></button><button id="bTech" aria-label="Recherche" title="Recherche"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 2h4M9 2v5l-5 9a1.5 1.5 0 0 0 1.3 2.2h9.4A1.5 1.5 0 0 0 16 16l-5-9V2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 13h8" stroke="currentColor" stroke-width="1.6"/></svg><span>Recherche</span></button><button id="bHist" aria-label="Historique" title="Historique"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5V10l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Historique</span></button><button id="bMgmt" aria-label="Gestion" title="Gestion de tes villes et provinces"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17V8.5L10 3l7 5.5V17M3 17h14M7.5 17v-4.5h5V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Gestion</span></button><button id="bStats" aria-label="Statistiques" title="Statistiques"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17h14M5 14V9M9 14V5M13 14v-7M17 14V3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>Statistiques</span></button><button id="bSpy" aria-label="Espionnage" title="Espionnage"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/></svg><span>Espionnage</span></button><button id="bMJ" class="hide" aria-label="Outils du MJ" title="Outils du MJ"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l2.2 4.6 5 .7-3.6 3.5.9 5L10 13.4 5.5 15.8l.9-5L2.8 7.3l5-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>MJ</span></button></div>
       <div class="panel hide" id="panel" role="dialog" aria-label="Panneau"></div>
-      <div class="pickbar hide" id="setupbar"><span class="row setupbtns" style="margin:0"><button class="p" id="setupdone">Terminer la préparation</button><button class="d hide" id="setupdem">Démobiliser</button><button class="g hide" id="setupno">Annuler</button></span><span id="setuptxt"></span><div id="setuplist" class="setuplist"></div></div>
+      <div class="pickbar hide" id="setupbar"><span class="row setupbtns" style="margin:0"><span id="setupstep" class="spstep"></span><button class="p" id="setupdone">Terminer la préparation</button><button class="d hide" id="setupdem">Démobiliser</button><button class="g hide" id="setupno">Annuler</button><button class="g" id="setuphelp" aria-label="Aide de la préparation" aria-expanded="false">?</button></span><span id="setuptxt"></span><div id="setuplist" class="setuplist"></div></div>
       <div class="pickbar hide" id="pickbar"><span id="picktxt"></span><b id="pickinfo"></b><button class="p" id="pickdone">Terminé</button></div>
       <div class="zoom"><button id="zin" aria-label="Zoomer">+</button><button id="zout" aria-label="Dézoomer">−</button><button id="zfit" aria-label="Voir le monde">⌂</button><button id="zmenu" aria-label="Filtres et affichage" title="Filtres et affichage" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
       <div class="menu hide" id="menu"><b>Afficher les noms</b>
@@ -2456,7 +2478,7 @@ function placeArmy(sel,to){const me=myCode();if(!sel||to==null||!setupOn())retur
   state.cmd=null;state.selU=null;saveGS();computeVis();drawUnits();renderCard();setupBar();toast(`Armée placée à ${PV[to].n}.`);return true}
 /* Drag an army from the preparation list onto the map, holding the button (mouse or finger). */
 let SDRAG=null;
-$("setupbar").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-su],[data-st]");if(!b||!GS||e.button>0)return;SDRAG={id:b.dataset.su!=null?+b.dataset.su:null,st:b.dataset.st||null,x:e.clientX,y:e.clientY,on:false,b};});
+$("setupbar").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-su],[data-st]");if(!b||!GS||e.button>0||$("setupbar").classList.contains("cpt"))return;SDRAG={id:b.dataset.su!=null?+b.dataset.su:null,st:b.dataset.st||null,x:e.clientX,y:e.clientY,on:false,b};});
 document.addEventListener("pointermove",e=>{if(!SDRAG)return;if(!SDRAG.on&&Math.hypot(e.clientX-SDRAG.x,e.clientY-SDRAG.y)<8)return;
   if(!SDRAG.on){SDRAG.on=true;const g=document.createElement("div");g.className="sdrag";g.textContent=SDRAG.b.querySelector("span")?.textContent||"Armée";document.body.appendChild(g);SDRAG.g=g;}
   SDRAG.g.style.left=e.clientX+"px";SDRAG.g.style.top=e.clientY+"px";e.preventDefault()},{passive:false});
@@ -2466,7 +2488,7 @@ document.addEventListener("pointerup",e=>{const D=SDRAG;SDRAG=null;if(!D)return;
   if(D.st){const n=SPL.t===D.st?SPL.n:1;act("placeT",D.st,n,+el.dataset.i);return}if(u)act("place",u.id,+el.dataset.i)});
 let SDRAG_T=0;
 document.addEventListener("pointercancel",()=>{SDRAG?.g?.remove();SDRAG=null});
-$("setupbar").addEventListener("click",e=>{if(Date.now()-SDRAG_T<300)return;
+$("setupbar").addEventListener("click",e=>{if(e.target.closest("[data-help]")){$("setuphelp").click();return}if(Date.now()-SDRAG_T<300)return;
   {const b=e.target.closest("[data-st]");if(b){const t=b.dataset.st;SPL.t=SPL.t===t?null:t;SPL.n=1;state.selU=null;state.cmd=null;renderCard();drawUnits();setupBar();return}}
   {const b=e.target.closest("[data-sd]");if(b&&SPL.t){const R=setupRes()[SPL.t]||1;SPL.n=b.dataset.sd==="all"?R:Math.max(1,Math.min(R,SPL.n+ +b.dataset.sd));setupBar();return}}
   const b=e.target.closest("[data-su]");if(!b||!GS||Date.now()-SDRAG_T<300)return;const u=GS.units.find(v=>v.id===+b.dataset.su);if(!u)return;
@@ -2480,16 +2502,29 @@ function setupTake(t,n,keep){const me=myCode(),A=GS.units.filter(u=>u.o===me&&u!
   if(A.reduce((s,u)=>s+u.k.filter(x=>x.t===t).length,0)<n){toast(`Tu n'as pas ${n} × ${UT[t].n} disponibles ailleurs.`);return null}
   const out=[];for(const u of A){if(out.length>=n)break;u.k=u.k.filter(x=>{if(out.length<n&&x.t===t){out.push(x);return false}return true})}
   GS.units=GS.units.filter(u=>u.k.length);if(state.selU&&!GS.units.some(u=>u.id===state.selU))state.selU=null;return out}
-function setupBar(){const on=setupOn()&&$("pickbar").classList.contains("hide");$("setupbar").classList.toggle("hide",!on);if(!on)return;
+const CPT=()=>matchMedia("(max-width:700px), (max-height:620px)").matches;
+function setupBar(){const on=setupOn()&&$("pickbar").classList.contains("hide");$("setupbar").classList.toggle("hide",!on);
+  const cpt=on&&CPT();$("setupbar").classList.toggle("cpt",cpt);document.body.classList.toggle("setupc",cpt);if(!on)return;
   const u=GS.units.find(v=>v.id===state.selU&&v.o===myCode());$("setupdem").classList.toggle("hide",!u||!!u.fight);$("setupno").classList.toggle("hide",!u);
   const me=myCode(),L=GS.units.filter(v=>v.o===me&&v.k.length),grp=[["land","Armées"],["sea","Flottes"],["air","Escadrilles"]];
   const RS=setupRes();if(SPL.t&&!RS[SPL.t])SPL.t=null;if(SPL.t)SPL.n=Math.max(1,Math.min(RS[SPL.t],SPL.n||1));
   $("setupdem").classList.toggle("hide",!SPL.t&&(!u||!!u.fight));$("setupno").classList.toggle("hide",!u&&!SPL.t);
   if(!$("setuplist").contains(document.activeElement)||document.activeElement?.id!=="spn"){
-  $("setuplist").innerHTML=`<b class="sl-h">Tes troupes terrestres</b><span class="sl-g">Choisis un type et un nombre</span>`+[...Object.keys(RS).filter(t=>t==="gar"),...UTK.filter(t=>t!=="gar"&&RS[t]),...Object.keys(RS).filter(t=>t!=="gar"&&!UTK.includes(t))].map(t=>`<button type="button" data-st="${t}" class="${SPL.t===t?"on":""}"><span>${esc(UT[t].n)}</span><small>${RS[t]} disponible${RS[t]>1?"s":""}</small></button>${SPL.t===t?`<span class="step spstep"><button type="button" data-sd="-1" aria-label="Moins" ${SPL.n<=1?"disabled":""}>−</button><input type="number" id="spn" inputmode="numeric" pattern="[0-9]*" min="1" max="${RS[t]}" value="${SPL.n}" aria-label="Nombre à placer"><button type="button" data-sd="1" aria-label="Plus" ${SPL.n>=RS[t]?"disabled":""}>+</button><button type="button" class="g" data-sd="all">Tout (${RS[t]})</button></span>`:""}`).join("")+
-    grp.filter(([m])=>m!=="land").map(([m,n])=>{const G=L.filter(v=>umode(v)===m);return G.length?`<span class="sl-g">${n}</span>`+G.map(v=>`<button type="button" data-su="${v.id}" class="${v.id===state.selU?"on":""}"><span>${esc(comp(v))}</span><small>${esc(PV[v.p].n)}</small></button>`).join(""):""}).join("")}
+  $("setuplist").innerHTML=`<b class="sl-h">Tes troupes terrestres</b><span class="sl-g">Choisis un type et un nombre</span>`+[...Object.keys(RS).filter(t=>t==="gar"),...UTK.filter(t=>t!=="gar"&&RS[t]),...Object.keys(RS).filter(t=>t!=="gar"&&!UTK.includes(t))].map(t=>`<button type="button" data-st="${t}" class="${SPL.t===t?"on":""}"><span>${esc(UT[t].n)}</span><small>${cpt?RS[t]:RS[t]+" disponible"+(RS[t]>1?"s":"")}</small></button>${SPL.t===t&&!cpt?`<span class="step spstep"><button type="button" data-sd="-1" aria-label="Moins" ${SPL.n<=1?"disabled":""}>−</button><input type="number" id="spn" inputmode="numeric" pattern="[0-9]*" min="1" max="${RS[t]}" value="${SPL.n}" aria-label="Nombre à placer"><button type="button" data-sd="1" aria-label="Plus" ${SPL.n>=RS[t]?"disabled":""}>+</button><button type="button" class="g" data-sd="all">Tout (${RS[t]})</button></span>`:""}`).join("")+
+    grp.filter(([m])=>m!=="land").map(([m,n])=>{const G=L.filter(v=>umode(v)===m);return G.length?`<span class="sl-g">${n}</span>`+G.map(v=>`<button type="button" data-su="${v.id}" class="${v.id===state.selU?"on":""}"><span>${cpt?(m==="sea"?"⚓ ":"✈ ")+esc(PV[v.p].n):esc(comp(v))}</span><small>${cpt?v.k.length:esc(PV[v.p].n)}</small></button>`).join(""):""}).join("")}
+  if(cpt&&!$("setuplist").querySelector(".hlp"))$("setuplist").insertAdjacentHTML("afterbegin",`<button type="button" class="hlp" data-help aria-label="Aide de la préparation">?</button>`);
+  if(cpt&&document.activeElement?.id!=="spn")$("setupstep").innerHTML=SPL.t?`<button type="button" data-sd="-1" aria-label="Moins" ${SPL.n<=1?"disabled":""}>−</button><input type="number" id="spn" inputmode="numeric" pattern="[0-9]*" min="1" max="${RS[SPL.t]}" value="${SPL.n}" aria-label="Nombre à placer"><button type="button" data-sd="1" aria-label="Plus" ${SPL.n>=RS[SPL.t]?"disabled":""}>+</button><button type="button" class="g" data-sd="all">Tout</button>`:u?`<span class="hint">Touche la carte pour placer</span>`:`<span class="hint">Choisis un type ci-dessus</span>`;
+  $("setupdone").textContent=cpt?"Terminer":"Terminer la préparation";$("setupdem").textContent=cpt?"Démob.":"Démobiliser";
   $("setuptxt").innerHTML=SPL.t?`<b>${SPL.n} × ${esc(UT[SPL.t].n)}</b> : touche une province de ton territoire pour les y placer (elles rejoignent ton armée déjà présente), ou fais glisser la ligne sur la carte.`:u?`<b>${esc(comp(u))}</b> : touche une province de ton territoire${umode(u)==="sea"?" (ou une mer qui le borde)":""} pour l'y placer.`:"Préparation : choisis un type de troupe et un nombre, puis touche la province où les placer. Les flottes et escadrilles se placent comme avant. Tu peux aussi démobiliser ce qui ne sert pas."}
-function drawRbar(){setupBar();const me=myCode();if(!me||!GS||state.mode==="mj"){$("rbar").classList.add("hide");return}const P=production(me),t=GS.t||0;
+/* requests from other players waiting for my answer: badge on Diplomatie and on the menu button, and a toast for each new one */
+let RQSEEN=null;
+function reqBadge(){const me=myCode(),n=GS&&me&&state.mode==="play"?(GS.req||[]).filter(r=>r.to===me):[];
+  for(const id of["bDiplo","gtog"]){const b=$(id);if(!b)continue;let d=b.querySelector(".nbdg");if(!n.length){d?.remove();continue}
+    if(!d){d=document.createElement("i");d.className="nbdg";b.appendChild(d)}d.textContent=n.length;b.setAttribute("data-n",n.length)}
+  const key=(curGame()?.id||0)+":"+me,ids=n.map(r=>r.id);
+  if(RQSEEN&&RQSEEN.key===key){for(const r of n)if(!RQSEEN.ids.includes(r.id))toast(`Nouvelle demande de ${COUNTRY_NAME(r.from)} : ${r.txt}. Ouvre Diplomatie pour répondre.`)}
+  RQSEEN={key,ids}}
+function drawRbar(){setupBar();reqBadge();const me=myCode();if(!me||!GS||state.mode==="mj"){$("rbar").classList.add("hide");return}const P=production(me),t=GS.t||0;
   $("rlist").innerHTML=RORD.map(k=>{const u=P.use[k]||0,net=P.pr[k]-u,empty=GS.stock[k]<=0&&u>0;
     return`<span class="ri${empty?" low":""}" title="${RES[k].n} : production ${ph(P.pr[k])} par jour réel (24 h)${u?", consommation "+ph(u)+" par jour réel":""}${empty?" · PÉNURIE":""}">${ico(k)}${Math.floor(GS.stock[k]).toLocaleString("fr-FR")}<small class="${net<0?"neg":""}">${net<0?"−"+phk(-net):"+"+phk(net)}/j</small></span>`}).join("");
   $("clock").textContent=`Jour ${Math.floor(t/24)+1} · ${String(Math.floor(t%24)).padStart(2,"0")} h`;
@@ -2709,10 +2744,15 @@ function buildList(p){const b=GS.build[p.i]||{},cap=myCapital(),cur=(GS.bq||[]).
     const lv=b[k]||0,pips=Array.from({length:mx},(_,j)=>`<i class="${j<lv?"on":""}"></i>`).join("");
     const sp=lv<mx?bspec(p,k,lv+1):null,here=cur&&cur.k===k;
     return`<li><span>${n}<span class="pips" title="Niveau ${lv} sur ${mx}">${pips}</span><small class="mut">Niveau ${lv} / ${mx}${EFF[k]?" · "+EFF[k]:""}</small>${sp&&!here?`<span class="rl" style="font-size:13px;margin-top:2px">${costTxt(sp.c)}<span>⏱ ${fmtH(sp.h/G/ACC)}</span></span>`:""}${here?`<small class="mut">Niveau ${cur.L} en construction · fini dans ${fmtH(Math.max(0,cur.end-GS.t)/G/ACC)}</small>`:""}</span>${lv>=mx?'<span class="done">Niveau max</span>':here?'<span class="mut">En cours…</span>':`<button data-b="${k}" ${cur||!canPay(sp.c)?"disabled":""}>${lv?"Améliorer":"Construire"}</button>`}</li>`}).join("")}</ul>`}
+/* buildings of a province, read only (the MJ, or a player who sees the province) */
+function bldView(p){const b=GS.build?.[p.i]||{},L=buildings(p).filter(([k])=>k!=="capi"&&(b[k]||0)>0),dm=dmgOf(p.i);
+  return`<p class="sect">Bâtiments ${p.f&4?"de la ville":"de la province"}</p>`+(L.length?`<ul class="blds">${L.map(([k,n,mx])=>{const lv=b[k]||0;
+    return`<li><span>${n}<span class="pips" title="Niveau ${lv} sur ${mx}">${Array.from({length:mx},(_,j)=>`<i class="${j<lv?"on":""}"></i>`).join("")}</span><small class="mut">Niveau ${lv} / ${mx}</small></span></li>`}).join("")}</ul>`:`<p class="mut" style="margin:0;font-size:14px">Aucun bâtiment.</p>`)+
+    (dm>.005?`<p class="mut" style="margin:4px 0 0;font-size:13px">Endommagés à ${Math.round(dm*100)} %.</p>`:"")}
 /* the selected province or sea zone is outlined in glowing white, whatever the border filters */
 function selOutline(){const g=$("ghl");if(!g)return;g.querySelectorAll(".pvsel").forEach(n=>n.remove());const p=state.selProv;if(!p||!MAP)return;
   const el=svg.querySelector(`#gp [data-i="${p.i}"],#gsea [data-i="${p.i}"]`);if(!el)return;const q=document.createElementNS(NS,"path");q.setAttribute("class","pvsel");q.setAttribute("d",el.getAttribute("d"));g.appendChild(q)}
-function renderCard(){selOutline();const c=$("card"),g=curGame();c.classList.remove("big");if(!g||!MAP){c.classList.add("hide");return}
+function renderCard(){selOutline();$("world")?.classList.toggle("rts",!!(GS&&state.selU));const c=$("card"),g=curGame();c.classList.remove("big");if(!g||!MAP){c.classList.add("hide");return}
   const me=myCode();
   const su=GS&&GS.units.find(u=>u.id===state.selU);
   if(su){const st=su.fight?"Au combat":su.end&&!su.path.length?`En route · arrivée dans ${fmtH(etaHours(su)/G/ACC)}`:su.p>=NLAND&&!su.path.length?(umode(su)==="sea"?"En mer":"En mer (embarquée)"):su.path.length?`En marche vers ${esc(PV[su.path.at(-1)].n)} · arrivée dans ${fmtH(etaHours(su)/G/ACC)}${ACC>1?" (×"+ACC+")":""}`:"En position";
@@ -2758,6 +2798,8 @@ function renderCard(){selOutline();const c=$("card"),g=curGame();c.classList.rem
       body+=`<dt>Moral</dt><dd>${Math.round(m*100)} %${Math.abs(t-m)>.01?` · tend vers ${Math.round(t*100)} %`:""} · production ×${MOR_P(m).toFixed(2).replace(".",",")}</dd><dt>Bâtiments</dt><dd>${dm>.005?`endommagés à ${Math.round(dm*100)} % · effets réduits d'autant`:"en bon état"}</dd>`;
       mor=`<details class="brd" data-dk="mor"${dOpen("mor",false)?" open":""}><summary>Pourquoi ce moral ?</summary><ul class="blds">${why.length?why.map(([n,v])=>`<li><span>${n}</span><span>${Math.round(v*100)} %</span></li>`).join(""):`<li><span>Rien ne pèse sur le moral.</span></li>`}</ul><p class="mut" style="margin:4px 0;font-size:13px">Le moral se rapproche de sa cible de 10 points par jour. Sous 35 %, les bâtiments se dégradent ; au-dessus de 50 %, ils sont réparés. Les combats abîment les bâtiments, d'autant plus que le moral est bas. Un territoire ne change jamais de camp à cause du moral.</p></details>`}
     body+=`</dl>${mor}<p class="sect">Production par jour réel (24 h)${tstat(p.i,code)!=="nat"?` (${tstat(p.i,code)==="col"?"colonie : −25 %":"territoire occupé : −50 %"})`:""}</p>${resList(p,tmult(p.i,code)*(GS&&code===me?MOR_P(morOf(p.i)):1),code===me?indMult(p.i):1,code===me?manMult(p.i):1)}${GS&&code===me&&state.mode==="play"?`<div class="cbig"><button data-c="ctab" data-t="bld">Bâtiments</button>${p.f&4?`<button data-c="ctab" data-t="unit">Recrutement</button>`:`<button disabled title="Seules les villes recrutent">Recrutement</button>`}</div>`:""}`}
+  if(GS&&code&&(state.mode==="mj"||state.mode==="play"&&code!==me&&(VIS.has(p.i)||shares(code))))body+=bldView(p);
+  else if(GS&&code&&state.mode==="play"&&code!==me)body+=`<p class="sect">Bâtiments</p><p class="mut" style="margin:0;font-size:14px">Inconnus : approche une unité de cette province, ou obtiens l'accès à la carte de ${esc(COUNTRY_NAME(code))}.</p>`;
   if(GS&&code===me&&state.mode==="play"&&state.ctab){const t=state.ctab==="unit"&&p.f&4?"unit":"bld";
     body=`<div class="chead"><h3><span class="flag" style="background:${MAP.countries[code].c}"></span>${esc(p.n)}</h3>${xb}</div><div class="ctabs" role="tablist"><button data-c="ctab" data-t="" aria-label="Retour aux informations">← Infos</button><button role="tab" aria-selected="${t==="bld"}" data-c="ctab" data-t="bld" class="${t==="bld"?"on":""}">Bâtiments</button>${p.f&4?`<button role="tab" aria-selected="${t==="unit"}" data-c="ctab" data-t="unit" class="${t==="unit"?"on":""}">Recrutement</button>`:""}</div>${t==="unit"?recruitList(p):buildList(p)}`}
   c.innerHTML=body;c.classList.remove("hide")}
@@ -2914,6 +2956,8 @@ $("panel").addEventListener("click",e=>{
 $("btnBack").onclick=()=>{if(ONLINE)netClose();stopLoop();saveGS();GS=null;state.tab="games";state.game=null;state.mode=null;save();render();if(ONLINE)refreshGames().then(render)};
 $("acc").value=String(ACC);$("acc").onchange=e=>{if(!isAdmin(state.user)){e.target.value="1";ACC=1;return}ACC=+e.target.value;try{localStorage.setItem("ody-acc",ACC)}catch(err){}if(state.selU)renderCard();toast(ACC>1?`Temps accéléré ×${ACC} pour tester.`:"Vitesse normale : 1 heure de jeu = 30 minutes.")};
 $("setupdem").onclick=()=>{if(SPL.t){const t=SPL.t,n=SPL.n;return ask("Démobiliser ?",`${n} × ${UT[t].n} sont dissoutes. Tu récupères la moitié de leur coût.`,"Démobiliser",()=>act("demobT",t,n),true)}const b=document.createElement("button");b.dataset.c="demob";$("card").appendChild(b);b.click();b.remove()};
+$("setuphelp").onclick=()=>{const b=$("setupbar");b.classList.toggle("help");$("setuphelp").setAttribute("aria-expanded",b.classList.contains("help"))};
+addEventListener("resize",()=>{if(GS)setupBar()});
 $("setupno").onclick=()=>{SPL.t=null;state.selU=null;state.cmd=null;renderCard();drawUnits();setupBar()};
 $("setupbar").addEventListener("input",e=>{if(e.target.id!=="spn"||!SPL.t)return;const R=setupRes()[SPL.t]||1,v=Math.floor(+e.target.value);if(v>=1){SPL.n=Math.min(R,v);$("setuptxt").querySelector("b").textContent=`${SPL.n} × ${UT[SPL.t].n}`}});
 $("setupbar").addEventListener("focusout",e=>{if(e.target.id==="spn")setTimeout(setupBar,0)});
