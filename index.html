@@ -169,11 +169,12 @@ dd{margin:0;font-weight:600;font-size:17px}
 #world text{pointer-events:none;font-family:"Barlow Condensed",sans-serif;font-weight:700;fill:#141510;paint-order:stroke;stroke:rgba(242,234,211,.85);stroke-linejoin:round;text-anchor:middle}
 #world .cl{font-weight:700;letter-spacing:.04em}
 #world .mtn{fill:url(#mtnp);stroke:rgba(50,42,34,.6);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
-#world .sea{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.2);stroke-width:.6;vector-effect:non-scaling-stroke}
+#world .seab{fill:none;stroke:rgba(255,255,255,var(--sbo,.16));stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+#world.no-bds .seab{display:none}
+#world .sea{fill:rgba(255,255,255,.04);stroke:none;stroke-width:.6;vector-effect:non-scaling-stroke}
 #world .lk-l{fill:none;stroke:rgba(20,21,16,.2);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
 #world .canal{fill:none;stroke:var(--sea);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#world .lk-s{fill:none;stroke:rgba(255,255,255,.22);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
-#world:not(.rts) .lk-s{display:none}   /* sea routes: shown only while a unit is selected */
+#world .lk-s{fill:none;stroke:rgba(255,255,255,.22);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none;display:var(--lks,none)}   /* sea routes: shown only while a unit is selected */
 .hum{pointer-events:none}.humi{transform:scale(var(--us,1));opacity:.45}.humi circle,.humi path{fill:#fff;stroke:#111;stroke-width:1.6}#world.no-hu .hum{display:none}
 #world.no-bdl .pv,#world.no-bdl .pv.big{stroke:none} #world.no-bds .sea{stroke:none} #world.no-lk #glk,#world.no-lkl .lk-l,#world.no-lks .lk-s,#world.no-rs #gres{display:none}
 #world[data-z="1"] #glk,#world[data-z="1"] #gres,#world[data-z="2"] #gres{display:none}
@@ -903,6 +904,7 @@ function buildMap(){
   g+='<g id="gmap" class="gm">';
   g+='<defs>'+RORD.map(t=>`<symbol id="ri-${t}" viewBox="0 0 20 20">${ICO[t]}</symbol>`).join("")+'</defs><g id="gsea">';
   sea.forEach((z,j)=>{g+=`<path class="sea" fill="rgba(255,255,255,.04)" data-i="${NLAND+j}" d="${z[3]}"/>`});
+  g+=`<path class="seab" d="${seaNet(sea)}"/>`;
   g+='</g>';
   g+='<g id="gp">';
   PV=provinces.map((p,i)=>({i,o:p[0],n:p[1].replace(/^Région de (?=[AEIOUYÂÉÈÊÎÔÛÅÖÜH])/,"Région d'"),r:p[2],x:p[3],y:p[4],f:p[5],res:p[7]||[]}))
@@ -972,12 +974,23 @@ let PATHS=[];
 function aspect(){const r=$("stage").getBoundingClientRect();return{r,a:r.width?r.height/r.width:.5}}
 /* The big map SVG is only re-rendered when the view settles. While panning or zooming
    it is moved with a CSS transform (GPU), and only the small overlay (units) follows the viewBox. */
+/* the borders between sea zones, each drawn once and chained into lines; the edges along a coast and the straight
+   cut at the 180th meridian are left out, so the sea zones melt into each other */
+function seaNet(sea){const W=MAP.W,C=new Map(),K=(a,b)=>a<b?a+"|"+b:b+"|"+a;
+  for(const z of sea)for(const r of z[3].match(/M[^Z]+/g)||[]){const P=r.slice(1).trim().split(/\s+/);for(let i=0;i<P.length;i++){const k=K(P[i],P[(i+1)%P.length]);C.set(k,(C.get(k)||0)+1)}}
+  const adj=new Map(),add=(a,b)=>{(adj.get(a)||adj.set(a,[]).get(a)).push(b)};
+  for(const[k,n]of C){if(n<2)continue;const[a,b]=k.split("|"),xa=+a.split(",")[0],xb=+b.split(",")[0];if((xa<.6&&xb<.6)||(xa>W-.6&&xb>W-.6))continue;add(a,b);add(b,a)}
+  let d="";const used=new Set();
+  for(const[a]of adj){for(const b of adj.get(a)){if(used.has(K(a,b)))continue;let line=[a,b],cur=b,prev=a;used.add(K(a,b));
+      for(;;){const nx=(adj.get(cur)||[]).filter(n=>!used.has(K(cur,n)));if(adj.get(cur).length!==2||!nx.length)break;used.add(K(cur,nx[0]));prev=cur;cur=nx[0];line.push(cur)}
+      d+="M"+line.join(" ")}}
+  return d}
 let vb0=null,settleT=0;const OS=.25; // overscan on each side, matches #world CSS
 /* copies of the map (and of the units) on each side are only put in when the view reaches an edge of the map:
    a <use> copy is rebuilt by the browser at every change of what it copies, so it is kept out the rest of the time */
 function wrapUses(el,ref,x0,x1,id){const W=MAP.W;for(const[side,on,dx]of[["l",x0<0,-W],["r",x1>W,W]]){const k=id+side;let u=document.getElementById(k);
     if(on&&!u){u=document.createElementNS(NS,"use");u.id=k;u.setAttribute("class","wrapc");u.setAttribute("href","#"+ref);u.setAttribute("x",dx);el.appendChild(u)}else if(!on&&u)u.remove()}}
-function commit(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;vb0={...vb};if(MAP&&$("gmap"))wrapUses(svg,"gmap",vb.x-vb.w*OS,vb.x+vb.w*(1+OS),"wm");
+function commit(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;vb0={...vb};if(!globalThis.ODY_SERVER)svg.style.setProperty("--sbo",vb.w>1300?".07":".16");if(MAP&&$("gmap"))wrapUses(svg,"gmap",vb.x-vb.w*OS,vb.x+vb.w*(1+OS),"wm");
   svg.setAttribute("viewBox",`${vb.x-vb.w*OS} ${vb.y-vb.h*OS} ${vb.w*(1+2*OS)} ${vb.h*(1+2*OS)}`);svg.style.transform="";
   const k=r.width/vb.w,z=k<0.9?1:k<3.2?2:3;if(svg.dataset.z!=z){svg.dataset.z=z;syncGM()}labels(k,z)}
 /* the map's display classes are copied onto #gmap, so that the copies of the map at the east-west edges (<use>) follow them */
@@ -985,7 +998,8 @@ function syncGM(){return;const G=$("gmap");if(!G)return;const c=["gm",...[...svg
 function apply(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;
   $("ov").setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(MAP)wrapUses($("ov"),"ovw",vb.x,vb.x+vb.w,"wo");$("gun").style.setProperty("--us",(vb.w/r.width).toFixed(6));$("gx").style.setProperty("--us",(vb.w/r.width).toFixed(6));$("gun").style.setProperty("--sp",pileSp().toFixed(3));   // unit icons keep the same size on screen
   if(!vb0){commit();return}
-  const k=r.width/vb.w,k0=r.width/vb0.w,s=k/k0;if(s>2.5||s<.4){commit();return}const tx=k*(vb0.x-vb0.w*OS-vb.x)+r.width*OS,ty=k*(vb0.y-vb0.h*OS-vb.y)+r.height*OS;
+  const k=r.width/vb.w,k0=r.width/vb0.w,s=k/k0;if(s>2.5||s<.4){commit();return}
+  {const mx=vb0.w*OS*.6,my=vb0.h*OS*.6;if((vb.x<vb0.x-mx||vb.x+vb.w>vb0.x+vb0.w+mx||vb.y<vb0.y-my||vb.y+vb.h>vb0.y+vb0.h+my)&&Date.now()-(apply.lc||0)>120){apply.lc=Date.now();commit();return}}const tx=k*(vb0.x-vb0.w*OS-vb.x)+r.width*OS,ty=k*(vb0.y-vb0.h*OS-vb.y)+r.height*OS;
   svg.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
   clearTimeout(settleT);settleT=setTimeout(()=>{if(!ptrs.size)commit();else settleT=setTimeout(commit,150)},140)}
 let raf=0;const schedule=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;apply()})};
@@ -2752,7 +2766,7 @@ function bldView(p){const b=GS.build?.[p.i]||{},L=buildings(p).filter(([k])=>k!=
 /* the selected province or sea zone is outlined in glowing white, whatever the border filters */
 function selOutline(){const g=$("ghl");if(!g)return;g.querySelectorAll(".pvsel").forEach(n=>n.remove());const p=state.selProv;if(!p||!MAP)return;
   const el=svg.querySelector(`#gp [data-i="${p.i}"],#gsea [data-i="${p.i}"]`);if(!el)return;const q=document.createElementNS(NS,"path");q.setAttribute("class","pvsel");q.setAttribute("d",el.getAttribute("d"));g.appendChild(q)}
-function renderCard(){selOutline();$("world")?.classList.toggle("rts",!!(GS&&state.selU));const c=$("card"),g=curGame();c.classList.remove("big");if(!g||!MAP){c.classList.add("hide");return}
+function renderCard(){selOutline();if(!globalThis.ODY_SERVER)$("world")?.style.setProperty("--lks",GS&&state.selU?"inline":"none");const c=$("card"),g=curGame();c.classList.remove("big");if(!g||!MAP){c.classList.add("hide");return}
   const me=myCode();
   const su=GS&&GS.units.find(u=>u.id===state.selU);
   if(su){const st=su.fight?"Au combat":su.end&&!su.path.length?`En route · arrivée dans ${fmtH(etaHours(su)/G/ACC)}`:su.p>=NLAND&&!su.path.length?(umode(su)==="sea"?"En mer":"En mer (embarquée)"):su.path.length?`En marche vers ${esc(PV[su.path.at(-1)].n)} · arrivée dans ${fmtH(etaHours(su)/G/ACC)}${ACC>1?" (×"+ACC+")":""}`:"En position";
