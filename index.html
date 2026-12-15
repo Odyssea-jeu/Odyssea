@@ -1198,8 +1198,8 @@ Object.assign(CMDS,{
   mergeTo(id,uid){const sel=myU(id),u=myU(uid);if(!sel||!u||u===sel||umode(u)!==umode(sel))return;
     if(Math.hypot(u.x-sel.x,u.y-sel.y)<1.6&&!u.path.length&&!sel.path.length&&!u.end&&!sel.end&&!u.fight&&!sel.fight){merge(u,sel)}
     else if(order(sel,u.p,[u.x,u.y])){sel.merge=u.id;sel.target=null;toast(`L'armée rejoint l'autre armée à ${PV[u.p].n} pour se rassembler.`)}},
-  place(id,to){const u=myU(id);if(u)return placeArmy(u,to)},
-  setupDone(){if(!GS.setup)return;GS.setup.done=true;saveGS();drawRbar();renderCard();toast("Préparation terminée. Bonne partie !")},
+  place(id,to,pt){const u=myU(id);if(u)return placeArmy(u,to,pt)},
+  setupDone(){if(!GS.setup)return;GS.setup.done=true;{const me=myCode();for(const u of GS.units)if(u.o===me)for(const x of u.k)delete x.pl}saveGS();drawRbar();renderCard();toast("Préparation terminée. Bonne partie !")},
   via(id,to,pt){const sel=myU(id);if(!sel)return;const W=(sel.wp??=[]),prev=W.length?W.at(-1).to:sel.path.length?sel.path.at(-1):sel.end?(sel.end.b??sel.end.a):sel.p;
     if(prev!==to&&!route(prev,to,umode(sel),sel.o)){toast(`${PV[to].n} est inaccessible depuis l'étape précédente.`);return}
     W.push({to,pt});toast(`Étape ${W.length} : ${PV[to].n}. Touche la carte pour en ajouter une autre.`);saveGS();renderCard();drawUnits()},
@@ -1260,12 +1260,14 @@ Object.assign(CMDS,{
   demob(id){const u=myU(id);if(!u||!setupOn())return;const back={};for(const x of u.k)for(const[t,v]of Object.entries(x.t==='gar'?{}:ULV(x.t,x.l).c))back[t]=(back[t]||0)+Math.floor(v/2);
     for(const[t,v]of Object.entries(back))GS.stock[t]=(GS.stock[t]||0)+v;GS.units=GS.units.filter(v=>v!==u);if(state.selU===id){state.selU=null;state.cmd=null}PRCM={};saveGS();drawUnits();drawRbar();renderCard();toast("Armée démobilisée.")},
   /* preparation: N land units of a type, taken from all my land armies, placed in a province of mine (they join my army there) */
-  placeT(t,n,to){const me=myCode();if(!setupOn()||!UT[t])return false;n=Math.floor(+n)||0;if(n<1)return false;
+  placeT(t,n,to,pt){const me=myCode();if(!setupOn()||!UT[t])return false;n=Math.floor(+n)||0;if(n<1)return false;
     if(to==null||to>=NLAND||owner(to)!==me){toast("Choisis une province de ton territoire.");return false}
-    const here=GS.units.find(u=>u.o===me&&u.p===to&&umode(u)==="land"&&!u.path.length&&!u.end&&!u.fight);
-    const k=setupTake(t,n,here);if(!k)return false;
-    if(here)here.k.push(...k);else{const a=mkUnit(GS.seq++,me,to,t);a.k=k;Object.assign(a,{x:PV[to].x,y:PV[to].y,path:[],end:null,seg:null,wp:[]});GS.units.push(a)}
-    PRCM={};saveGS();computeVis();drawUnits();renderCard();setupBar();toast(`${k.length} × ${UT[t].n} ${here?"rejoignent ton armée":"placées"} à ${PV[to].n}.`);return true},
+    const pos=placePos(to,pt),here=GS.units.find(u=>u.o===me&&u.p===to&&umode(u)==="land"&&!u.path.length&&!u.end&&!u.fight&&Math.hypot(u.x-pos.x,u.y-pos.y)<.6);
+    // troops of that type already standing there are placed first, the rest is brought from elsewhere
+    const mk=here?here.k.filter(x=>x.t===t&&!x.pl).slice(0,n):[];
+    const k=n-mk.length>0?setupTake(t,n-mk.length,here):[];if(!k)return false;for(const x of[...mk,...k])x.pl=1;
+    if(here)here.k.push(...k);else{const a=mkUnit(GS.seq++,me,to,t);a.k=k;Object.assign(a,{x:pos.x,y:pos.y,path:[],end:null,seg:pos.seg,wp:[]});GS.units.push(a)}
+    PRCM={};saveGS();computeVis();drawUnits();renderCard();setupBar();toast(`${k.length+mk.length} × ${UT[t].n} placées à ${PV[to].n}${pos.seg?" (sur la ligne vers "+PV[pos.seg[1]].n+")":""}.`);return true},
   demobT(t,n){if(!setupOn()||!UT[t])return;const k=setupTake(t,Math.floor(+n)||0,null);if(!k)return;const back={};
     for(const x of k)for(const[r,v]of Object.entries(x.t==="gar"?{}:ULV(x.t,x.l).c))back[r]=(back[r]||0)+Math.floor(v/2);
     for(const[r,v]of Object.entries(back))GS.stock[r]=(GS.stock[r]||0)+v;PRCM={};saveGS();drawUnits();drawRbar();renderCard();setupBar();toast(`${k.length} × ${UT[t].n} démobilisées.`)},
@@ -2485,10 +2487,15 @@ let CTABP=null;let PRCM={};function produce(gh){const me=myCode();if(!me||!GS?.s
    anywhere on the player's territory or demobilised for half their cost. */
 const setupOn=()=>!!GS?.setup&&!GS.setup.done&&Date.now()<GS.setup.until&&!!myCode()&&state.mode==="play";
 /* Preparation: put an army on a province of one's own territory (a fleet on a sea zone bordering it). */
-function placeArmy(sel,to){const me=myCode();if(!sel||to==null||!setupOn())return false;const sea=umode(sel)==="sea";
+function placePos(to,pt){const me=myCode(),C={x:PV[to].x,y:PV[to].y,seg:null};if(!pt||to>=NLAND)return C;
+  const P=[PV[to].x+wdx(PV[to].x,+pt[0]),+pt[1]];if(!isFinite(P[0])||!isFinite(P[1]))return C;const e=segPoint(to,P,"land");if(!e)return C;
+  const B=PV[e.b];let x=e.x,y=e.y;if(e.b>=NLAND||owner(e.b)!==me){const t=Math.hypot(x-PV[to].x,y-PV[to].y)/(Math.hypot(wdx(PV[to].x,B.x),B.y-PV[to].y)||1);if(t>.45){x=PV[to].x+(x-PV[to].x)*.45/t;y=PV[to].y+(y-PV[to].y)*.45/t}}
+  return{x,y,seg:[to,e.b]}}
+function placeArmy(sel,to,pt){const me=myCode();if(!sel||to==null||!setupOn())return false;const sea=umode(sel)==="sea";
   const ok=sea?to>=NLAND&&MAP.adj[to].some(n=>n<NLAND&&owner(n)===me):to<NLAND&&owner(to)===me;
   if(!ok){toast(sea?"Choisis une zone de mer au bord de ton territoire.":"Choisis une province de ton territoire.");state.cmd=null;return false}
-  Object.assign(sel,{p:to,x:PV[to].x,y:PV[to].y,path:[],end:null,seg:null,wp:[],target:null,merge:null});if(umode(sel)==="air")sel.base=to;
+  const pos=umode(sel)==="land"?placePos(to,pt):{x:PV[to].x,y:PV[to].y,seg:null};for(const x of sel.k)x.pl=1;
+  Object.assign(sel,{p:to,x:pos.x,y:pos.y,path:[],end:null,seg:pos.seg,wp:[],target:null,merge:null});if(umode(sel)==="air")sel.base=to;
   state.cmd=null;state.selU=null;saveGS();computeVis();drawUnits();renderCard();setupBar();toast(`Armée placée à ${PV[to].n}.`);return true}
 /* Drag an army from the preparation list onto the map, holding the button (mouse or finger). */
 let SDRAG=null;
@@ -2499,7 +2506,8 @@ document.addEventListener("pointermove",e=>{if(!SDRAG)return;if(!SDRAG.on&&Math.
 document.addEventListener("pointerup",e=>{const D=SDRAG;SDRAG=null;if(!D)return;if(!D.on)return;D.g?.remove();D.noclick=Date.now();SDRAG_T=Date.now();
   const el=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.dataset?.i!=null&&x.closest?.("#gp,#gsea"));const u=GS.units.find(v=>v.id===D.id);
   if(!el){toast("Lâche l'armée sur une province de ton territoire.");return}
-  if(D.st){const n=SPL.t===D.st?SPL.n:1;act("placeT",D.st,n,+el.dataset.i);return}if(u)act("place",u.id,+el.dataset.i)});
+  const pt=toMap(e.clientX,e.clientY).map(v=>Math.round(v*10)/10);
+  if(D.st){const n=SPL.t===D.st?SPL.n:1;act("placeT",D.st,n,+el.dataset.i,pt);return}if(u)act("place",u.id,+el.dataset.i,pt)});
 let SDRAG_T=0;
 document.addEventListener("pointercancel",()=>{SDRAG?.g?.remove();SDRAG=null});
 $("setupbar").addEventListener("click",e=>{if(e.target.closest("[data-help]")){$("setuphelp").click();return}if(Date.now()-SDRAG_T<300)return;
@@ -2510,11 +2518,11 @@ $("setupbar").addEventListener("click",e=>{if(e.target.closest("[data-help]")){$
   if(u.x<vb.x||u.x>vb.x+vb.w||u.y<vb.y||u.y>vb.y+vb.h){vb.x=u.x-vb.w/2;vb.y=u.y-vb.h/2;clamp();schedule()}});
 /* preparation reserve: my land units of each type, wherever they are; SPL = type chosen and how many to place */
 const SPL={t:null,n:1};
-const setupRes=()=>{const me=myCode(),R={};for(const u of GS.units)if(u.o===me&&umode(u)==="land"&&!u.fight)for(const x of u.k)R[x.t]=(R[x.t]||0)+1;return R};
+const setupRes=()=>{const me=myCode(),R={};for(const u of GS.units)if(u.o===me&&umode(u)==="land"&&!u.fight)for(const x of u.k)if(!x.pl)R[x.t]=(R[x.t]||0)+1;return R};
 /* take n units of type t from my idle land armies (not from the army they will join), the biggest groups first; empty armies disappear */
-function setupTake(t,n,keep){const me=myCode(),A=GS.units.filter(u=>u.o===me&&u!==keep&&umode(u)==="land"&&!u.fight&&u.k.some(x=>x.t===t)).sort((a,b)=>b.k.filter(x=>x.t===t).length-a.k.filter(x=>x.t===t).length);
-  if(A.reduce((s,u)=>s+u.k.filter(x=>x.t===t).length,0)<n){toast(`Tu n'as pas ${n} × ${UT[t].n} disponibles ailleurs.`);return null}
-  const out=[];for(const u of A){if(out.length>=n)break;u.k=u.k.filter(x=>{if(out.length<n&&x.t===t){out.push(x);return false}return true})}
+function setupTake(t,n,keep){const me=myCode(),fr=x=>x.t===t&&!x.pl,A=GS.units.filter(u=>u.o===me&&u!==keep&&umode(u)==="land"&&!u.fight&&u.k.some(fr)).sort((a,b)=>b.k.filter(fr).length-a.k.filter(fr).length);
+  if(A.reduce((s,u)=>s+u.k.filter(fr).length,0)<n){toast(`Il ne te reste pas ${n} × ${UT[t].n} à placer.`);return null}
+  const out=[];for(const u of A){if(out.length>=n)break;u.k=u.k.filter(x=>{if(out.length<n&&fr(x)){out.push(x);return false}return true})}
   GS.units=GS.units.filter(u=>u.k.length);if(state.selU&&!GS.units.some(u=>u.id===state.selU))state.selU=null;return out}
 const CPT=()=>matchMedia("(max-width:700px), (max-height:620px)").matches;
 function setupBar(){const on=setupOn()&&$("pickbar").classList.contains("hide");$("setupbar").classList.toggle("hide",!on);
@@ -2524,12 +2532,12 @@ function setupBar(){const on=setupOn()&&$("pickbar").classList.contains("hide");
   const RS=setupRes();if(SPL.t&&!RS[SPL.t])SPL.t=null;if(SPL.t)SPL.n=Math.max(1,Math.min(RS[SPL.t],SPL.n||1));
   $("setupdem").classList.toggle("hide",!SPL.t&&(!u||!!u.fight));$("setupno").classList.toggle("hide",!u&&!SPL.t);
   if(!$("setuplist").contains(document.activeElement)||document.activeElement?.id!=="spn"){
-  $("setuplist").innerHTML=`<b class="sl-h">Tes troupes terrestres</b><span class="sl-g">Choisis un type et un nombre</span>`+[...Object.keys(RS).filter(t=>t==="gar"),...UTK.filter(t=>t!=="gar"&&RS[t]),...Object.keys(RS).filter(t=>t!=="gar"&&!UTK.includes(t))].map(t=>`<button type="button" data-st="${t}" class="${SPL.t===t?"on":""}"><span>${esc(UT[t].n)}</span><small>${cpt?RS[t]:RS[t]+" disponible"+(RS[t]>1?"s":"")}</small></button>${SPL.t===t&&!cpt?`<span class="step spstep"><button type="button" data-sd="-1" aria-label="Moins" ${SPL.n<=1?"disabled":""}>−</button><input type="number" id="spn" inputmode="numeric" pattern="[0-9]*" min="1" max="${RS[t]}" value="${SPL.n}" aria-label="Nombre à placer"><button type="button" data-sd="1" aria-label="Plus" ${SPL.n>=RS[t]?"disabled":""}>+</button><button type="button" class="g" data-sd="all">Tout (${RS[t]})</button></span>`:""}`).join("")+
+  $("setuplist").innerHTML=`<b class="sl-h">Troupes terrestres à placer</b><span class="sl-g">Choisis un type et un nombre</span>`+[...Object.keys(RS).filter(t=>t==="gar"),...UTK.filter(t=>t!=="gar"&&RS[t]),...Object.keys(RS).filter(t=>t!=="gar"&&!UTK.includes(t))].map(t=>`<button type="button" data-st="${t}" class="${SPL.t===t?"on":""}"><span>${esc(UT[t].n)}</span><small>${cpt?RS[t]:RS[t]+" à placer"}</small></button>${SPL.t===t&&!cpt?`<span class="step spstep"><button type="button" data-sd="-1" aria-label="Moins" ${SPL.n<=1?"disabled":""}>−</button><input type="number" id="spn" inputmode="numeric" pattern="[0-9]*" min="1" max="${RS[t]}" value="${SPL.n}" aria-label="Nombre à placer"><button type="button" data-sd="1" aria-label="Plus" ${SPL.n>=RS[t]?"disabled":""}>+</button><button type="button" class="g" data-sd="all">Tout (${RS[t]})</button></span>`:""}`).join("")+
     grp.filter(([m])=>m!=="land").map(([m,n])=>{const G=L.filter(v=>umode(v)===m);return G.length?`<span class="sl-g">${n}</span>`+G.map(v=>`<button type="button" data-su="${v.id}" class="${v.id===state.selU?"on":""}"><span>${cpt?(m==="sea"?"⚓ ":"✈ ")+esc(PV[v.p].n):esc(comp(v))}</span><small>${cpt?v.k.length:esc(PV[v.p].n)}</small></button>`).join(""):""}).join("")}
   if(cpt&&!$("setuplist").querySelector(".hlp"))$("setuplist").insertAdjacentHTML("afterbegin",`<button type="button" class="hlp" data-help aria-label="Aide de la préparation">?</button>`);
   if(cpt&&document.activeElement?.id!=="spn")$("setupstep").innerHTML=SPL.t?`<button type="button" data-sd="-1" aria-label="Moins" ${SPL.n<=1?"disabled":""}>−</button><input type="number" id="spn" inputmode="numeric" pattern="[0-9]*" min="1" max="${RS[SPL.t]}" value="${SPL.n}" aria-label="Nombre à placer"><button type="button" data-sd="1" aria-label="Plus" ${SPL.n>=RS[SPL.t]?"disabled":""}>+</button><button type="button" class="g" data-sd="all">Tout</button>`:u?`<span class="hint">Touche la carte pour placer</span>`:`<span class="hint">Choisis un type ci-dessus</span>`;
   $("setupdone").textContent=cpt?"Terminer":"Terminer la préparation";$("setupdem").textContent=cpt?"Démob.":"Démobiliser";
-  $("setuptxt").innerHTML=SPL.t?`<b>${SPL.n} × ${esc(UT[SPL.t].n)}</b> : touche une province de ton territoire pour les y placer (elles rejoignent ton armée déjà présente), ou fais glisser la ligne sur la carte.`:u?`<b>${esc(comp(u))}</b> : touche une province de ton territoire${umode(u)==="sea"?" (ou une mer qui le borde)":""} pour l'y placer.`:"Préparation : choisis un type de troupe et un nombre, puis touche la province où les placer. Les flottes et escadrilles se placent comme avant. Tu peux aussi démobiliser ce qui ne sert pas."}
+  $("setuptxt").innerHTML=SPL.t?`<b>${SPL.n} × ${esc(UT[SPL.t].n)}</b> : touche l'endroit de ton territoire où les placer : le centre d'une province, ou n'importe quel point d'une ligne de passage (entre deux provinces). Touche une de tes armées pour qu'elles la rejoignent. Les troupes placées ne bougent plus ; le compteur montre celles qui restent à placer.`:u?`<b>${esc(comp(u))}</b> : touche une province de ton territoire${umode(u)==="sea"?" (ou une mer qui le borde)":""} pour l'y placer.`:"Préparation : choisis un type de troupe et un nombre, puis touche l'endroit où les placer : le centre d'une province ou n'importe quel point d'une ligne de passage. Les troupes placées restent où tu les as mises ; le compteur montre celles qui restent à placer. Les flottes et escadrilles se placent comme avant. Tu peux aussi démobiliser ce qui ne sert pas."}
 /* requests from other players waiting for my answer: badge on Diplomatie and on the menu button, and a toast for each new one */
 let RQSEEN=null;
 function reqBadge(){const me=myCode(),n=GS&&me&&state.mode==="play"?(GS.req||[]).filter(r=>r.to===me):[];
@@ -2661,7 +2669,8 @@ function tap(t,cx,cy){
       else{const g=state.grp||[];state.grp=g.includes(u.id)?g.filter(x=>x!==u.id):[...g,u.id]}
       state.selProv=null;state.selFoe=null;state.cmd=null;renderCard();drawUnits();return}}
   if(PANEL&&!state.cmd){showPanel(null);return}
-  if(SPL.t&&setupOn()){const u=unitNear(cx,cy),to=u&&u.o===myCode()&&umode(u)==="land"?u.p:t?.dataset?.i!=null?+t.dataset.i:null;if(to!=null)act("placeT",SPL.t,SPL.n,to);return}
+  if(SPL.t&&setupOn()){const u=unitNear(cx,cy),mine=u&&u.o===myCode()&&umode(u)==="land",to=mine?u.p:t?.dataset?.i!=null?+t.dataset.i:null;
+    const pt=mine?[u.x,u.y]:toMap(cx,cy).map(v=>Math.round(v*10)/10);if(to!=null)act("placeT",SPL.t,SPL.n,to,pt);return}
   if((state.mode==="play"||state.mode==="mj")&&GS&&!state.cmd){const items=choiceItems(t,cx,cy);if(items){openChooser(cx,cy,items);return}}
   if(state.mode==="mj"&&GS&&!state.cmd){const u=unitNear(cx,cy);if(u){state.mjAs=u.o;state.selU=u.id;state.selProv=null;renderCard();drawUnits();enterSub();return}}
   if((state.mode==="play"||state.mode==="mj")&&GS){const u=unitNear(cx,cy),me=myCode(),sel=GS.units.find(v=>v.id===state.selU),pt=toMap(cx,cy);
@@ -2675,7 +2684,7 @@ function tap(t,cx,cy){
     if(sel&&!state.cmd&&setupOn()&&sel.o===me&&!sel.fight&&!(u&&u.o===me&&u!==sel))state.cmd="place";
     if(sel&&state.cmd==="place"&&u&&u.o===me&&u!==sel){state.selU=u.id;state.cmd=null;renderCard();drawUnits();setupBar();return}
     if(sel&&!state.cmd){state.selU=null;state.grp=[];if(u&&u.o===me&&u!==sel){state.selU=u.id;state.selProv=null}renderCard();drawUnits();return}
-    if(sel&&state.cmd==="place"){const to=u?u.p:t?.dataset?.i!=null?+t.dataset.i:null;if(to==null||!setupOn())return;act("place",sel.id,to);return}
+    if(sel&&state.cmd==="place"){const to=u?u.p:t?.dataset?.i!=null?+t.dataset.i:null;if(to==null||!setupOn())return;act("place",sel.id,to,u?[u.x,u.y]:toMap(cx,cy).map(v=>Math.round(v*10)/10));return}
     if(sel&&state.cmd==="via"){const to=u?u.p:t?.dataset?.i!=null?+t.dataset.i:null;if(to==null)return;
       act("via",sel.id,to,u?[u.x,u.y]:pt);return}
     if(sel&&umode(sel)==="air"&&state.cmd!=="merge"&&!(u&&u.o===me&&state.cmd==="move"&&!isPara(sel))){act("air",sel.id,u?u.id:null,t?.dataset?.i!=null?+t.dataset.i:null,pt,state.cmd);return}
