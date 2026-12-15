@@ -3474,7 +3474,10 @@ async function refreshGames(){const[{data:G},{data:P},{data:K}]=await Promise.al
   const me=state.user&&PROF.find(a=>a.pseudo===state.user.pseudo);state.joined={};if(me)for(const x of P||[])if(x.user_id===me.id)state.joined[x.game_id]=x.pays}
 async function netBoot(){const{data:{session}}=await SB.auth.getSession();if(!session)return false;await loadProfiles();const u=PROF.find(a=>a.id===session.user.id);if(!u)return false;state.user=u;await refreshGames();return true}
 /* the game state from the server: replaces the one on screen, then the orders not yet sent are replayed on it */
-function applyState(d){if(!d?.gs||state.game!==NET.game||d.v<NET.v)return;NET.v=d.v;NET.last=Date.now();
+function applyState(d){if(!d?.gs||state.game!==NET.game||d.v<NET.v)return;
+  /* safety: the game was made on the other map than the one loaded here -> reload the page on the right map */
+  {const mv=String(d.gs.mapv||"").split("|")[0];if(mv&&MAP&&mv!==MAP.v){const want=mv.startsWith("1939-v2")?"v2":"v1";
+    if(want!==MAPW){try{sessionStorage.setItem("ody-map",want)}catch(e){}save();$("loading")?.classList.remove("hide");location.reload();return}}}NET.v=d.v;NET.last=Date.now();
   const fresh=!GS;GS=installSlots(d.gs);ENG.online=true;ACC=GS.spd||1;if(d.me)state.joined[state.game]=d.me;PRCM={};MODC.clear();
   if(SENDQ.length){ENG.mute=true;try{for(const[n,a]of SENDQ)try{CMDS[n](...a)}catch(e){}}finally{ENG.mute=false}}
   showNtf(fresh);if(state.selU&&!GS.units.some(u=>u.id===state.selU))state.selU=null;
