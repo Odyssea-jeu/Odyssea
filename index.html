@@ -6,13 +6,13 @@
 <title>Odyssea — Le jeu</title>
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a 1939 grand-strategy war game, sober and martial
    IDEA a general staff map table: field-grey steel, khaki campaign maps, red grease-pencil marks
    PICTURE staff map behind the login; inside, the service record, the war list, then the world map of 1 January 1939
    COLOUR field grey ground, khaki sheets, signal red #c8372d for actions; map in flat nation colours on a grey-blue sea
-   TYPE Saira Stencil One for titles, Barlow / Barlow Condensed for text
+   TYPE Saira Stencil One for titles, "EB Garamond" / Barlow Condensed for text
    LAYOUT login centred; app = top bar + tabs; the map fills the screen under a slim game bar, with a card for the selection */
 :root{color-scheme:light dark;
 --bg:light-dark(#c4c4c4,#0e0e0f);--bg2:light-dark(#b5b5b6,#17171a);
@@ -24,18 +24,18 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Saira Stencil One",Impact,sans-serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
-button{font:600 16px Barlow,sans-serif;cursor:pointer;min-height:44px;padding:0 18px;border-radius:4px;border:1.5px solid var(--line);background:var(--sheet2);color:var(--ink)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "EB Garamond",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Impact,sans-serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+button{font:600 16px "EB Garamond",sans-serif;cursor:pointer;min-height:44px;padding:0 18px;border-radius:4px;border:1.5px solid var(--line);background:var(--sheet2);color:var(--ink)}
 button:hover{border-color:var(--ink)}
 button.p{background:var(--red);border-color:var(--red);color:var(--redink)}
 button.p:hover{filter:brightness(1.08)}
 button.g{background:transparent}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-input{font:16px Barlow,sans-serif;width:100%;min-height:48px;padding:10px 12px;border-radius:4px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink)}
+input{font:16px "EB Garamond",sans-serif;width:100%;min-height:48px;padding:10px 12px;border-radius:4px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink)}
 input:focus{border-color:var(--red);outline:none}
-label{display:grid;gap:5px;font:600 15px "Barlow Condensed",sans-serif;color:var(--mut)}
+label{display:grid;gap:5px;font:600 15px "EB Garamond",sans-serif;color:var(--mut)}
 .hide{display:none!important}
 .mut{color:var(--mut)}
 /* login */
@@ -44,7 +44,7 @@ label{display:grid;gap:5px;font:600 15px "Barlow Condensed",sans-serif;color:var
 .lbox{position:relative;width:min(440px,100%);display:grid;gap:18px;justify-items:center;text-align:center}
 .logo{width:min(340px,82vw);aspect-ratio:770/611;object-fit:contain;background:#000;padding:10px;border:2px solid var(--ink);box-shadow:0 0 0 5px var(--sheet),0 0 0 7px var(--ink),0 18px 40px rgba(0,0,0,.35)}
 .lbox h1{font-size:clamp(48px,12vw,76px);background:var(--sheet);padding:4px 18px 0;border:2px solid var(--ink)}
-.sub{font:600 17px "Barlow Condensed",sans-serif;margin:-6px 0 0;background:var(--sheet);padding:2px 10px}
+.sub{font:600 17px "EB Garamond",sans-serif;margin:-6px 0 0;background:var(--sheet);padding:2px 10px}
 form{width:100%;display:grid;gap:14px;text-align:left;background:var(--sheet);border:2px solid var(--ink);border-radius:4px;padding:20px;box-shadow:8px 8px 0 rgba(0,0,0,.25)}
 form button{width:100%;font-size:17px}
 .pform{box-shadow:none;margin-top:14px}
@@ -62,9 +62,9 @@ form small{display:block;font-weight:400;font-size:13px;margin-top:4px}
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px max(4vw,16px);background:var(--bg2);border-bottom:2px solid var(--ink)}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:44px;height:44px;border-radius:50%;background:#000;object-fit:contain;border:2px solid var(--ink)}
-.brand b{font:400 24px "Saira Stencil One",sans-serif}
+.brand b{font:700 24px "Cormorant Garamond",sans-serif}
 .tabs{display:flex;gap:4px;flex:1}
-.tabs button{border:0;background:transparent;color:var(--mut);font:700 18px "Barlow Condensed",sans-serif;border-radius:0;border-bottom:3px solid transparent}
+.tabs button{border:0;background:transparent;color:var(--mut);font:700 18px "EB Garamond",sans-serif;border-radius:0;border-bottom:3px solid transparent}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--red)}
 .tabs button{flex:none;padding:0 8px}
 @media(max-width:600px){#logout{display:none}.top{gap:8px;padding:6px 10px}.brand b,.who .nm{display:none}.tabs{gap:0}.tabs button{font-size:17px;padding:0 6px}.who button{min-height:40px;padding:0 10px;font-size:15px}}
@@ -78,15 +78,15 @@ main{width:100%;max-width:1180px;margin:0 auto;padding:26px max(4vw,16px) 60px;f
 .photo svg{width:100%;height:100%;display:block}
 .idrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start}
 .idrow h3{font-size:clamp(34px,6vw,48px)}
-.stamp{font:400 18px "Saira Stencil One",sans-serif;color:var(--red);border:3px solid var(--red);padding:2px 12px;transform:rotate(-5deg);white-space:nowrap}
+.stamp{font:700 18px "Cormorant Garamond",sans-serif;color:var(--red);border:3px solid var(--red);padding:2px 12px;transform:rotate(-5deg);white-space:nowrap}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px 20px;margin:16px 0 0}
 dl div{border-top:1px dashed var(--line);padding-top:6px}
-dt{font:600 14px "Barlow Condensed",sans-serif;color:var(--mut)}
+dt{font:600 14px "EB Garamond",sans-serif;color:var(--mut)}
 dd{margin:0;font-weight:600;font-size:17px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px;margin-top:18px}
 .stat{background:var(--sheet);border:1.5px solid var(--line);border-radius:4px;padding:14px 16px}
-.stat b{display:block;font:400 clamp(30px,5vw,40px)/1.05 "Saira Stencil One",sans-serif}
-.stat span{font:600 15px "Barlow Condensed",sans-serif;color:var(--mut)}
+.stat b{display:block;font:700 clamp(30px,5vw,40px)/1.05 "Cormorant Garamond",sans-serif}
+.stat span{font:600 15px "EB Garamond",sans-serif;color:var(--mut)}
 .meter{height:8px;background:var(--sheet2);border-radius:4px;margin-top:8px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--red)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:18px}
@@ -94,18 +94,18 @@ dd{margin:0;font-weight:600;font-size:17px}
 .blank{color:var(--mut);border:1.5px dashed var(--line);border-radius:4px;padding:18px;text-align:center}
 .medals{display:flex;flex-wrap:wrap;gap:12px}
 .medal.on{opacity:1}.medal.pend{opacity:.75}.medal small{font:500 12px/1.2 var(--sans,inherit);color:var(--mut)}
-.ptitle{font:italic 600 15px "Barlow Condensed",sans-serif;color:var(--red)}
+.ptitle{font:italic 600 15px "EB Garamond",sans-serif;color:var(--red)}
 .cform{display:grid;gap:14px;margin-bottom:18px;max-width:620px}
 .pwrow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}.pwrow label{flex:1;min-width:180px}
 .cols>.wide{grid-column:1/-1}
 .kdas{margin:14px 0}.kdag{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .kda{border:1.5px solid var(--line);border-radius:4px;padding:14px 16px;background:var(--sheet2);display:flex;flex-direction:column;gap:6px}
 .kdat{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:600}
-.kda>b{font:400 46px/1 "Saira Stencil One",Impact,sans-serif}
+.kda>b{font:700 46px/1 "Cormorant Garamond",Impact,sans-serif}
 .kdan{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}.kdan span{display:flex;flex-direction:column}.kdan i{font-style:normal;font-weight:700;font-size:18px}
 .mk2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .mkcol{border:2px solid var(--line);border-radius:4px;padding:0 12px 10px;background:var(--sheet2)}
-.mkcol h4{margin:0 -12px 8px;padding:10px 12px;font:700 17px Barlow,sans-serif;display:flex;justify-content:space-between;align-items:baseline;border-radius:2px 2px 0 0}
+.mkcol h4{margin:0 -12px 8px;padding:10px 12px;font:700 17px "EB Garamond",sans-serif;display:flex;justify-content:space-between;align-items:baseline;border-radius:2px 2px 0 0}
 .mkcol h4 small{font-weight:500;font-size:13px;opacity:.85}
 .mkcol.sell{border-color:#3f8f3f}.mkcol.sell h4{background:#3f8f3f;color:#fff}
 .mkcol.buy{border-color:#b8862b}.mkcol.buy h4{background:#b8862b;color:#fff}
@@ -120,10 +120,10 @@ dd{margin:0;font-weight:600;font-size:17px}
 .avedit{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:3px 0;text-align:center;opacity:0;transition:opacity .15s}.avbtn:hover .avedit,.avbtn:focus-visible .avedit{opacity:1}
 .avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.avopt{padding:0;height:auto;aspect-ratio:3/4;overflow:hidden}.avopt svg{width:100%;height:100%;display:block}
 .avup{display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:44px;border:1.5px solid var(--line);border-radius:4px;font-weight:600}
-.psrow{display:flex;gap:8px;flex-wrap:wrap}.psrow input{flex:1 1 220px;min-height:44px;padding:8px 12px;font:16px Barlow,sans-serif;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet2);color:var(--ink)}
+.psrow{display:flex;gap:8px;flex-wrap:wrap}.psrow input{flex:1 1 220px;min-height:44px;padding:8px 12px;font:16px "EB Garamond",sans-serif;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet2);color:var(--ink)}
 .psl{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}.psl button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:6px 10px;min-height:56px}
 .psl button>span:last-child{display:flex;flex-direction:column}.psav{width:36px;height:48px;flex:none;overflow:hidden;border:1.5px solid var(--line);border-radius:3px}.psav svg,.psav img,.pvav svg,.pvav img{width:100%;height:100%;display:block;object-fit:cover}
-.pview{display:grid;gap:12px;margin-top:12px;border-top:1.5px solid var(--line);padding-top:12px}.pvhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pvhead h4{margin:0;font:400 28px "Saira Stencil One",Impact,sans-serif}
+.pview{display:grid;gap:12px;margin-top:12px;border-top:1.5px solid var(--line);padding-top:12px}.pvhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pvhead h4{margin:0;font:700 28px "Cormorant Garamond",Impact,sans-serif}
 .pvav{width:72px;height:96px;flex:none;overflow:hidden;border:2px solid var(--ink)}
 .achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:6px 0 14px}
 .achc{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:4px;padding:10px 12px;background:var(--sheet2);opacity:.72}
@@ -133,7 +133,7 @@ dd{margin:0;font-weight:600;font-size:17px}
 .achc b{font-size:16px}.achc small{font-size:13.5px}.achc .ach-t{color:var(--mut);font-style:italic}
 .tiers{display:flex;gap:4px}.tiers i{width:22px;height:6px;border-radius:3px;background:var(--line)}.tiers i.on{background:var(--red)}
 .pbar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:var(--ok)}
-.medal{display:grid;justify-items:center;gap:4px;width:92px;text-align:center;font:600 14px/1.2 "Barlow Condensed",sans-serif;opacity:.4}
+.medal{display:grid;justify-items:center;gap:4px;width:92px;text-align:center;font:600 14px/1.2 "EB Garamond",sans-serif;opacity:.4}
 .medal svg{width:52px;height:64px}
 /* parties */
 .games{display:grid;gap:14px}
@@ -142,7 +142,7 @@ dd{margin:0;font-weight:600;font-size:17px}
 .mini svg{width:100%;height:100%;display:block}
 .game h3{font-size:26px;margin:0 0 4px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tag{font:600 14px "Barlow Condensed",sans-serif;padding:2px 10px;border:1.5px solid var(--line);border-radius:3px;white-space:nowrap}
+.tag{font:600 14px "EB Garamond",sans-serif;padding:2px 10px;border:1.5px solid var(--line);border-radius:3px;white-space:nowrap}
 .tag.live{border-color:var(--ok);color:var(--ok)}
 .tag.wait{border-color:var(--red);color:var(--red)}
 .gact{display:grid;gap:8px}
@@ -196,17 +196,17 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .jl{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px}.jl button{width:100%;display:flex;gap:8px;align-items:center;text-align:left;justify-content:flex-start}.jl button small{margin-left:auto}
 .wk{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
 .wknav{position:sticky;top:12px;display:flex;flex-direction:column;gap:2px;background:var(--sheet);border:1.5px solid var(--line);border-radius:4px;padding:8px;max-height:calc(100vh - 24px);overflow:auto}
-.wknav button{display:flex;gap:10px;align-items:center;text-align:left;justify-content:flex-start;background:none;border:0;border-radius:3px;padding:8px 10px;font:500 15px/1.25 Barlow,system-ui,sans-serif;color:var(--ink);min-height:40px;cursor:pointer}
+.wknav button{display:flex;gap:10px;align-items:center;text-align:left;justify-content:flex-start;background:none;border:0;border-radius:3px;padding:8px 10px;font:500 15px/1.25 "EB Garamond",system-ui,sans-serif;color:var(--ink);min-height:40px;cursor:pointer}
 .wknav button span{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--sheet2);color:var(--mut)}
 .wknav button:hover{background:var(--sheet2)}.wknav button.on{background:var(--ink);color:var(--sheet)}.wknav button.on span{background:var(--red);color:#fff}
-.wkq{min-height:42px;width:min(340px,100%);padding:8px 12px;font:16px Barlow,system-ui,sans-serif;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink)}
+.wkq{min-height:42px;width:min(340px,100%);padding:8px 12px;font:16px "EB Garamond",system-ui,sans-serif;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink)}
 .wkart{padding:clamp(18px,3vw,34px);font-size:17px;line-height:1.7}
 .wkart>p,.wkart>ul,.wkart>ol{max-width:72ch}
 .wkn{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
 .wkh{font-size:clamp(28px,5vw,40px)!important;margin-bottom:6px!important}
 .wklead{font-size:19px;color:var(--mut);margin:0 0 20px}
-.wkart h3{font:700 21px/1.3 Barlow,system-ui,sans-serif;margin:30px 0 8px;padding-bottom:6px;border-bottom:1.5px solid var(--line)}
-.wkart h4{font:700 17px/1.3 Barlow,system-ui,sans-serif;margin:0 0 4px}
+.wkart h3{font:700 21px/1.3 "EB Garamond",system-ui,sans-serif;margin:30px 0 8px;padding-bottom:6px;border-bottom:1.5px solid var(--line)}
+.wkart h4{font:700 17px/1.3 "EB Garamond",system-ui,sans-serif;margin:0 0 4px}
 .wkart li{margin:4px 0}.wkart b{font-weight:700}
 .wkbrief{background:var(--sheet2);border-left:5px solid var(--red);border-radius:3px;padding:14px 18px;margin:0 0 8px;max-width:72ch}
 .wkbrief>b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--red)}
@@ -226,7 +226,7 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .wkt .wkeff{margin:0}
 .wkcost{display:inline-flex;flex-wrap:wrap;gap:4px 12px}.wkc{white-space:nowrap;display:inline-flex;gap:3px;align-items:center}
 .wkchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.wkchips button{min-height:38px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);font:600 15px Barlow,system-ui,sans-serif;cursor:pointer}
+.wkchips button{min-height:38px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);font:600 15px "EB Garamond",system-ui,sans-serif;cursor:pointer}
 .wkchips button.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
 .wkunits{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
 .wku{border:1.5px solid var(--line);border-radius:4px;padding:14px 16px;background:var(--sheet2)}
@@ -251,7 +251,7 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .c-me{color:#2f6fc0}.c-al{color:var(--ok)}.c-en{color:var(--red)}
 .wkpn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:34px;padding-top:16px;border-top:1.5px solid var(--line)}
 .wkpn button{min-height:44px;max-width:48%}
-.wkres{list-style:none;padding:0}.wkres button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;margin:6px 0;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet2);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;cursor:pointer}
+.wkres{list-style:none;padding:0}.wkres button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;margin:6px 0;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet2);color:var(--ink);font:16px/1.4 "EB Garamond",system-ui,sans-serif;cursor:pointer}
 .wkres small{color:var(--mut);font-size:14px}
 @media (max-width:820px){.wk{grid-template-columns:1fr}.wknav{position:sticky;top:0;z-index:5;flex-direction:row;overflow-x:auto;max-height:none;padding:6px;scrollbar-width:none}
  .wknav button{flex:none;white-space:nowrap;min-height:38px;padding:6px 10px}.wkart{font-size:16px}.wkpn button{max-width:100%;flex:1}}
@@ -271,12 +271,12 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .fight{stroke:var(--red);stroke-width:26;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.35;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.fight{animation:pulse .8s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.08}}}
 .menu{position:absolute;right:64px;top:12px;width:230px;max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain;background:var(--sheet);border:2px solid var(--ink);border-radius:4px;padding:12px 14px;display:grid;gap:4px;box-shadow:6px 6px 0 rgba(0,0,0,.25)}
-.menu b{font:600 15px "Barlow Condensed",sans-serif;color:var(--mut)}
-.chk{display:flex;align-items:center;gap:10px;font:600 16px Barlow,sans-serif;color:var(--ink);min-height:40px;cursor:pointer}
+.menu b{font:600 15px "EB Garamond",sans-serif;color:var(--mut)}
+.chk{display:flex;align-items:center;gap:10px;font:600 16px "EB Garamond",sans-serif;color:var(--ink);min-height:40px;cursor:pointer}
 .chk input{width:20px;height:20px;min-height:0;accent-color:var(--red);margin:0}
 .card{max-height:calc(100% - 24px);overflow-y:auto}
-.acc{display:inline-flex;align-items:center;gap:6px;font:600 14px Barlow,sans-serif;color:var(--mut)}
-.acc select{font:600 14px Barlow,sans-serif;min-height:32px;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink);padding:0 6px}
+.acc{display:inline-flex;align-items:center;gap:6px;font:600 14px "EB Garamond",sans-serif;color:var(--mut)}
+.acc select{font:600 14px "EB Garamond",sans-serif;min-height:32px;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink);padding:0 6px}
 .rbar{align-items:center;display:flex;gap:6px 14px;flex-wrap:wrap;padding:6px max(2vw,12px);background:var(--bg2);border-bottom:1.5px solid var(--line);font-variant-numeric:tabular-nums}
 .ri{display:inline-flex;align-items:center;gap:5px;font-weight:700;white-space:nowrap}
 .ri small{font-weight:600;color:var(--ok);font-size:13px}
@@ -311,7 +311,7 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .pips i.on{background:var(--red);border-color:var(--red)}
 .blds small{display:block;font-size:13px}
 .blds .done{color:var(--ok);font-weight:700;font-size:14px}
-.sect{font:600 15px "Barlow Condensed",sans-serif;color:var(--mut);margin:4px 0 -4px}
+.sect{font:600 15px "EB Garamond",sans-serif;color:var(--mut);margin:4px 0 -4px}
 .hpbar{height:8px;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;background:var(--sheet2)}
 .hpbar i{display:block;height:100%;background:var(--ok)}
 .zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
@@ -321,7 +321,7 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .lbtns::-webkit-scrollbar{display:none}
 @media (max-height:620px){.lbtns{gap:4px}.lbtns button{min-height:38px;height:38px}}
 .lbtns button{display:flex;align-items:center;justify-content:center;background:var(--sheet);width:44px;padding:0}
-#bDiplo,#gtog{position:relative}.nbdg{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c83a2e;color:#fff;font:700 12px/20px Barlow,system-ui,sans-serif;font-style:normal;text-align:center;border:2px solid var(--sheet,#f2f0ea);pointer-events:none;box-sizing:border-box;animation:nbp 1.6s ease-in-out 3}
+#bDiplo,#gtog{position:relative}.nbdg{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c83a2e;color:#fff;font:700 12px/20px "EB Garamond",system-ui,sans-serif;font-style:normal;text-align:center;border:2px solid var(--sheet,#f2f0ea);pointer-events:none;box-sizing:border-box;animation:nbp 1.6s ease-in-out 3}
 @keyframes nbp{50%{transform:scale(1.25)}}
 .lbtns span{display:none}
 .lbtns svg{width:20px;height:20px;flex:none}
@@ -329,10 +329,10 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .lbtns button.new{box-shadow:inset 0 0 0 2px var(--red)}
 .lbtns button.new::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--red);margin-left:-2px}
 .mast{flex:1;text-align:center;display:grid}
-.mast b{font:400 clamp(22px,4vw,28px)/1.05 "Saira Stencil One",sans-serif}
+.mast b{font:700 clamp(22px,4vw,28px)/1.05 "Cormorant Garamond",sans-serif}
 .mast small{color:var(--mut);font-size:14px;text-transform:none}
 .une{border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:8px 0}
-.une p{margin:2px 0 0;font:600 19px/1.3 Barlow,sans-serif}
+.une p{margin:2px 0 0;font:600 19px/1.3 "EB Garamond",sans-serif}
 .news{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
 .news small{font-weight:700;margin-right:4px}
 .rank{margin:0;padding-left:22px;display:grid;gap:4px}
@@ -372,14 +372,14 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .mgl small svg{width:13px;height:13px;vertical-align:-2px}.wtag{color:#b3261e}.ptag{color:#8a5a00}.atag{color:#1b6e3a}
 .blds button.d{border-color:#b3261e;color:#b3261e}
 .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tin{display:grid;grid-template-columns:20px minmax(0,1fr) 84px;align-items:center;gap:6px;color:var(--ink);font:600 14px Barlow,sans-serif;margin-top:4px}
+.tin{display:grid;grid-template-columns:20px minmax(0,1fr) 84px;align-items:center;gap:6px;color:var(--ink);font:600 14px "EB Garamond",sans-serif;margin-top:4px}
 .tin svg{width:18px;height:18px}
 .tin input{min-height:38px;padding:4px 8px;font-size:16px;text-align:right}
 .setuplist{display:flex;flex-direction:column;gap:4px;width:100%;max-height:min(30vh,220px);overflow:auto;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
 .setupbtns{width:100%}.setuplist button{touch-action:pan-y;cursor:grab}
-.sdrag{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-130%);background:var(--ink);color:var(--sheet);font:600 14px Barlow,sans-serif;padding:6px 10px;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.4);white-space:nowrap}
+.sdrag{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-130%);background:var(--ink);color:var(--sheet);font:600 14px "EB Garamond",sans-serif;padding:6px 10px;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.4);white-space:nowrap}
 .setuplist .sl-h{font-size:14px}.setuplist .sl-g{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-top:4px}
-.setuplist button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:38px;padding:6px 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet2);color:var(--ink);font:500 14px/1.25 Barlow,system-ui,sans-serif;cursor:pointer}
+.setuplist button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:38px;padding:6px 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet2);color:var(--ink);font:500 14px/1.25 "EB Garamond",system-ui,sans-serif;cursor:pointer}
 .setuplist button span{flex:1;min-width:0}.setuplist button small{color:var(--mut);font-size:12.5px;text-align:right;flex:none;max-width:45%}
 .setuplist button.on{border-color:#2563c9;background:rgba(37,99,201,.14)}
 .setuplist .spstep{display:flex;gap:6px;align-items:center;padding:2px 0 6px 10px}.setuplist .spstep button{min-height:38px;width:42px;justify-content:center;cursor:pointer}.setuplist .spstep button.g{width:auto;padding:0 10px}
@@ -443,6 +443,83 @@ html{touch-action:manipulation}button,input,select,textarea,a,[role=button]{touc
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:4px;font-weight:600;z-index:50;max-width:calc(100% - 32px)}
 @media(max-width:700px){.rbar{gap:4px 10px;font-size:14px;padding:4px 10px}.rbar .mut{display:none}.gbar{gap:6px;padding:6px 10px}.gbar h3{font-size:19px}.gbar button{min-height:40px;padding:0 10px;font-size:15px}#mapView .card{max-height:52%}.record{grid-template-columns:1fr}.photo{width:150px}.game{grid-template-columns:86px minmax(0,1fr)}.gact{grid-column:1/-1;grid-template-columns:1fr 1fr}.who .nm{display:none}.brand b{display:none}.legend{display:none}.card{left:8px;right:8px;bottom:8px;width:auto}.banner{top:auto;bottom:auto;top:8px;font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.arrow{stroke-dasharray:14 10;animation:march 1.4s linear infinite}@keyframes march{to{stroke-dashoffset:-24}}}
+
+/* ===== Classique theme: navy ground, parchment sheets, gold frames (Cormorant Garamond + EB Garamond) ===== */
+:root,:root[data-theme]{color-scheme:light;
+--navy:#15202c;--navy2:#1d2a3a;--navy3:#263852;--gold:#b08d57;--gold2:#e7d3a3;--cream:#f3e7c8;
+--bg:#f3e7c8;--bg2:#1d2a3a;--sheet:#efe3c6;--sheet2:#e6d6b0;--ink:#1f2a38;--mut:#5f5444;--line:#b08d57;
+--map:#15202c;--grid:rgba(176,141,87,.18);--sea:#9fb2bf;--seagrid:rgba(255,255,255,.25);--red:#a8402f;--redink:#fff;--ok:#3d6b2a;--paper:#efe3c6}
+body{background:var(--navy);font-size:17px}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700}
+button{font-family:"EB Garamond",Georgia,serif;border-radius:2px;border:1px solid var(--gold);background:var(--sheet2)}
+button:hover{border-color:var(--ink)}
+button.p{background:var(--navy2);border-color:var(--gold);color:#fff3d6;outline:1px solid rgba(176,141,87,.45);outline-offset:2px}
+button.p:hover{filter:none;background:var(--navy3)}
+button.d{background:#8f3526;border-color:#8f3526;color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{border-radius:2px;border-color:var(--gold);background:#fbf5e6;color:var(--ink);font-family:"EB Garamond",Georgia,serif}
+input:focus{border-color:var(--navy2)}
+label{color:var(--ink)}
+.sheet,.stat,.kda,.wknav,.tcard,.wku,.wkb,.wkcard,.stile,.mkcol,.achc{border:1px solid var(--gold);border-radius:2px}
+.sheet,.stat{outline:1px solid rgba(176,141,87,.45);outline-offset:3px}
+.record{border:1px solid var(--gold)}
+/* header */
+.top{background:var(--navy2);border-bottom:1px solid var(--gold);color:var(--cream)}
+.brand img{width:54px;height:54px;border:2px solid var(--gold);box-shadow:0 0 0 2px var(--navy2),0 0 0 3px rgba(176,141,87,.5)}
+.brand b{font:700 30px "Cormorant Garamond",Georgia,serif;color:var(--cream)}
+.tabs button{color:#d9c79c;font:600 18px "EB Garamond",Georgia,serif;border:0;border-bottom:2px solid transparent;background:none}
+.tabs button.on{color:#fff3d6;border-bottom-color:var(--gold)}
+.tabs button:hover{color:#fff3d6}
+.who{color:var(--cream)}
+.top button.g{background:transparent;color:var(--cream);border-color:rgba(176,141,87,.6)}
+.top button.g:hover{border-color:var(--gold2)}
+/* page */
+main>.head h2,.head h2{color:var(--cream)}
+main>.note,main>p.mut,.head .mut{color:#cdbd98}
+.seg button{background:var(--sheet2)}
+.seg button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.stamp{color:#3d6b2a;border-color:#3d6b2a;font-family:"EB Garamond",Georgia,serif;font-weight:600;transform:none;border-radius:20px;font-size:15px;border-width:1.5px}
+.meter i,.sbar i,.tiers i.on{background:var(--gold)}
+.photo{border:1px solid var(--gold)}
+.mini{border:1px solid var(--gold)}
+/* login */
+#login{background:radial-gradient(ellipse at 50% 35%,#1f2f44 0%,#15202c 60%,#101924 100%)}
+#deco{opacity:.42}
+.logo{border:1px solid var(--gold);box-shadow:0 0 0 4px var(--navy),0 0 0 5px rgba(176,141,87,.5),0 18px 40px rgba(0,0,0,.45);background:#0d141c}
+.lbox h1{background:none;border:0;color:var(--cream);font-size:clamp(48px,11vw,68px);padding:0}
+.lbox .sub{display:none}
+#login form{background:var(--sheet);border:1px solid var(--gold);outline:1px solid rgba(176,141,87,.45);outline-offset:3px;border-radius:2px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+#login form button.p{font:700 22px "Cormorant Garamond",Georgia,serif;min-height:52px}
+.lk{color:var(--ink)}
+.fbox{border-color:var(--gold)}
+/* game chrome */
+#app.full:not(.hdr) .top{display:none}
+.rbar{background:var(--navy2);border-bottom:1px solid var(--gold);color:var(--cream)}
+.rbar .ri small{color:#9fd07f}.rbar .ri small.neg,.rbar .ri.low{color:#ff9b85}
+.rbar .acc{color:#cdbd98}
+.gbar{background:var(--navy2);border-bottom:1px solid var(--gold);color:var(--cream)}
+.gbar .mut{color:#cdbd98}
+.gbar button{background:transparent;color:var(--cream);border-color:rgba(176,141,87,.6)}
+.gtog,.lbtns button,.zoom button{background:var(--navy2);color:var(--gold2);border:1px solid var(--gold);border-radius:2px}
+.gtog:hover,.lbtns button:hover,.zoom button:hover{background:var(--navy3);border-color:var(--gold2)}
+.gtog[aria-expanded="true"],.lbtns button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.card,.panel,.menu,.pickbar,.dlg,.chooser{border:1px solid var(--gold);border-radius:2px;outline:1px solid rgba(176,141,87,.45);outline-offset:-5px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card{left:auto;right:12px;bottom:12px;max-height:max(calc(100% - 232px),45%)}
+@media(max-width:700px){.card{right:12px;left:12px;width:auto;max-height:52%}}
+.legend{right:auto;left:66px;border-color:var(--gold);border-radius:2px}
+.ctabs button.on,.stabs button.on,.qty button.on,.mkb button.on,.wknav button.on,.wkchips button.on,.ttabs button.on{background:var(--navy2);color:#fff3d6;border-color:var(--gold)}
+.pips i{border-color:var(--gold);border-radius:0;transform:rotate(45deg) scale(.8)}
+.pips i.on{background:var(--gold);border-color:var(--gold)}
+.banner,#toast{background:var(--navy2);color:var(--cream);border:1px solid var(--gold);border-radius:2px}
+.wkbrief{border-left-color:var(--gold)}.wkbrief>b{color:#7a5a24}
+.wknav button.on span{background:var(--gold);color:var(--navy)}
+.btabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 0}
+.btabs button{min-height:44px;padding:0 6px;font-size:15px;font-weight:600;background:transparent;position:relative}
+.btabs button.on{background:var(--navy2);color:#fff3d6;border-color:var(--gold)}
+.btabs button small{font-weight:400}
+.btabs button.busy::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.bsub{font:700 17px "Cormorant Garamond",Georgia,serif;margin:8px 0 0;border-bottom:1px solid var(--gold)}
+@media(max-width:700px){.ctabs button{font-size:15px;padding:0 4px}.btabs button{font-size:14px;padding:0 4px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -458,7 +535,7 @@ html{touch-action:manipulation}button,input,select,textarea,a,[role=button]{touc
       <label for="pseudo">Adresse e-mail<input id="pseudo" name="pseudo" autocomplete="username" required></label>
       <label for="code">Mot de passe<input id="code" name="code" type="password" autocomplete="current-password" required></label>
       <p class="err" id="lerr" role="alert"></p>
-      <button class="p" type="submit">Entrer dans l'Odysséa</button>
+      <button class="p" type="submit">Entrer dans l'Odyssée</button>
       <div class="lalt"><button type="button" class="lk" data-lv="reg">Créer un compte</button><button type="button" class="lk" data-lv="fgt">Mot de passe oublié ?</button></div>
     </form>
     <form id="rform" class="hide" autocomplete="on">
@@ -501,7 +578,7 @@ html{touch-action:manipulation}button,input,select,textarea,a,[role=button]{touc
   <section id="mapView" class="hide">
     <div class="gbar hide" id="gbar">
       <h3 id="gTitle"></h3><span class="mut" id="gSub"></span><span class="sp"></span>
-      <button class="g" id="btnBack">Retour au QG</button>
+      <button class="g" id="btnBack">Retour au Lobby</button>
       <button id="btnMine" class="hide">Mon pays</button>
     </div>
     <div class="rbar hide" id="rbar"><span id="rlist" class="rl" style="gap:6px 14px"></span><span style="flex:1"></span><span class="ri" id="clock"></span>
@@ -663,15 +740,24 @@ const NS="http://www.w3.org/2000/svg";
 function rnd(seed){let s=seed*9301+49297;return()=>(s=s*16807%2147483647)/2147483647}
 /* login backdrop */
 const deco=$("deco");
-function drawDeco(){const W=deco.clientWidth,H=deco.clientHeight,r=rnd(4);let g="";const step=Math.max(60,Math.min(W,H)/8);
-  for(let x=step/2;x<W;x+=step)g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--grid)"/>`;
-  for(let y=step/2;y<H;y+=step)g+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--grid)"/>`;
-  for(let i=0;i<7;i++){const cx=r()*W,cy=r()*H;for(let k=1;k<6;k++){const rx=k*(30+r()*30),ry=rx*(.5+r()*.4);g+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${r()*180} ${cx} ${cy})" fill="none" stroke="var(--grid)" stroke-width="1.5"/>`}}
-  for(const[a,b,c,d]of[[.08,.78,.3,.6],[.92,.2,.72,.36],[.85,.85,.68,.68]]){const x1=a*W,y1=b*H,x2=c*W,y2=d*H,mx=(x1+x2)/2+(y2-y1)*.25,my=(y1+y2)/2-(x2-x1)*.25;
-    g+=`<path class="arrow" d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" opacity=".75"/>`;
-    g+=`<path d="M0 -11L20 0L0 11Z" fill="var(--red)" opacity=".8" transform="translate(${x2} ${y2}) rotate(${Math.atan2(y2-my,x2-mx)*180/Math.PI})"/>`}
-  deco.innerHTML=g}
-const roDeco=new ResizeObserver(drawDeco);roDeco.observe(deco);
+/* staff-map backdrop: front line, unit symbols and manoeuvre arrows */
+deco.setAttribute("viewBox","0 0 1440 940");deco.setAttribute("preserveAspectRatio","xMidYMid slice");
+deco.innerHTML=`
+<g fill="none" stroke="#b08d57" stroke-width=".8" stroke-opacity=".5"><path d="M0 120h1440M0 320h1440M0 520h1440M0 720h1440M180 0v940M480 0v940M780 0v940M1080 0v940M1380 0v940" stroke-dasharray="2 8"/></g>
+<g font-family="EB Garamond,serif" font-size="13" fill="#b08d57" fill-opacity=".8"><text x="186" y="114">A</text><text x="486" y="114">B</text><text x="786" y="114">C</text><text x="1086" y="114">D</text><text x="186" y="314">2</text><text x="186" y="514">3</text></g>
+<path d="M0 860C120 820 160 760 260 770S400 700 470 720 600 680 700 720" fill="none" stroke="#b08d57" stroke-width="1.2" stroke-opacity=".7"/>
+<path d="M1440 70C1350 110 1300 90 1230 140S1120 170 1060 230" fill="none" stroke="#b08d57" stroke-width="1.2" stroke-opacity=".7"/>
+<g fill="none" stroke="#b08d57" stroke-width=".8" stroke-opacity=".55"><ellipse cx="240" cy="230" rx="110" ry="60"/><ellipse cx="240" cy="230" rx="66" ry="34"/><ellipse cx="240" cy="230" rx="28" ry="14"/><ellipse cx="1210" cy="700" rx="130" ry="70"/><ellipse cx="1210" cy="700" rx="80" ry="40"/></g>
+<path d="M1010 0C1050 110 970 190 1040 300S970 470 1050 560 990 760 1060 940" fill="none" stroke="#a8553f" stroke-width="2" stroke-dasharray="10 6"/><path d="M1035 80l10 -6v12z" fill="#a8553f"/><path d="M1020 200l10 -6v12z" fill="#a8553f"/><path d="M1036 320l10 -6v12z" fill="#a8553f"/><path d="M1015 440l10 -6v12z" fill="#a8553f"/><path d="M1040 560l10 -6v12z" fill="#a8553f"/><path d="M1020 680l10 -6v12z" fill="#a8553f"/><path d="M1042 800l10 -6v12z" fill="#a8553f"/>
+<g stroke="#b08d57" fill="none" stroke-linecap="round"><path d="M150 620C250 560 350 470 470 430" stroke-width="10" stroke-opacity=".35"/><path d="M150 620C250 560 350 470 470 430" stroke-width="1.4"/><path d="M470 430L436 423L447 438L448 457Z" fill="#b08d57" fill-opacity=".55" stroke="#b08d57"/></g>
+<g stroke="#b08d57" fill="none" stroke-linecap="round"><path d="M120 330C220 330 320 300 430 250" stroke-width="8" stroke-opacity=".35"/><path d="M120 330C220 330 320 300 430 250" stroke-width="1.4"/><path d="M430 250L395 246L408 260L410 279Z" fill="#b08d57" fill-opacity=".55" stroke="#b08d57"/></g>
+<g stroke="#a8553f" fill="none" stroke-linecap="round"><path d="M1300 420C1180 400 1050 430 900 500" stroke-width="10" stroke-opacity=".35"/><path d="M1300 420C1180 400 1050 430 900 500" stroke-width="1.4"/><path d="M900 500L935 504L922 490L920 471Z" fill="#a8553f" fill-opacity=".55" stroke="#a8553f"/></g>
+<g stroke="#a8553f" fill="none" stroke-linecap="round"><path d="M1240 860C1150 800 1060 760 950 760" stroke-width="8" stroke-opacity=".35"/><path d="M1240 860C1150 800 1060 760 950 760" stroke-width="1.4"/><path d="M950 760L980 778L974 760L980 742Z" fill="#a8553f" fill-opacity=".55" stroke="#a8553f"/></g>
+<g stroke="#b08d57" stroke-width="1.6" fill="none"><rect x="98" y="626" width="44" height="28"/><rect x="106" y="633" width="28" height="14" rx="7"/><path d="M114 620h12" /></g><g stroke="#b08d57" stroke-width="1.6" fill="none"><rect x="73" y="331" width="44" height="28"/><path d="M73 331L117 359M117 331L73 359"/><path d="M89 325h12" /></g><g stroke="#b08d57" stroke-width="1.6" fill="none"><rect x="228" y="456" width="44" height="28"/><circle cx="250" cy="470" r="4" fill="#b08d57"/><path d="M244 450h12" /></g><g stroke="#b08d57" stroke-width="1.6" fill="none"><rect x="308" y="746" width="44" height="28"/><path d="M308 746L352 774M352 746L308 774"/><path d="M324 740h12" /></g>
+<g stroke="#a8553f" stroke-width="1.6" fill="none"><rect x="1308" y="406" width="44" height="28"/><rect x="1316" y="413" width="28" height="14" rx="7"/><path d="M1324 400h12" /></g><g stroke="#a8553f" stroke-width="1.6" fill="none"><rect x="1248" y="866" width="44" height="28"/><path d="M1248 866L1292 894M1292 866L1248 894"/><path d="M1264 860h12" /></g><g stroke="#a8553f" stroke-width="1.6" fill="none"><rect x="1128" y="266" width="44" height="28"/><path d="M1128 266L1172 294M1172 266L1128 294"/><path d="M1144 260h12" /></g><g stroke="#a8553f" stroke-width="1.6" fill="none"><rect x="978" y="606" width="44" height="28"/><circle cx="1000" cy="620" r="4" fill="#a8553f"/><path d="M994 600h12" /></g>
+<g font-family="EB Garamond,serif" font-style="italic" font-size="15" fill="#b08d57"><text x="70" y="680">2e Div. blindée</text><text x="45" y="385">14e Corps</text><text x="1258" y="460" fill="#a8553f">XXI Pz.</text></g>
+<g transform="translate(1250 180)" fill="none" stroke="#b08d57"><circle r="50"/><circle r="40" stroke-dasharray="2 4"/><path d="M0-64L9 0 0 64-9 0zM-64 0L0 9 64 0 0-9z"/><text y="-70" text-anchor="middle" font-family="serif" font-size="14" fill="#b08d57" stroke="none">N</text></g>
+`;
 
 function miniMap(seed,own){const r=rnd(seed);let g='<rect width="100" height="100" fill="var(--map)"/>';
   for(let i=0;i<4;i++){const x=r()*100,y=r()*100;for(let k=1;k<4;k++)g+=`<ellipse cx="${x}" cy="${y}" rx="${k*9}" ry="${k*6}" fill="none" stroke="var(--grid)" stroke-width="1.2"/>`}
@@ -722,7 +808,7 @@ function careerStats(p){const u=p?{pseudo:p}:state.user,r={games:0,rec:0,conq:0,
 const kda=(k,d,a)=>((k+a)/Math.max(1,d)).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
 function kdaTile(t,k,d,a,note){return`<div class="kda"><span class="kdat">${t}</span><b>${kda(k,d,a)}</b><span class="kdan"><span><i>${k.toLocaleString("fr-FR")}</i>destruites</span><span><i>${d.toLocaleString("fr-FR")}</i>perdues</span><span><i>${a.toLocaleString("fr-FR")}</i>assistances</span></span><small class="mut">${note}</small></div>`}
 function home(){const u=state.user,live=myGames().length,cs=careerStats();
-  return`<div class="head"><h2>Quartier général</h2><button class="p" data-go="games">Voir les parties</button></div>
+  return`<div class="head"><h2>Lobby</h2><button class="p" data-go="games">Voir les parties</button></div>
   <article class="sheet record">
     <button class="photo avbtn" data-act="avatar" aria-label="Changer d'avatar" title="Changer d'avatar">${avatarHTML(accOf(u.pseudo)?.avatar)}<span class="avedit">Changer</span></button>
     <div>
@@ -767,6 +853,7 @@ let CREATE=false,PWFOR=null;const UNLOCKED=new Set();
 function createHTML(){return`<form id="cform" class="sheet cform"><h3>Nouvelle partie</h3>
   <label for="cname">Nom de la partie<input id="cname" maxlength="40" required placeholder="Ex. : Monde 1939 #16"></label>
   <div class="tgrid"><label for="cspeed">Vitesse<select id="cspeed"><option>x1</option><option>x2</option><option>x4</option></select></label><label for="cmax">Joueurs<select id="cmax"><option>30</option></select></label></div>
+  <label for="cidle">Joueur inactif remplacé par l'IA après<select id="cidle"><option value="0">Jamais</option><option value="1">1 jour</option><option value="2">2 jours</option><option value="3" selected>3 jours</option><option value="4">4 jours</option><option value="5">5 jours</option></select></label>
   <label for="cpw">Mot de passe (facultatif)<input id="cpw" type="password" autocomplete="new-password" placeholder="Laisse vide pour une partie ouverte à tous"><small class="mut">Les joueurs devront le donner pour rejoindre ou regarder la partie. Les administrateurs et le MJ n'en ont pas besoin.</small></label>
   <p class="err" id="cerr" role="alert"></p>
   <div class="row"><button type="button" class="g" data-act="cancel">Annuler</button><button class="p" type="submit">Créer la partie</button></div></form>`}
@@ -1213,6 +1300,7 @@ Object.assign(CMDS,{
     if(!order(sel,to,foe?[foe.x,foe.y]:pt))return false;sel.target=foe?foe.id:null;sel.merge=null;sel.wp=[];const n=withGrp(id,grp,()=>grpOrder(to,foe?[foe.x,foe.y]:pt,foe));toast((foe?`Attaque lancée contre ${aname(foe)} à ${PV[to].n}.`:`Attaque lancée sur ${PV[to].n}.`)+(n?` ${n+1} armées attaquent.`:""));return true},
   move(id,to,pt,grp){const sel=myU(id);if(!sel)return false;if(!order(sel,to,pt))return false;sel.target=null;sel.merge=null;sel.wp=[];const n=withGrp(id,grp,()=>grpOrder(to,pt,null));toast(n?`${n+1} armées en marche vers ${PV[to].n}.`:`En marche vers ${PV[to].n}.`);return true},
   mjOwner(i,c){mjSetOwner(i,c)},
+  mjIdle(v){v=+v;if(![0,1,2,3,4,5].includes(v)||(GS.idle||0)===v)return;GS.idle=v;news("dip",v?`Un joueur absent plus de ${v} jour${v>1?"s":""} sera remplacé par l'IA jusqu'à son retour.`:"Les joueurs absents ne sont plus remplacés par l'IA.");toast(v?`Joueurs inactifs : IA après ${v} jour${v>1?"s":""}.`:"Joueurs inactifs : jamais remplacés.")},
   mjSpeed(v){v=+v;if(!SPEEDS.includes(v))return;if(ENG.srv?!ENG.admin:!isAdmin(state.user)){toast("Seuls les administrateurs changent la vitesse.");return}if((GS.spd||1)===v)return;
     GS.spd=v;if(!ENG.srv)ACC=v;news("dip",`La vitesse de la partie passe à ×${v}.`);toast(`Vitesse de la partie : ×${v}.`);for(const h of humans())toastFor(h,`La vitesse de la partie passe à ×${v}.`)},
   mjSpawn(i,c,t,n){const ps=MJ.spawn;MJ.spawn={c,t,n:Math.max(1,Math.min(20,+n||1))};try{mjSpawn(i)}finally{if(ENG.srv)MJ.spawn=ps}},
@@ -1719,7 +1807,8 @@ function mjHTML(){const me=myCode(),off=GS.aiOff||{},W=Object.keys(GS.wars||{}),
     ${sect("Supprimer une armée","Touche l'armée sur la carte, puis « Supprimer cette armée (MJ) » sur sa fiche.")}`}
   if(MJTAB==="set"){
     h+=sect("IA des pays sans joueur",aiLive()?"Active : les pays sans joueur sont dirigés par l'IA jusqu'à ce qu'un joueur les rejoigne.":`En attente : elle prendra le relais le ${aiWhen()}, 24 heures après le lancement de la partie.`)+(aiLive()?"":`<div class="row"><button class="p" data-mj="ainow">Activer l'IA maintenant</button></div>`)+
-    (isAdmin(state.user)?sect("Vitesse de la partie","Pour tous les joueurs à la fois : déplacements, production, constructions, recherches et recrutements. Réservé aux administrateurs.")+`<div class="qty">${SPEEDS.map(v=>`<button data-mjspd="${v}" class="${(GS?.spd||1)===v?"on":""}">×${v}</button>`).join("")}</div>`:sect("Vitesse de la partie",`×${GS.spd||1}. Seuls les administrateurs peuvent la changer.`))}
+    (isAdmin(state.user)?sect("Vitesse de la partie","Pour tous les joueurs à la fois : déplacements, production, constructions, recherches et recrutements. Réservé aux administrateurs.")+`<div class="qty">${SPEEDS.map(v=>`<button data-mjspd="${v}" class="${(GS?.spd||1)===v?"on":""}">×${v}</button>`).join("")}</div>`:sect("Vitesse de la partie",`×${GS.spd||1}. Seuls les administrateurs peuvent la changer.`))+
+    sect("Joueurs inactifs","Un joueur qui ne s'est pas connecté depuis ce nombre de jours réels est remplacé par l'IA. Il reprend la main dès qu'il revient.")+`<div class="qty">${[0,1,2,3,4,5].map(v=>`<button data-mjidle="${v}" class="${(GS?.idle||0)===v?"on":""}">${v?v+" j":"Jamais"}</button>`).join("")}</div>`}
   return h}
 function mjSetOwner(i,c){const was=owner(i);if(was===c)return;if(c===PV[i].o)delete GS.owners[i];else GS.owners[i]=c;PATHS[i].setAttribute("fill",fillOf(i,c));
   news("dip",`${PV[i].n} passe sous le contrôle de ${COUNTRY_NAME(c)}${was?` (auparavant ${COUNTRY_NAME(was)})`:""}.`);PRCM={};saveGS()}
@@ -2303,10 +2392,13 @@ const AIDELAY=24*3600e3;
 const playerOf=c=>SL(c)?.who||curGame()?.pris?.[c]||null;
 const aiFrom=()=>(GS.launch??=Date.now())+AIDELAY;
 const aiLive=()=>Date.now()>=aiFrom();
-const aiOn=c=>c&&!isHum(c)&&c!==myCode()&&!(GS.aiOff||{})[c]&&!playerOf(c)&&aiLive();
+/* A player away for longer than the game's setting (GS.idle days, 0 = never) is replaced by the AI until he comes back. */
+const idleOf=c=>{const d=+GS.idle||0;if(!d||!isHum(c))return false;const s=(GS.seen||{})[c]??GS.rt??Date.now();return Date.now()-s>d*864e5};
+const aiOn=c=>c&&c!==myCode()&&!(GS.aiOff||{})[c]&&aiLive()&&(isHum(c)?idleOf(c):!playerOf(c));
 const aiWhen=()=>{const d=new Date(aiFrom());return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};
-const ctrlTxt=c=>{const p=playerOf(c);return p?"Joueur : "+esc(p):(GS.aiOff||{})[c]?"Sans joueur · IA arrêtée par le MJ":aiLive()?"IA, en attendant qu'un joueur le rejoigne":"Sans joueur · l'IA prendra le relais le "+aiWhen()}
+const ctrlTxt=c=>{const p=playerOf(c);return p?"Joueur : "+esc(p)+(idleOf(c)&&!(GS.aiOff||{})[c]?" · inactif, l'IA tient le pays en attendant son retour":""):(GS.aiOff||{})[c]?"Sans joueur · IA arrêtée par le MJ":aiLive()?"IA, en attendant qu'un joueur le rejoigne":"Sans joueur · l'IA prendra le relais le "+aiWhen()}
 function aiTick(){if(!GS.aiAnn&&aiLive()){GS.aiAnn=1;news("dip","Les pays sans joueur passent sous le contrôle de l'IA, en attendant qu'un joueur les rejoigne.");const me=myCode();if(me)toast("Les pays sans joueur sont maintenant dirigés par l'IA.")}
+  if(GS.idle){const IA=(GS.idleAnn??={});for(const c of humans())if(aiOn(c)){if(!IA[c]){IA[c]=1;news("dip",`${GS.P[c].who} est absent depuis plus de ${GS.idle} jour${GS.idle>1?"s":""} : l'IA dirige ${COUNTRY_NAME(c)} jusqu'à son retour.`)}}else delete IA[c]}
 const AI=(GS.ai??={}),land=GS.units.filter(u=>u.k.length&&umode(u)==="land");
   // an AI army standing in a country it may not be in (peace signed, land changing hands around it) goes home
   for(const u of land)if(u.p<NLAND&&aiOn(u.o)&&!u.fight&&!u.path.length&&!u.end&&!mayEnter(u.o,u.p)&&!allyOf(u.o,owner(u.p)))withdraw(u);
@@ -2761,16 +2853,22 @@ function processBuild(){if(!GS.bq?.length)return false;let ch=false;const me=myC
     const BB=(GS.build[x.i]??={});BB[x.k]=Math.max(BB[x.k]||0,x.L);PRCM={};ach("bati");{const T=(PV[x.i].f&4?SD.BV:SD.BP)[x.k]||SD.BV[x.k]||SD.BP[x.k];if(T&&x.L>=T.lv.length)ach("inge")}const n=bname(x.k);hist("bld",`${n} niveau ${x.L} à ${PV[x.i].n}.`);toast(`${n} : niveau ${x.L} terminé à ${PV[x.i].n}.`);return false});
   return ch}
 const costTxt=c=>Object.entries(c).map(([t,v])=>`<span title="${RES[t].n}">${ico(t)}${Math.round(v).toLocaleString("fr-FR")}</span>`).join("");
-function buildList(p){const b=GS.build[p.i]||{},cap=myCapital(),cur=(GS.bq||[]).find(x=>x.i===p.i);
-  return`<p class="sect">Bâtiments ${p.f&4?"de la ville":"de la province"}</p><ul class="blds">${buildings(p).map(([k,n,mx])=>{
+/* buildings sorted in three families, shown as tabs in the province card */
+const BCAT={mil:["cas","fond","char","avi","port","bunk","dca","fort","tran","base"],civ:["ind","lab","hosp","hospc","recr","prop","capi","indp","raff"],inf:["route","aero","quai","piste"]},
+  BCATN={mil:"Militaires",civ:"Civils",inf:"Infrastructures"},bcatOf=k=>Object.keys(BCAT).find(c=>BCAT[c].includes(k))||"civ";
+function btabs(p,list,cur){const t=state.btab in BCAT?state.btab:"mil";
+  return`<div class="btabs" role="tablist" aria-label="Familles de bâtiments">${Object.keys(BCAT).map(c=>{const n=list.filter(([k])=>bcatOf(k)===c).length;
+    return`<button role="tab" data-btab="${c}" aria-selected="${c===t}" class="${c===t?"on":""}${cur&&bcatOf(cur.k)===c?" busy":""}"${n?"":" disabled"}>${BCATN[c]} <small>(${n})</small></button>`}).join("")}</div>`}
+function buildList(p){const b=GS.build[p.i]||{},cap=myCapital(),cur=(GS.bq||[]).find(x=>x.i===p.i),all=buildings(p);
+  const t0=state.btab in BCAT?state.btab:"mil",t=all.some(([k])=>bcatOf(k)===t0)?t0:bcatOf(all[0][0]);state.btab=t;
+  return`<p class="sect">Bâtiments ${p.f&4?"de la ville":"de la province"}</p>${btabs(p,all,cur)}<ul class="blds" role="tabpanel">${all.filter(([k])=>bcatOf(k)===t).map(([k,n,mx])=>{
     if(k==="capi"){return`<li><span>${n}<br><small class="mut">${cap===p.i?"Ta capitale actuelle":"Déplace ta capitale ici"}</small></span>${cap===p.i?'<span class="done">Capitale</span>':`<button data-b="capi">Construire</button>`}</li>`}
     const lv=b[k]||0,pips=Array.from({length:mx},(_,j)=>`<i class="${j<lv?"on":""}"></i>`).join("");
     const sp=lv<mx?bspec(p,k,lv+1):null,here=cur&&cur.k===k;
     return`<li><span>${n}<span class="pips" title="Niveau ${lv} sur ${mx}">${pips}</span><small class="mut">Niveau ${lv} / ${mx}${EFF[k]?" · "+EFF[k]:""}</small>${sp&&!here?`<span class="rl" style="font-size:13px;margin-top:2px">${costTxt(sp.c)}<span>⏱ ${fmtH(sp.h/G/ACC)}</span></span>`:""}${here?`<small class="mut">Niveau ${cur.L} en construction · fini dans ${fmtH(Math.max(0,cur.end-GS.t)/G/ACC)}</small>`:""}</span>${lv>=mx?'<span class="done">Niveau max</span>':here?'<span class="mut">En cours…</span>':`<button data-b="${k}" ${cur||!canPay(sp.c)?"disabled":""}>${lv?"Améliorer":"Construire"}</button>`}</li>`}).join("")}</ul>`}
 /* buildings of a province, read only (the MJ, or a player who sees the province) */
-function bldView(p){const b=GS.build?.[p.i]||{},L=buildings(p).filter(([k])=>k!=="capi"&&(b[k]||0)>0),dm=dmgOf(p.i);
-  return`<p class="sect">Bâtiments ${p.f&4?"de la ville":"de la province"}</p>`+(L.length?`<ul class="blds">${L.map(([k,n,mx])=>{const lv=b[k]||0;
-    return`<li><span>${n}<span class="pips" title="Niveau ${lv} sur ${mx}">${Array.from({length:mx},(_,j)=>`<i class="${j<lv?"on":""}"></i>`).join("")}</span><small class="mut">Niveau ${lv} / ${mx}</small></span></li>`}).join("")}</ul>`:`<p class="mut" style="margin:0;font-size:14px">Aucun bâtiment.</p>`)+
+function bldView(p){const b=GS.build?.[p.i]||{},L=buildings(p).filter(([k])=>k!=="capi"&&(b[k]||0)>0).sort((x,y)=>Object.keys(BCAT).indexOf(bcatOf(x[0]))-Object.keys(BCAT).indexOf(bcatOf(y[0]))),dm=dmgOf(p.i);let lc="";
+  return`<p class="sect">Bâtiments ${p.f&4?"de la ville":"de la province"}</p>`+(L.length?`<ul class="blds">${L.map(([k,n,mx])=>{const lv=b[k]||0,c=bcatOf(k),h=c!==lc?`<li class="bsub" style="border:0;padding:0">${BCATN[lc=c]}</li>`:"";return h+`<li><span>${n}<span class="pips" title="Niveau ${lv} sur ${mx}">${Array.from({length:mx},(_,j)=>`<i class="${j<lv?"on":""}"></i>`).join("")}</span><small class="mut">Niveau ${lv} / ${mx}</small></span></li>`}).join("")}</ul>`:`<p class="mut" style="margin:0;font-size:14px">Aucun bâtiment.</p>`)+
     (dm>.005?`<p class="mut" style="margin:4px 0 0;font-size:13px">Endommagés à ${Math.round(dm*100)} %.</p>`:"")}
 /* the selected province or sea zone is outlined in glowing white, whatever the border filters */
 function selOutline(){const g=$("ghl");if(!g)return;g.querySelectorAll(".pvsel").forEach(n=>n.remove());const p=state.selProv;if(!p||!MAP)return;
@@ -2828,7 +2926,7 @@ function renderCard(){selOutline();if(!globalThis.ODY_SERVER)$("world")?.style.s
   c.innerHTML=body;c.classList.remove("hide")}
 $("card").addEventListener("pointerdown",()=>{cardBusy=Date.now()});
 $("card").addEventListener("toggle",e=>{const d=e.target;if(d.dataset?.dk)DOPEN.set(d.dataset.dk,d.open)},true);
-$("card").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+$("card").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.btab){state.btab=b.dataset.btab;renderCard();return}
   if(b.dataset.gx){state.grp=(state.grp||[]).filter(id=>id!==+b.dataset.gx);renderCard();drawUnits();return}
   if(b.dataset.c==="place"){state.cmd=state.cmd==="place"?null:"place";renderCard();return}
   if(b.dataset.c==="demob"){const u=GS.units.find(v=>v.id===state.selU);if(!u||!setupOn())return;const back={};for(const x of u.k)for(const[t,v]of Object.entries(x.t==='gar'?{}:ULV(x.t,x.l).c))back[t]=(back[t]||0)+Math.floor(v/2);
@@ -2895,7 +2993,7 @@ function enterGameUI(){const g=curGame();if(state.joined[g.id]&&!MAP.countries[s
   if(state.mode==="join")showPanel("pick");
   if(me)focus(me);else fit()}
 {let open=false;try{open=localStorage.getItem("ody-gbar")==="1"}catch(e){}
-  const setG=o=>{$("gbar").classList.toggle("hide",!o);$("gtog").setAttribute("aria-expanded",o);$("gtog").setAttribute("aria-label",o?"Masquer le menu de la partie":"Afficher le menu de la partie");try{localStorage.setItem("ody-gbar",o?"1":"0")}catch(e){}};
+  const setG=o=>{$("gbar").classList.toggle("hide",!o);$("app").classList.toggle("hdr",!!o);$("gtog").setAttribute("aria-expanded",o);$("gtog").setAttribute("aria-label",o?"Masquer le menu de la partie":"Afficher le menu de la partie");try{localStorage.setItem("ody-gbar",o?"1":"0")}catch(e){}};
   setG(open);$("gtog").onclick=()=>setG($("gbar").classList.contains("hide"))}
 $("bMarket").onclick=()=>showPanel(PANEL==="market"?null:"market");
 $("bTech").onclick=()=>showPanel(PANEL==="tech"?null:"tech");
@@ -2933,6 +3031,7 @@ $("panel").addEventListener("click",e=>{
   {const b=e.target.closest("[data-mgk]");if(b){MG.k=b.dataset.mgk||null;MG.q="";MG.miss="";return showPanel("mgmt")}}
   {const b=e.target.closest("[data-mgo]");if(b){goProv(+b.dataset.mgo);return}}
   {const b=e.target.closest("[data-mjtab]");if(b){MJTAB=b.dataset.mjtab;return showPanel("mj")}}
+  {const b=e.target.closest("[data-mjidle]");if(b){act("mjIdle",+b.dataset.mjidle);showPanel("mj");return}}
   {const b=e.target.closest("[data-mjspd]");if(b){act("mjSpeed",+b.dataset.mjspd);showPanel("mj");return}}
   {const b=e.target.closest("[data-mjp]");if(b){const[a,c]=b.dataset.mjp.split("|");act("mjPeace",a,c);showPanel("mj");return}}const b=e.target.closest("button");if(!b||!GS)return;const D=dipState(),d=b.dataset;
   if(d.pc==="close")return showPanel(null);
@@ -3452,9 +3551,9 @@ $("view").addEventListener("submit",async e=>{if(e.target.id!=="cform")return;e.
   if(nom.length<3)return err("Le nom doit faire 3 caractères au moins.");
   if(GAMES.some(g=>g.nom.toLowerCase()===nom.toLowerCase()))return err("Une partie porte déjà ce nom.");
   if(pw&&pw.length<4)return err("Le mot de passe doit faire 4 caractères au moins.");
-  const id=Math.max(...GAMES.map(g=>g.id))+1,g={id,nom,carte:"1939 · 30 joueurs",statut:"wait",jour:0,max:+$("cmax").value,vitesse:$("cspeed").value,seed:1+Math.floor(Math.random()*20),pris:{},by:state.user.pseudo,cree:Date.now(),pw:null};
+  const id=Math.max(...GAMES.map(g=>g.id))+1,g={id,nom,carte:"1939 · 30 joueurs",statut:"wait",jour:0,max:+$("cmax").value,vitesse:$("cspeed").value,idle:+$("cidle").value,seed:1+Math.floor(Math.random()*20),pris:{},by:state.user.pseudo,cree:Date.now(),pw:null};
   if(pw){const salt=newSalt();g.pw={salt,hash:await hashCode(pw,salt)}}
-  if(ONLINE){err("Création…");try{await call("create",{nom,config:{max:g.max,vitesse:g.vitesse,seed:g.seed,pw:g.pw}})}catch(x){return err(x.message)}await refreshGames();CREATE=false;state.filtre="open";render();toast(`Partie « ${nom} » créée${pw?" avec un mot de passe":""}.`);return}
+  if(ONLINE){err("Création…");try{await call("create",{nom,config:{max:g.max,vitesse:g.vitesse,idle:g.idle,seed:g.seed,pw:g.pw}})}catch(x){return err(x.message)}await refreshGames();CREATE=false;state.filtre="open";render();toast(`Partie « ${nom} » créée${pw?" avec un mot de passe":""}.`);return}
   const L=myCreated();L.push(g);try{localStorage.setItem("ody-games",JSON.stringify(L))}catch(x){}
   GAMES.unshift(g);CREATE=false;state.filtre="open";render();toast(`Partie « ${nom} » créée${pw?" avec un mot de passe":""}.`)},true);
 
@@ -3536,7 +3635,7 @@ if(globalThis.ODY_SERVER){ENG.srv=true;
   globalThis.ODY={
     init(mapText){if(!MAP){MAP=JSON.parse(mapText);for(const c of Object.values(MAP.countries))c.p=true;buildMap()}if(PATHS.length!==PV.length)PATHS=PV.map(()=>document.createElement("path"));return NLAND},
     version:()=>MAP.v+"|sd9",
-    newGame(m){meta(m);GS=asCtx(null,()=>newGS(null));GS.mapv=MAP.v+"|sd9";GS.rt=Date.now();GS.spd=SPEEDS.includes(+m.spd)?+m.spd:1;fix();return GS},
+    newGame(m){meta(m);GS=asCtx(null,()=>newGS(null));GS.mapv=MAP.v+"|sd9";GS.rt=Date.now();GS.spd=SPEEDS.includes(+m.spd)?+m.spd:1;GS.idle=[0,1,2,3,4,5].includes(+m.idle)?+m.idle:0;fix();return GS},
     load(json,m){meta(m);GS=installSlots(typeof json==="string"?JSON.parse(json):json);fix();return GS},
     dump:()=>JSON.stringify(GS),
     /* Advance the game to real time `now`, in steps of at most 0.25 game hour; stops after budgetMs of computing (the rest is done next call). */
@@ -3550,6 +3649,9 @@ if(globalThis.ODY_SERVER){ENG.srv=true;
       curGame().pris[code]=pseudo;fix();asCtx(code,()=>{techState();hist("evt",`Tu prends la tête de ${COUNTRY_NAME(code)}.`)});news("dip",`${pseudo} prend la tête de ${COUNTRY_NAME(code)}.`);return true},
     leave(code){delete GS.P[code];delete curGame().pris[code];fix();return true},
     /* A player's order. Runs in his context; his own notifications are not stored (he already saw them on screen). */
+    /* The player is here: note it (at most every 10 minutes when he only watches). Returns true if the game changed. */
+    touch(code,force){if(!code||!isHum(code))return false;const S=(GS.seen??={}),was=idleOf(code),now=Date.now();if(!force&&now-(S[code]||0)<6e5)return false;S[code]=now;delete (GS.idleAnn||{})[code];
+      if(was&&!(GS.aiOff||{})[code])news("dip",`${GS.P[code].who} est de retour : il reprend la tête de ${COUNTRY_NAME(code)}.`);return true},
     cmd(code,name,args,o={}){const f=CMDS[name];if(!f)throw new Error("ORDRE_INCONNU");const mj=name.startsWith("mj");
       if(mj&&!o.mj)throw new Error("PAS_MJ");if(!mj&&!isHum(code))throw new Error("PAS_JOUEUR");
       const pc=ENG.cmd;ENG.cmd=code||"MJ";ENG.admin=!!o.admin;try{return asCtx(code||null,()=>{if(mj)state.mode="mj";return f(...(args||[]))})}finally{ENG.cmd=pc;fix()}},
