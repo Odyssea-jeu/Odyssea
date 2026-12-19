@@ -577,6 +577,28 @@ button.sm{min-height:34px;padding:0 10px;font-size:14px;background:transparent}b
 .newb li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(176,141,87,.35)}
 .archs{display:flex;flex-direction:column;gap:18px}.archin{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .archw{display:flex;gap:14px;align-items:center}.archw>div{display:flex;flex-direction:column}.archw small{font-size:14px;letter-spacing:.08em;text-transform:uppercase}.archw b{font:700 28px/1.1 "Cormorant Garamond",serif}.archw .lmedal{color:#b08d57}
+
+/* floating chat */
+#fchat{position:fixed;left:14px;bottom:14px;z-index:40}
+#fcBtn{position:relative;width:58px;height:58px;min-height:0;padding:0;border-radius:50%;background:var(--navy2);color:var(--gold2);border:2px solid var(--gold);box-shadow:0 0 0 3px var(--navy),0 0 0 4px rgba(176,141,87,.6),0 8px 20px rgba(0,0,0,.45);display:grid;place-items:center}
+#fcBtn svg{width:32px;height:32px}#fcBtn:hover{background:var(--navy3)}#fchat.open #fcBtn{background:var(--gold);color:var(--navy)}
+#fcBadge{position:absolute;top:-4px;right:-4px}
+#fcPanel{position:absolute;left:0;bottom:72px;width:min(380px,calc(100vw - 28px));height:min(520px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);border:1px solid var(--gold);outline:1px solid rgba(176,141,87,.45);outline-offset:-5px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.fctabs{display:flex;background:var(--navy2);border-bottom:1px solid var(--gold)}
+.fctabs button{flex:1;min-height:46px;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:#d9c79c;font:600 17px "EB Garamond",serif;display:flex;align-items:center;justify-content:center;gap:6px}
+.fctabs button.on{color:#fff3d6;border-bottom-color:var(--gold)}.fctabs .fcx{flex:0 0 46px;font-size:22px}
+.fcmsgs{list-style:none;margin:0;padding:10px;display:flex;flex-direction:column;gap:6px;overflow:auto;flex:1}
+.fcmsgs li{padding:6px 10px;background:#fbf5e6;border:1px solid rgba(176,141,87,.55);overflow-wrap:anywhere;max-width:88%;align-self:flex-start}.fcmsgs li.mine{align-self:flex-end;background:var(--navy2);color:var(--cream)}
+.fcmsgs small{display:block;font-size:12px;opacity:.8}.fcmsgs li.blank{max-width:none;align-self:stretch}
+.fcform{display:flex;gap:6px;padding:8px;border-top:1px solid var(--gold);border:0;box-shadow:none;outline:0;background:none;margin:0;max-width:none;width:auto}.fcform input{flex:1;min-width:0;min-height:44px}.fcform button{width:auto;min-height:44px;padding:0 14px}
+.fclist{list-style:none;margin:0;padding:0;overflow:auto;flex:1}.fclist li>button{width:100%;display:flex;gap:10px;align-items:center;padding:8px 10px;background:transparent;border:0;border-bottom:1px solid rgba(176,141,87,.4);border-radius:0;text-align:left;min-height:56px}.fclist li>button:hover{background:#ecdcb4}.fclist .blank{padding:12px}
+.fcth{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--gold)}.fcth b{font-size:17px}
+.fcall{align-self:center;margin:4px 0 8px;font-size:14px}
+.side{padding-bottom:84px}
+#app.full .lbtns{max-height:calc(100% - 150px)}
+#app.full .legend{left:86px}
+@media(max-width:900px){.side{padding-bottom:6px}#view{padding-bottom:90px}}
+@media(max-width:700px){#app.full:has(#card:not(.hide)) #fchat:not(.open){display:none}}
 .tscroll{overflow-x:auto}.tscroll .rtab{min-width:560px}
 .top{padding:6px 20px;min-height:79px;box-sizing:border-box;flex-wrap:nowrap}
 .tabs{align-self:stretch;gap:4px}
@@ -742,6 +764,8 @@ main>.row button.g{color:var(--cream);border-color:rgba(176,141,87,.6);backgroun
 </section>
 
 <div id="app" class="hide">
+  <div id="fchat"><button id="fcBtn" aria-expanded="false" aria-controls="fcPanel" aria-label="Discussions" title="Discussions (chat global et messages privés)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 8.5C6 6.6 7.6 5 9.5 5h13C24.4 5 26 6.6 26 8.5v9c0 1.9-1.6 3.5-3.5 3.5H15l-5.5 5v-5h0C7.6 21 6 19.4 6 17.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11 11.5h10M11 15h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M22.5 23.5l2.5 2.5M27 21l-1.5 4" stroke="#b08d57" stroke-width="1.4" stroke-linecap="round"/></svg><span class="nbadge hide" id="fcBadge"></span></button>
+    <section id="fcPanel" class="hide" aria-label="Discussions"></section></div>
   <header class="top">
     <div class="brand"><img src="icon.png" alt=""><b>Odyssea</b></div>
     <nav class="tabs" role="tablist">
@@ -3430,10 +3454,10 @@ function unreadAll(){if(!SOC.ok)return 0;const me=myId(),al=myAlly()?.id;return 
 const myInvites=()=>SOC.req.filter(r=>r.user_id===myId()&&r.kind==="invitation");
 const isBoss=()=>!!myMem()&&myMem().rang!=="Membre";
 const allyDemands=()=>SOC.req.filter(r=>r.kind==="demande"&&r.alliance_id===myAlly()?.id);
-function badges(){const n=unreadAll(),t=n>99?"99+":String(n);for(const el of document.querySelectorAll(".nbadge")){el.textContent=t;el.classList.toggle("hide",!n)}
+function badges(){setTimeout(()=>{if(FC.open)fcRender();else fcBadge()},0);const n=unreadAll(),t=n>99?"99+":String(n);for(const el of document.querySelectorAll(".nbadge")){el.textContent=t;el.classList.toggle("hide",!n)}
   $("bellBtn")?.setAttribute("aria-label",n?`Messages : ${n} non lu${n>1?"s":""}`:"Messages")}
 function socStart(){if(!state.user)return;socLoad().catch(e=>{SOC.ok=false;SOC.err=serr(e.message||e)}).then(()=>{badges();if(["msg","ally","rank"].includes(state.tab))render()});
-  clearInterval(SOC.timer);SOC.timer=setInterval(()=>{if(!state.user)return;socLoad().catch(()=>{}).then(()=>{badges();if(state.tab==="msg"&&!document.activeElement?.closest?.("#msgform"))render()})},30e3);
+  clearInterval(SOC.timer);SOC.timer=setInterval(()=>{if(!state.user)return;if(!ONLINE||!LOB.chan)lobLoad().then(()=>{if(FC.open&&FC.tab==="g")fcRender();else fcBadge()}).catch(()=>{});socLoad().catch(()=>{}).then(()=>{badges();if(state.tab==="msg"&&!document.activeElement?.closest?.("#msgform"))render()})},30e3);
   if(ONLINE&&!SOC.chan)try{SOC.chan=SB.channel("ody-msg").on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},()=>{socLoad().then(()=>{badges();if(state.tab==="msg"&&!document.activeElement?.closest?.("#msgform"))render()})}).subscribe()}catch(e){}}
 const MSG={c:null};
 const hhmm=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})};
@@ -3525,7 +3549,7 @@ function lobStart(){lobLoad().catch(e=>{LOB.ok=false;LOB.err=String(e.message||e
   try{LOB.pres=SB.channel("ody-presence",{config:{presence:{key:myId()}}});
     LOB.pres.on("presence",{event:"sync"},()=>{LOB.online=Object.keys(LOB.pres.presenceState()).length;const el=$("onlineN");if(el)el.textContent=LOB.online})
       .subscribe(st=>{if(st==="SUBSCRIBED")LOB.pres.track({at:Date.now()})})}catch(e){}
-  try{LOB.chan=SB.channel("ody-chat").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},()=>{lobLoad().then(()=>{if(state.tab==="home")chatRefresh()})}).subscribe()}catch(e){}}
+  try{LOB.chan=SB.channel("ody-chat").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},()=>{lobLoad().then(()=>{if(state.tab==="home")chatRefresh();if(FC.open&&FC.tab==="g")fcRender();else fcBadge()})}).subscribe()}catch(e){}}
 function lobStop(){if(ONLINE){if(LOB.pres){SB.removeChannel(LOB.pres);LOB.pres=null}if(LOB.chan){SB.removeChannel(LOB.chan);LOB.chan=null}}}
 /* re-render without losing what the player is typing */
 function keepRender(){const a=document.activeElement;if(a&&a.closest?.("#view form")&&a.value)return;const y=window.scrollY;render();window.scrollTo(0,y)}
@@ -3992,8 +4016,41 @@ $("view").addEventListener("change",e=>{const el=e.target;
 function goTab(t){if(state.tab==="map"){if(ONLINE)netClose();stopLoop();saveGS();GS=null;state.game=null;state.mode=null}state.tab=t;save();render();window.scrollTo(0,0);if(["home","forum","archives"].includes(t))lobLoad().then(()=>{if(state.tab===t)keepRender()}).catch(()=>{});if(t!=="ppage")socLoad().then(()=>{badges();if(state.tab===t&&!document.activeElement?.closest?.("form"))render()})}
 $("bellBtn").addEventListener("click",()=>goTab("msg"));
 $("side").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tab)document.querySelector(`.tabs [data-tab="${b.dataset.tab}"]`).click();else if(b.dataset.side==="profile")$("profBtn").click();else if(b.dataset.side)goTab(b.dataset.side);else if(b.dataset.side==="logout")$("logout").click()});
-$("logout").addEventListener("click",()=>{LOB.started=0;lobStop();SOC.started=0;clearInterval(SOC.timer);if(SOC.chan&&ONLINE){SB.removeChannel(SOC.chan);SOC.chan=null}MSG.c=null;if(ONLINE){netClose();SB.auth.signOut()}lview("log");stopLoop();saveGS();GS=null;state.user=null;state.tab="home";state.game=null;save();render();$("pseudo").focus()});
+$("logout").addEventListener("click",()=>{FC.open=false;FC.c=null;fcRender();LOB.started=0;lobStop();SOC.started=0;clearInterval(SOC.timer);if(SOC.chan&&ONLINE){SB.removeChannel(SOC.chan);SOC.chan=null}MSG.c=null;if(ONLINE){netClose();SB.auth.signOut()}lview("log");stopLoop();saveGS();GS=null;state.user=null;state.tab="home";state.game=null;save();render();$("pseudo").focus()});
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(ONLINE&&state.tab==="map")netClose();if(ONLINE&&b.dataset.tab==="games")refreshGames().then(()=>{if(state.tab==="games")render()});stopLoop();saveGS();GS=null;state.tab=b.dataset.tab;state.game=null;state.mode=null;save();render()});
+
+/* ---------- floating chat: global room and private conversations, reachable from every screen ---------- */
+const FC={open:false,tab:"g",c:null};
+const fcSeen=()=>{try{return+localStorage.getItem("ody-chatseen-"+state.user?.pseudo)||0}catch(e){return 0}};
+const fcGlobalNew=()=>LOB.ok?LOB.chat.filter(m=>m.id>fcSeen()&&m.author!==myId()).length:0;
+function fcMarkGlobal(){const last=LOB.chat.at(-1)?.id||0;try{localStorage.setItem("ody-chatseen-"+state.user.pseudo,String(last))}catch(e){}}
+function fcBadge(){const b=$("fcBadge");if(!b||!state.user)return;const n=(SOC.ok?unreadAll():0)+(FC.open&&FC.tab==="g"?0:fcGlobalNew());b.textContent=n>99?"99+":String(n);b.classList.toggle("hide",!n);
+  $("fcBtn").setAttribute("aria-label",n?`Discussions : ${n} nouveau${n>1?"x":""}`:"Discussions")}
+function fcRender(){const P=$("fcPanel");if(!P)return;$("fcBtn").setAttribute("aria-expanded",FC.open);P.classList.toggle("hide",!FC.open);$("fchat").classList.toggle("open",FC.open);if(!FC.open){fcBadge();return}
+  const me=myId(),pn=SOC.ok?convs().reduce((n,c)=>n+unreadIn(c.id),0):0,gn=fcGlobalNew();
+  const tabs=`<div class="fctabs" role="tablist"><button role="tab" aria-selected="${FC.tab==="g"}" class="${FC.tab==="g"?"on":""}" data-fct="g">Global${gn&&FC.tab!=="g"?` <span class="nb">${gn}</span>`:""}</button><button role="tab" aria-selected="${FC.tab==="p"}" class="${FC.tab==="p"?"on":""}" data-fct="p">Privé${pn?` <span class="nb">${pn}</span>`:""}</button><button class="fcx" data-fcx aria-label="Réduire">–</button></div>`;
+  let body;
+  if(FC.tab==="g"){body=LOB.ok?`<ol class="fcmsgs" id="fcLog">${LOB.chat.length?LOB.chat.map(m=>`<li class="${m.author===me?"mine":""}"><small><b>${esc(nameOf(m.author))}</b> · ${hhmm(m.created_at)}</small>${esc(m.body)}</li>`).join(""):`<li class="blank">Personne n'a encore parlé.</li>`}</ol><form id="fcForm" class="fcform"><label for="fcIn" class="sr">Message pour tout le lobby</label><input id="fcIn" maxlength="500" placeholder="Écris à tout le lobby…" autocomplete="off" required><button class="p" aria-label="Envoyer">➤</button></form>`:`<div class="blank">${esc(LOB.err||"Chargement…")}</div>`;fcMarkGlobal()}
+  else if(!SOC.ok)body=`<div class="blank">${esc(SOC.err||"Chargement…")}</div>`;
+  else if(!FC.c){const C=convs();body=`<ul class="fclist">${C.length?C.map(c=>{const u=unreadIn(c.id);return`<li><button data-fcc="${esc(c.id)}">${c.ally?`<span class="ashield">${esc(c.ally.tag)}</span>`:`<span class="rkav">${avatarHTML(accOf(c.name)?.avatar)}</span>`}<span class="mtxt"><b>${esc(c.name)}</b><small>${c.last?esc(c.last.body):c.ally?"Salon de ton alliance":""}</small></span>${u?`<span class="nb">${u}</span>`:""}</button></li>`}).join(""):`<li class="blank">Aucune conversation privée.</li>`}</ul><form id="fcNew" class="fcform"><label for="fcTo" class="sr">Écrire à un joueur</label><input id="fcTo" list="fcTol" placeholder="Écrire à un joueur…" autocomplete="off" required><datalist id="fcTol">${accounts().filter(a=>a.pseudo!==state.user.pseudo).map(a=>`<option value="${esc(a.pseudo)}">`).join("")}</datalist><button class="p">Ouvrir</button></form>`}
+  else{const C=convs().find(c=>c.id===FC.c)||{name:nameOf(FC.c.slice(2))},M=SOC.msg.filter(m=>convOf(m)===FC.c);
+    body=`<div class="fcth"><button class="lnk" data-fcc="">← Retour</button><b>${esc(C.name)}</b></div><ol class="fcmsgs" id="fcLog">${M.length?M.map(m=>`<li class="${m.from_id===me?"mine":""}"><small><b>${esc(nameOf(m.from_id))}</b> · ${hhmm(m.created_at)}</small>${esc(m.body)}</li>`).join(""):`<li class="blank">Pas encore de message.</li>`}</ol><form id="fcForm" class="fcform"><label for="fcIn" class="sr">Ton message</label><input id="fcIn" maxlength="1000" placeholder="Ton message…" autocomplete="off" required><button class="p" aria-label="Envoyer">➤</button></form>`;
+    const last=M.at(-1)?.id||0;if(last>(SOC.reads[FC.c]||0)){SOC.reads[FC.c]=last;badges();socDo("read",{conv:FC.c,last_id:last}).catch(()=>{})}}
+  const typing=document.activeElement?.id==="fcIn"?$("fcIn").value:null;
+  P.innerHTML=tabs+body+`<button class="lnk fcall" data-fcall>Ouvrir la messagerie complète</button>`;
+  const L=$("fcLog");if(L)L.scrollTop=L.scrollHeight;if(typing!==null&&$("fcIn")){$("fcIn").value=typing;$("fcIn").focus()}fcBadge()}
+$("fcBtn").addEventListener("click",()=>{FC.open=!FC.open;fcRender();if(FC.open){if(FC.tab==="g")lobLoad().then(fcRender).catch(()=>{});else socLoad().then(fcRender).catch(()=>{});setTimeout(()=>$("fcIn")?.focus(),30)}});
+$("fcPanel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.fct){FC.tab=d.fct;FC.c=null;fcRender();(d.fct==="g"?lobLoad():socLoad()).then(fcRender).catch(()=>{});return}
+  if(d.fcx!==undefined){FC.open=false;fcRender();$("fcBtn").focus();return}
+  if(d.fcc!==undefined){FC.c=d.fcc||null;fcRender();if(FC.c)setTimeout(()=>$("fcIn")?.focus(),30);return}
+  if(d.fcall!==undefined){MSG.c=FC.tab==="p"?FC.c:MSG.c;FC.open=false;fcRender();goTab("msg")}});
+$("fcPanel").addEventListener("submit",async e=>{e.preventDefault();const f=e.target;
+  if(f.id==="fcNew"){const p=$("fcTo").value.trim(),a=accounts().find(x=>x.pseudo.toLowerCase()===p.toLowerCase());if(!a||a.pseudo===state.user.pseudo){toast("Aucun joueur ne porte ce pseudo.");return}FC.c="u:"+idOf(a.pseudo);fcRender();setTimeout(()=>$("fcIn")?.focus(),30);return}
+  if(f.id==="fcForm"){const t=$("fcIn").value.trim();if(!t)return;$("fcIn").value="";
+    if(FC.tab==="g"){await lobDo("chat_add",{body:t});chatRefresh()}else{const[k,id]=[FC.c[0],FC.c.slice(2)];await socDo("send",k==="a"?{alliance_id:+id,body:t}:{to_id:id,body:t})}
+    fcRender();$("fcIn")?.focus()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&FC.open){FC.open=false;fcRender();$("fcBtn").focus()}});
 
 /* lobby: news, bugs, forum, chat */
 $("view").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
