@@ -540,6 +540,43 @@ main>.note,main>p.mut,.head .mut{color:#cdbd98}
 .dcbig{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 22px;background:#5865f2;color:#fff;text-decoration:none;font-weight:600;font-size:18px;border:1px solid var(--gold);outline:1px solid rgba(176,141,87,.45);outline-offset:3px}
 .dcbig svg{width:24px;height:24px}.dcbig:hover{background:#4752c4}
 @media(max-width:900px){.dcbtn{min-height:44px;padding:0 10px;gap:8px;font-size:15px;white-space:nowrap}.dcbtn svg{width:20px;height:20px}}
+
+/* lobby: news, chat, badges, forum, archives */
+.onl{display:flex;align-items:center;gap:8px;margin:0 0 14px;color:var(--cream)}.onl small{color:#cdbd98}.onl .dot{width:10px;height:10px;border-radius:50%;background:#5fd06a;box-shadow:0 0 0 3px rgba(95,208,106,.25)}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}.lcol{display:flex;flex-direction:column;gap:18px;min-width:0}
+@media(max-width:1000px){.lgrid{grid-template-columns:1fr}}
+.hsub{margin-left:auto;font:400 15px "EB Garamond",serif;color:#cdbd98}
+.lnew{margin:0 0 12px}
+.sheet form.lform{border:0;box-shadow:none;background:#f6edd6;outline:0;padding:12px;margin:0 0 14px;max-width:none;width:auto;display:flex;flex-direction:column;gap:10px;border:1px solid var(--gold)}
+.lform label{display:flex;flex-direction:column;gap:4px;font-weight:600}.lform textarea{font:16px/1.4 "EB Garamond",serif;padding:8px 10px;resize:vertical}.lform .row button{width:auto}
+.rkind{border:0;padding:0;margin:0;display:flex;gap:16px;flex-wrap:wrap}.rkind legend{font-weight:600;margin-bottom:4px}.rkind label{flex-direction:row;align-items:center;font-weight:400;gap:6px;min-height:32px}
+.nitem{padding:10px 0;border-bottom:1px solid rgba(176,141,87,.45)}.nitem header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.nitem header b{font:700 21px "Cormorant Garamond",serif}.nitem header small{color:var(--mut)}.nitem header button{margin-left:auto}
+.nitem p{margin:6px 0}.nitem ul{margin:6px 0;padding-left:22px}
+button.sm{min-height:34px;padding:0 10px;font-size:14px;background:transparent}button.sm.on{background:var(--navy2);color:#fff3d6}
+.rfil{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}.rfil label{display:flex;flex-direction:column;font-size:14px;font-weight:600}.rfil .sp{flex:1}.rfil button{width:auto}
+.rlist{list-style:none;margin:0;padding:0}.ritem{padding:10px 0;border-bottom:1px solid rgba(176,141,87,.45)}
+.rhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rhead b{font-size:18px;flex:1 1 200px}
+.rkind.k-bug,.rhead .k-bug{background:#8f3526;color:#fff}.rhead .k-idee{background:#2f5d8a;color:#fff}.rhead .rkind{font-size:12px;font-weight:700;padding:2px 8px;text-transform:uppercase;letter-spacing:.05em}
+.rst{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;border:1px solid}.s-nouveau{color:#5f5444;border-color:#9a917c}.s-en_cours{color:#8a5a00;border-color:#c99a2e;background:#fbecc4}.s-test{color:#2f5d8a;border-color:#2f5d8a;background:#e2ecf6}.s-termine{color:#2f6b2a;border-color:#3d6b2a;background:#e2f0dc}.s-refuse{color:#8f3526;border-color:#8f3526;background:#f6e0da}
+.ritem p{margin:6px 0}.rnote{background:#efe1bd;border-left:3px solid var(--gold);padding:6px 10px}
+.rfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rfoot>small{flex:1 1 160px;color:var(--mut)}.rfoot select{min-height:34px;font-size:14px}
+.chatbox{display:flex;flex-direction:column}.chat{list-style:none;margin:0;padding:0 2px;display:flex;flex-direction:column;gap:6px;max-height:320px;min-height:200px;overflow:auto}
+.chat li{padding:6px 10px;background:#fbf5e6;border:1px solid rgba(176,141,87,.55);overflow-wrap:anywhere}.chat li.mine{background:#e6d4a8}.chat small{display:block;color:var(--mut);font-size:13px}
+.chatbox .mform{padding:12px 0 0;border:0}.chatbox .mform input{flex:1;min-height:46px;min-width:0}
+.badges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.badges li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;font-size:14px}.badges svg{width:40px;height:50px}.badges small{color:var(--mut);font-size:12px}
+.fgrid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.fcats,.topics,.newb{list-style:none;margin:0;padding:0}
+.fcats li>button,.topics li>button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 10px;background:transparent;border:0;border-bottom:1px solid rgba(176,141,87,.45);border-radius:0;text-align:left;min-height:64px}
+.fcats li>button:hover,.topics li>button:hover{background:#ecdcb4}.fcats .mtxt b,.topics .mtxt b{font-size:18px}.fcats .mtxt small,.topics .mtxt small{white-space:normal}
+.fcn{display:block;font-size:14px;text-align:right;max-width:40%;white-space:nowrap}.fcn small{display:block;white-space:normal}.fcn small{color:var(--mut)}.tlast{font-size:13px;text-align:right;color:var(--mut)}
+.fpath{margin:0 0 10px;font-size:15px}.fmod{margin-bottom:10px;gap:6px}
+.posts{list-style:none;margin:0 0 14px;padding:0}.posts li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid rgba(176,141,87,.45)}
+.pauth{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;font-size:14px}.pauth .pvav{width:56px;height:74px}.pbody small{display:block;color:var(--mut);margin-bottom:4px}
+@media(max-width:600px){.posts li{grid-template-columns:1fr}.pauth{flex-direction:row;gap:8px;text-align:left}.pauth .pvav{width:32px;height:42px}}
+.newb li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(176,141,87,.35)}
+.archs{display:flex;flex-direction:column;gap:18px}.archin{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.archw{display:flex;gap:14px;align-items:center}.archw>div{display:flex;flex-direction:column}.archw small{font-size:14px;letter-spacing:.08em;text-transform:uppercase}.archw b{font:700 28px/1.1 "Cormorant Garamond",serif}.archw .lmedal{color:#b08d57}
 .tscroll{overflow-x:auto}.tscroll .rtab{min-width:560px}
 .top{padding:6px 20px;min-height:79px;box-sizing:border-box;flex-wrap:nowrap}
 .tabs{align-self:stretch;gap:4px}
@@ -716,7 +753,7 @@ main>.row button.g{color:var(--cream);border-color:rgba(176,141,87,.6);backgroun
   </header>
   <div class="shell">
   <aside class="side" id="side" aria-label="Menu du lobby">
-    <nav><button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/></svg>Lobby</button><button data-tab="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20M4 4h3.5M4 4v3.5M20 4h-3.5M20 4v3.5M15 19l3-3M9 19l-3-3"/></svg>Parties</button><button data-side="rank"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 20h4v-8H4zm6 0h4V4h-4zm6 0h4v-12h-4z"/></svg>Classement</button><button data-side="ally"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.5 8.8-8 10.5-4.5-1.7-8-5.5-8-10.5v-6z"/></svg>Alliances</button><button data-tab="wiki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Wiki</button></nav>
+    <nav><button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/></svg>Lobby</button><button data-tab="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20M4 4h3.5M4 4v3.5M20 4h-3.5M20 4v3.5M15 19l3-3M9 19l-3-3"/></svg>Parties</button><button data-side="rank"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 20h4v-8H4zm6 0h4V4h-4zm6 0h4v-12h-4z"/></svg>Classement</button><button data-side="ally"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.5 8.8-8 10.5-4.5-1.7-8-5.5-8-10.5v-6z"/></svg>Alliances</button><button data-side="forum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h13v9H8l-5 4zM8 16v1h8l5 4V9h-5"/></svg>Forum</button><button data-side="archives"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg>Archives</button><button data-tab="wiki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Wiki</button></nav>
     <nav><a class="dcbtn" href="https://discord.gg/4VgM3xgeUv" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.8 19.8 0 0 0 6 3l1.3-2.1a12.7 12.7 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>Discord<span class="sr"> (ouvre un nouvel onglet)</span></a><button data-side="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Messages<span class="nbadge hide" aria-hidden="true"></span></button><button data-side="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.5"/><path d="M5.5 18.5c1.5-2.6 3.8-3.8 6.5-3.8s5 1.2 6.5 3.8"/></svg>Profil</button><button data-side="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg>Déconnexion</button></nav>
   </aside>
   <main id="view"></main>
@@ -955,6 +992,7 @@ const kda=(k,d,a)=>((k+a)/Math.max(1,d)).toLocaleString("fr-FR",{minimumFraction
 function kdaTile(t,k,d,a,note){return`<div class="kda"><span class="kdat">${t}</span><b>${kda(k,d,a)}</b><span class="kdan"><span><i>${k.toLocaleString("fr-FR")}</i>destruites</span><span><i>${d.toLocaleString("fr-FR")}</i>perdues</span><span><i>${a.toLocaleString("fr-FR")}</i>assistances</span></span><small class="mut">${note}</small></div>`}
 function home(){const u=state.user,live=myGames().length,cs=careerStats();
   return`<div class="head"><h2 class="banner2"><span class="lmedal" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14 34C6 28 5 16 10 8M26 34c8-6 9-18 4-26"/><path d="M9 14c-3-1-4-3-4-5 2 0 4 1 5 3M8 20c-3 0-5-2-5-4 2-1 4 0 5 2M31 14c3-1 4-3 4-5-2 0-4 1-5 3M32 20c3 0 5-2 5-4-2-1-4 0-5 2"/></svg></span>Lobby</h2><button class="p" data-go="games"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7v10M7 12h10" stroke="var(--navy2)" stroke-width="2.2"/></svg>Voir les parties</button></div>
+  ${isAdmin(u)&&ONLINE?`<p class="onl"><span class="dot" aria-hidden="true"></span><b id="onlineN">${LOB.online}</b> joueur(s) connecté(s) en ce moment <small>(visible par les administrateurs seulement)</small></p>`:""}
   <article class="sheet record">
     <svg class="recart" viewBox="0 0 440 200" aria-hidden="true" fill="none" stroke="#b08d57"><path d="M10 40H430M10 120H430M130 0v200M290 0v200" stroke-dasharray="2 6" stroke-opacity=".6"/><ellipse cx="240" cy="50" rx="52" ry="30"/><ellipse cx="240" cy="50" rx="30" ry="16"/><path d="M60 170c60-40 110-60 160-90s110-50 160-70M90 190c70-30 120-60 170-70s90-30 150-60"/><g transform="translate(370 150)"><circle r="36"/><circle r="28" stroke-dasharray="2 3"/><path d="M0-46L6 0 0 46-6 0zM-46 0L0 6 46 0 0-6z" fill="#b08d57" fill-opacity=".35"/></g></svg>
     <div class="avwrap"><button class="photo avbtn" data-act="avatar" aria-label="Changer d'avatar" title="Changer d'avatar">${avatarHTML(accOf(u.pseudo)?.avatar)}<span class="avedit">Changer</span></button><img class="avowl" src="icon.png" alt=""></div>
@@ -974,6 +1012,7 @@ function home(){const u=state.user,live=myGames().length,cs=careerStats();
     <div class="stat"><span class="sico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 11l4-3 4 2 3-2 4 1 3 3-4 4-2-1-2 2-3-1-2 1z"/></svg></span><div><span>Provinces conquises</span><b>${cs.conq}</b></div></div>
     <div class="stat"><span class="sico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9l8-4 8 4M6 9v8M10 9v8M14 9v8M18 9v8M4 19h16"/></svg></span><div><span>Divisions levées</span><b>${cs.rec}</b></div></div>
   </div>
+  <div class="lgrid"><div class="lcol">${newsHTML()}</div><div class="lcol">${chatHTML()}${badgesHTML(u.pseudo)}</div></div>
   <section class="sheet kdas"><h3><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M4 20h4v-7H4zm6 0h4V8h-4zm6 0h4V4h-4z"/></svg>Statistiques de combat</h3>
     <p class="mut" style="margin-top:0">KDA = (unités ennemies détruites + assistances) ÷ unités perdues. Une assistance : une unité ennemie détruite par un autre pays dans une bataille où l'une de tes armées combattait.</p>
     <div class="kdag">${kdaTile("KDA global",cs.k,cs.l,cs.a,"Contre l'IA et les joueurs")}${kdaTile("KDA contre les joueurs",cs.kp,cs.dp,cs.ap,"Seulement contre les pays dirigés par un joueur")}</div>
@@ -3257,8 +3296,9 @@ function render(){
   $("view").classList.toggle("hide",inMap);$("mapView").classList.toggle("hide",!inMap);$("app").classList.toggle("full",inMap);
   for(const b of document.querySelectorAll(".side [data-side]"))b.classList.toggle("on",b.dataset.side===state.tab);
   for(const b of document.querySelectorAll(".tabs button,.side [data-tab]")){const a=b.dataset.tab===(inMap?"games":state.tab);b.classList.toggle("on",a);b.setAttribute("aria-selected",a)}
-  if(!SOC.started){SOC.started=1;socStart()}badges();
-  if(!inMap){const T=state.tab;$("view").innerHTML=T==="home"?home():T==="wiki"?wiki():T==="profile"?profile():T==="rank"?rankHTML():T==="ally"?allyHTML():T==="msg"?msgHTML():T==="ppage"&&PPG.p?ppageHTML(PPG.p):T==="ppage"?home():games();
+  if(!SOC.started){SOC.started=1;socStart()}if(!LOB.started){LOB.started=1;lobStart()}badges();
+  if(!inMap){const T=state.tab;$("view").innerHTML=T==="home"?home():T==="wiki"?wiki():T==="profile"?profile():T==="rank"?rankHTML():T==="ally"?allyHTML():T==="msg"?msgHTML():T==="forum"?forumHTML():T==="archives"?archivesHTML():T==="ppage"&&PPG.p?ppageHTML(PPG.p):T==="ppage"?home():games();
+    if(T==="home"){const l=$("chatlog");if(l)l.scrollTop=l.scrollHeight}
     if(T==="msg"){const L=$("mmsgs");if(L)L.scrollTop=L.scrollHeight;markRead()}}}
 function profile(){const u=accOf(state.user.pseudo)||state.user;
   return`<div class="head"><h2>Profil</h2><span class="sp"></span><button class="p" data-act="ppage" data-p="${esc(u.pseudo)}">Ma carrière détaillée</button></div>
@@ -3436,6 +3476,123 @@ function allyHTML(){if(!SOC.ok)return`<div class="head"><h2>Alliances</h2></div>
       return`<li><span class="ashield">${esc(a.tag)}</span><span class="mtxt"><b>${esc(a.nom)}</b><small>${n} / ${ALMAX} membres · ${ACCN[a.acces]}${a.devise?" · « "+esc(a.devise)+" »":""}</small></span>${act}</li>`}).join("")}</ul>`:`<div class="blank">Aucune alliance pour le moment : crée la première !</div>`}</section>
     <section class="sheet"><h3>Comment ça marche</h3><ul class="alrules"><li>Une alliance du lobby réunit des joueurs entre les parties : elle ne crée <b>aucune alliance automatique</b> en jeu.</li><li>Jusqu'à ${ALMAX} membres, un chef et des officiers qui acceptent les demandes et invitent.</li><li>Un salon de discussion commun dans la messagerie.</li><li>Un tag affiché dans le classement, et un classement des alliances.</li></ul></section>`;
   return`<div class="head"><h2>Alliances</h2></div><div class="algrid"><div class="alcol">${mine}</div><div class="alcol">${list}</div></div>`}
+
+/* ---------- Lobby: news (patch notes, news, bugs & ideas), forum, global chat, who is online, archives ---------- */
+const LOB={news:[],rep:[],votes:[],topics:[],posts:{},chat:[],ok:false,err:null,tab:"patch",rf:"all",rk:"all",fc:null,ft:null,form:null,online:1,pres:null,chan:null};
+const isStaff=u=>!!u&&(isAdmin(u)||roleOf(u)==="Modérateur");
+const RSTAT={nouveau:"Nouveau",en_cours:"En cours",test:"En test",termine:"Terminé",refuse:"Refusé"};
+const FCAT=[["general","Discussions générales","Tout ce qui concerne Odyssea."],["strat","Stratégies et astuces","Tactiques, doctrines, conseils de recrutement."],["rp","Jeu de rôle","Récits, déclarations officielles, campagnes RP."],["recrut","Recrutement d'alliances","Les alliances cherchent des membres, les joueurs une alliance."],["aide","Entraide","Questions sur les règles et le fonctionnement du jeu."],["presentation","Présentations","Les nouveaux se présentent ici."]];
+function lobLocal(){try{return JSON.parse(localStorage.getItem("ody-lob")||"null")||{news:[],rep:[],votes:[],topics:[],posts:[],chat:[],seq:1}}catch(e){return{news:[],rep:[],votes:[],topics:[],posts:[],chat:[],seq:1}}}
+async function lobLoad(){if(!state.user)return;
+  if(!ONLINE){const D=lobLocal();Object.assign(LOB,{news:D.news,rep:D.rep,votes:D.votes,topics:D.topics,chat:D.chat.slice(-100),ok:true});LOB.posts={};for(const p of D.posts)(LOB.posts[p.topic_id]??=[]).push(p);return}
+  const r=await Promise.all([SB.from("news").select("*").order("id",{ascending:false}).limit(100),SB.from("reports").select("*").order("id",{ascending:false}).limit(400),SB.from("report_votes").select("report_id,user_id"),
+    SB.from("forum_topics").select("*").order("last_at",{ascending:false}).limit(400),SB.from("chat_messages").select("*").order("id",{ascending:false}).limit(100)]);
+  if(r[0].error){LOB.ok=false;LOB.err=/relation|does not exist|schema cache/.test(r[0].error.message)?"L'Actualité, le forum et le chat ne sont pas encore activés sur le serveur (script 05).":r[0].error.message;return}
+  LOB.news=r[0].data||[];LOB.rep=r[1].data||[];LOB.votes=r[2].data||[];LOB.topics=r[3].data||[];LOB.chat=(r[4].data||[]).reverse();LOB.ok=true;LOB.err=null;
+  if(LOB.ft)await lobPosts(LOB.ft)}
+async function lobPosts(t){if(!ONLINE)return;const{data}=await SB.from("forum_posts").select("*").eq("topic_id",t).order("id");LOB.posts[t]=data||[]}
+/* offline twin of the server rules */
+function lobLocalDo(op,a){const D=lobLocal(),me=myId(),now=new Date().toISOString(),u=state.user,E=m=>{throw new Error(m)};
+  if(op==="news_add"){if(!isAdmin(u))E("INTERDIT");D.news.unshift({id:D.seq++,cat:a.cat,titre:a.titre,body:a.body,author:me,created_at:now})}
+  else if(op==="news_del"){if(!isAdmin(u))E("INTERDIT");D.news=D.news.filter(n=>n.id!==a.id)}
+  else if(op==="rep_add")D.rep.unshift({id:D.seq++,kind:a.kind,titre:a.titre,body:a.body,author:me,statut:"nouveau",note:null,created_at:now,updated_at:now});
+  else if(op==="rep_status"){if(!isStaff(u))E("INTERDIT");const r=D.rep.find(r=>r.id===a.id);if(r)Object.assign(r,{statut:a.statut,note:a.note||null,updated_at:now})}
+  else if(op==="rep_del"){if(!isStaff(u))E("INTERDIT");D.rep=D.rep.filter(r=>r.id!==a.id)}
+  else if(op==="vote"){D.votes=D.votes.filter(v=>!(v.report_id===a.id&&v.user_id===me));if(a.on)D.votes.push({report_id:a.id,user_id:me})}
+  else if(op==="topic_new"){const id=D.seq++;D.topics.unshift({id,cat:a.cat,titre:a.titre,author:me,created_at:now,last_at:now,last_by:me,nposts:1,pinned:false,locked:false});D.posts.push({id:D.seq++,topic_id:id,author:me,body:a.body,created_at:now});socSaveLob(D);return id}
+  else if(op==="post_add"){const t=D.topics.find(t=>t.id===a.topic);if(!t||(t.locked&&!isStaff(u)))E("INTERDIT");D.posts.push({id:D.seq++,topic_id:a.topic,author:me,body:a.body,created_at:now});Object.assign(t,{last_at:now,last_by:me,nposts:t.nposts+1})}
+  else if(op==="mod"){if(!isStaff(u))E("INTERDIT");Object.assign(D.topics.find(t=>t.id===a.topic)||{},{pinned:a.pinned,locked:a.locked})}
+  else if(op==="fdel"){if(!isStaff(u))E("INTERDIT");if(a.post){D.posts=D.posts.filter(p=>p.id!==a.post);const t=D.topics.find(t=>t.id===a.topic);if(t)t.nposts--}else{D.topics=D.topics.filter(t=>t.id!==a.topic);D.posts=D.posts.filter(p=>p.topic_id!==a.topic)}}
+  else if(op==="chat_add"){D.chat.push({id:D.seq++,author:me,body:a.body,created_at:now});D.chat=D.chat.slice(-200)}
+  else if(op==="chat_del"){if(!isStaff(u))E("INTERDIT");D.chat=D.chat.filter(m=>m.id!==a.id)}
+  socSaveLob(D)}
+function socSaveLob(D){try{localStorage.setItem("ody-lob",JSON.stringify(D))}catch(e){}}
+async function lobDo(op,a,ok){try{let ret=null;
+    if(!ONLINE)ret=lobLocalDo(op,a);
+    else{const me=myId(),q=
+      op==="news_add"?SB.from("news").insert({cat:a.cat,titre:a.titre,body:a.body,author:me}):op==="news_del"?SB.from("news").delete().eq("id",a.id):
+      op==="rep_add"?SB.from("reports").insert({kind:a.kind,titre:a.titre,body:a.body,author:me}):op==="rep_status"?SB.rpc("report_status",{p_id:a.id,p_statut:a.statut,p_note:a.note||""}):op==="rep_del"?SB.rpc("report_delete",{p_id:a.id}):
+      op==="vote"?(a.on?SB.from("report_votes").insert({report_id:a.id,user_id:me}):SB.from("report_votes").delete().eq("report_id",a.id).eq("user_id",me)):
+      op==="topic_new"?SB.rpc("forum_new_topic",{p_cat:a.cat,p_titre:a.titre,p_body:a.body}):op==="post_add"?SB.from("forum_posts").insert({topic_id:a.topic,author:me,body:a.body}):
+      op==="mod"?SB.rpc("forum_mod",{p_topic:a.topic,p_pinned:a.pinned,p_locked:a.locked}):op==="fdel"?SB.rpc("forum_delete",{p_topic:a.topic,p_post:a.post||null}):
+      op==="chat_add"?SB.from("chat_messages").insert({author:me,body:a.body}):op==="chat_del"?SB.rpc("chat_delete",{p_id:a.id}):null;
+      const{data,error}=await q;if(error)throw error;ret=data}
+    await lobLoad();if(ok)toast(ok);return ret??true}
+  catch(e){const m=String(e.message||e);toast(m.includes("INTERDIT")?"Tu n'as pas le droit de faire cela.":/row-level security/.test(m)?"Action refusée par le serveur (sujet verrouillé ?).":m);return null}}
+/* who is online: everyone connected joins one presence room; only administrators see the count */
+function lobStart(){lobLoad().catch(e=>{LOB.ok=false;LOB.err=String(e.message||e)}).then(()=>{if(["home","forum","archives"].includes(state.tab))keepRender()});
+  if(!ONLINE||LOB.pres)return;
+  try{LOB.pres=SB.channel("ody-presence",{config:{presence:{key:myId()}}});
+    LOB.pres.on("presence",{event:"sync"},()=>{LOB.online=Object.keys(LOB.pres.presenceState()).length;const el=$("onlineN");if(el)el.textContent=LOB.online})
+      .subscribe(st=>{if(st==="SUBSCRIBED")LOB.pres.track({at:Date.now()})})}catch(e){}
+  try{LOB.chan=SB.channel("ody-chat").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},()=>{lobLoad().then(()=>{if(state.tab==="home")chatRefresh()})}).subscribe()}catch(e){}}
+function lobStop(){if(ONLINE){if(LOB.pres){SB.removeChannel(LOB.pres);LOB.pres=null}if(LOB.chan){SB.removeChannel(LOB.chan);LOB.chan=null}}}
+/* re-render without losing what the player is typing */
+function keepRender(){const a=document.activeElement;if(a&&a.closest?.("#view form")&&a.value)return;const y=window.scrollY;render();window.scrollTo(0,y)}
+const dfr=t=>new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+const txt=s=>esc(s).replace(/\n/g,"<br>");
+/* "Actualité" box of the lobby */
+function newsHTML(){if(!LOB.ok)return`<section class="sheet actu"><h3>Actualité</h3><div class="blank">${esc(LOB.err||"Chargement…")}</div></section>`;
+  const T=LOB.tab,u=state.user,adm=isAdmin(u),staff=isStaff(u);
+  const tabs=[["patch","Patch notes"],["news","News"],["bugs","Bugs et améliorations"]].map(([k,n])=>`<button role="tab" aria-selected="${T===k}" class="${T===k?"on":""}" data-ltab="${k}">${n}${k==="bugs"?` <small>(${LOB.rep.filter(r=>r.statut!=="termine"&&r.statut!=="refuse").length})</small>`:""}</button>`).join("");
+  let body="";
+  if(T==="patch"||T==="news"){const L=LOB.news.filter(n=>n.cat===T);
+    body=(adm?(LOB.form===T?`<form id="newsform" class="lform"><label for="nt">Titre<input id="nt" required minlength="3" maxlength="120" placeholder="${T==="patch"?"Mise à jour du 19 décembre":"Ouverture de la saison 1"}"></label><label for="nb">Texte<textarea id="nb" rows="6" required maxlength="8000" placeholder="${T==="patch"?"- Nouveau thème\n- Messagerie entre joueurs\n- Correction : …":"Ton annonce…"}"></textarea><small class="mut">Une ligne qui commence par « - » devient une puce.</small></label><div class="row"><button class="p">Publier</button><button type="button" class="g" data-lform="">Annuler</button></div></form>`:`<button class="p lnew" data-lform="${T}">${T==="patch"?"Écrire une patch note":"Écrire une news"}</button>`):"")+
+      (L.length?L.map(n=>`<article class="nitem"><header><b>${esc(n.titre)}</b><small>${dfr(n.created_at)} · ${esc(nameOf(n.author))}</small>${adm?`<button class="g sm" data-ndel="${n.id}" aria-label="Supprimer « ${esc(n.titre)} »">Supprimer</button>`:""}</header>${fmtNews(n.body)}</article>`).join(""):`<div class="blank">${T==="patch"?"Aucune patch note pour le moment.":"Aucune news pour le moment."}</div>`)}
+  else{const V=id=>LOB.votes.filter(v=>v.report_id===id),me=myId();
+    const L=LOB.rep.filter(r=>(LOB.rf==="all"?r.statut!=="termine"&&r.statut!=="refuse":r.statut===LOB.rf)&&(LOB.rk==="all"||r.kind===LOB.rk)).sort((a,b)=>V(b.id).length-V(a.id).length||b.id-a.id);
+    const cnt=s=>LOB.rep.filter(r=>r.statut===s).length;
+    body=`<div class="rfil"><label>Statut<select id="rfs"><option value="all" ${LOB.rf==="all"?"selected":""}>Ouverts (${LOB.rep.filter(r=>r.statut!=="termine"&&r.statut!=="refuse").length})</option>${Object.entries(RSTAT).map(([k,v])=>`<option value="${k}" ${LOB.rf===k?"selected":""}>${v} (${cnt(k)})</option>`).join("")}</select></label>
+      <label>Type<select id="rfk"><option value="all">Tous</option><option value="bug" ${LOB.rk==="bug"?"selected":""}>Bugs</option><option value="idee" ${LOB.rk==="idee"?"selected":""}>Idées</option></select></label><span class="sp"></span>${LOB.form==="rep"?"":`<button class="p" data-lform="rep">Signaler un bug ou proposer une idée</button>`}</div>
+      ${LOB.form==="rep"?`<form id="repform" class="lform"><fieldset class="rkind"><legend>C'est…</legend><label><input type="radio" name="rk" value="bug" checked> un bug</label><label><input type="radio" name="rk" value="idee"> une idée d'amélioration</label></fieldset><label for="rt">Titre<input id="rt" required minlength="3" maxlength="120" placeholder="Ex. : la carte ne s'affiche pas sur téléphone"></label><label for="rb">Détails<textarea id="rb" rows="4" required maxlength="3000" placeholder="Que s'est-il passé ? Dans quelle partie, sur quel appareil ? Pour une idée : qu'est-ce que ça apporterait ?"></textarea></label><div class="row"><button class="p">Envoyer</button><button type="button" class="g" data-lform="">Annuler</button></div></form>`:""}
+      ${L.length?`<ul class="rlist">${L.map(r=>{const v=V(r.id),mine=v.some(x=>x.user_id===me);return`<li class="ritem"><div class="rhead"><span class="rkind k-${r.kind}">${r.kind==="bug"?"Bug":"Idée"}</span><b>${esc(r.titre)}</b><span class="rst s-${r.statut}">${RSTAT[r.statut]}</span></div>
+        <p>${txt(r.body)}</p>${r.note?`<p class="rnote"><b>Staff :</b> ${txt(r.note)}</p>`:""}
+        <div class="rfoot"><small>${esc(nameOf(r.author))} · ${dfr(r.created_at)}</small><button class="g sm ${mine?"on":""}" data-vote="${r.id}" aria-pressed="${mine}">Moi aussi · ${v.length}</button>
+        ${staff?`<label class="sr" for="rs${r.id}">Statut de « ${esc(r.titre)} »</label><select id="rs${r.id}" data-rstat="${r.id}">${Object.entries(RSTAT).map(([k,n])=>`<option value="${k}" ${r.statut===k?"selected":""}>${n}</option>`).join("")}</select><button class="g sm" data-rnote="${r.id}">Répondre</button><button class="g sm" data-rdel="${r.id}">Supprimer</button>`:""}</div></li>`}).join("")}</ul>`:`<div class="blank">Rien dans cette liste.</div>`}`}
+  return`<section class="sheet actu"><h3><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4"/></svg>Actualité</h3><div class="rkbar" role="tablist" aria-label="Rubriques de l'actualité">${tabs}</div>${body}</section>`}
+function fmtNews(b){const L=String(b).split("\n");let h="",ul=false;for(const l of L){const m=l.match(/^\s*[-•]\s+(.*)/);if(m){if(!ul){h+="<ul>";ul=true}h+=`<li>${esc(m[1])}</li>`}else{if(ul){h+="</ul>";ul=false}if(l.trim())h+=`<p>${esc(l)}</p>`}}return h+(ul?"</ul>":"")}
+/* global chat */
+function chatInner(){if(!LOB.ok)return`<div class="blank">${esc(LOB.err||"Chargement…")}</div>`;const me=myId(),st=isStaff(state.user);
+  return`<ol class="chat" id="chatlog" aria-live="polite">${LOB.chat.length?LOB.chat.map(m=>`<li class="${m.author===me?"mine":""}"><small><b>${esc(nameOf(m.author))}</b> · ${hhmm(m.created_at)}${st?` <button class="lnk cdel" data-cdel="${m.id}" aria-label="Supprimer ce message">supprimer</button>`:""}</small>${esc(m.body)}</li>`).join(""):`<li class="blank">Personne n'a encore parlé. Lance la discussion !</li>`}</ol>`}
+function chatHTML(){return`<section class="sheet chatbox"><h3><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v11H9l-5 4z"/></svg>Chat global</h3><div id="chatwrap">${chatInner()}</div>
+  ${LOB.ok?`<form id="chatform" class="mform"><label for="cbody" class="sr">Ton message</label><input id="cbody" maxlength="500" placeholder="Écris à tout le lobby…" autocomplete="off" required><button class="p">Envoyer</button></form>`:""}</section>`}
+function chatRefresh(){const w=$("chatwrap");if(!w)return;w.innerHTML=chatInner();const l=$("chatlog");if(l)l.scrollTop=l.scrollHeight}
+/* badges earned, most recent first */
+function badgesHTML(p){const a=accOf(p)||{},E=Object.keys(ACH).map(k=>({k,t:achTier(a,k),at:a.ach?.[k]?.at||0})).filter(x=>x.t>0).sort((x,y)=>y.at-x.at);
+  return`<section class="sheet"><h3><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="14" r="6"/><path d="M8.5 9L6 2h4l2 4 2-4h4l-2.5 7"/></svg>Mes badges <small class="hsub">${E.length} / ${Object.keys(ACH).length}</small></h3>
+    ${E.length?`<ul class="badges">${E.slice(0,12).map(x=>`<li title="${esc(ACH[x.k].d||"")}">${medalT(ACH[x.k].q?x.t:3)}<b>${esc(ACH[x.k].n)}</b><small>${ACH[x.k].q?`Palier ${x.t} / 3`:"Obtenu"}${x.t>=3||!ACH[x.k].q?` · « ${esc(ACH[x.k].title)} »`:""}</small></li>`).join("")}</ul>`:`<div class="blank">Aucun badge pour le moment : joue des parties pour débloquer les succès (liste complète plus bas).</div>`}</section>`}
+/* forum */
+function forumHTML(){const u=state.user,staff=isStaff(u);
+  const newbies=accounts().slice().sort((a,b)=>(b.cree||Date.parse(b.depuis)||0)-(a.cree||Date.parse(a.depuis)||0)).slice(0,8);
+  const side=`<section class="sheet"><h3>Derniers arrivés</h3><ul class="newb">${newbies.map(a=>`<li><span class="rkav">${avatarHTML(a.avatar)}</span><span class="mtxt"><button class="lnk" data-act="ppage" data-p="${esc(a.pseudo)}"><b>${esc(a.pseudo)}</b></button><small>arrivé${a.cree?" le "+new Date(a.cree).toLocaleDateString("fr-FR"):" en "+esc(a.depuis||"—")}</small></span>${a.pseudo!==u.pseudo?`<button class="g sm" data-act="msgto" data-p="${esc(a.pseudo)}">Saluer</button>`:""}</li>`).join("")}</ul></section>
+    <section class="sheet"><h3>Règles du forum</h3><ul class="alrules"><li>Reste courtois, même avec tes ennemis en jeu.</li><li>Pas de triche ni de faille partagée : signale-les dans Actualité → Bugs.</li><li>Les modérateurs peuvent épingler, verrouiller ou supprimer un sujet.</li></ul></section>`;
+  if(!LOB.ok)return`<div class="head"><h2>Forum</h2></div><div class="algrid"><div class="alcol"><section class="sheet"><div class="blank">${esc(LOB.err||"Chargement…")}</div></section></div><div class="alcol">${side}</div></div>`;
+  let main;
+  const T=LOB.topics.find(t=>t.id===LOB.ft);
+  if(T){const P=LOB.posts[T.id]||[],cat=FCAT.find(c=>c[0]===T.cat);
+    main=`<section class="sheet"><h3>${T.pinned?"📌 ":""}${esc(T.titre)}</h3><p class="fpath"><button class="lnk" data-fc="">Forum</button> › <button class="lnk" data-fc="${T.cat}">${esc(cat?.[1]||"")}</button>${T.locked?" · <b>sujet verrouillé</b>":""}</p>
+      ${staff?`<div class="row fmod"><button class="g sm" data-fmod="pin">${T.pinned?"Désépingler":"Épingler"}</button><button class="g sm" data-fmod="lock">${T.locked?"Déverrouiller":"Verrouiller"}</button><button class="g sm" data-fdel="${T.id}">Supprimer le sujet</button></div>`:""}
+      <ol class="posts">${P.map((p,i)=>{const n=nameOf(p.author),a=accOf(n);return`<li><div class="pauth"><span class="pvav">${avatarHTML(a?.avatar)}</span><button class="lnk" data-act="ppage" data-p="${esc(n)}"><b>${esc(n)}</b></button><small>${esc(titleOf(n)||roleOf(a||{}))}</small>${allyOfP(n)?`<small>[${esc(allyOfP(n).tag)}]</small>`:""}</div><div class="pbody"><small>${new Date(p.created_at).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})}${staff&&i>0?` · <button class="lnk" data-fpdel="${p.id}">supprimer</button>`:""}</small>${txt(p.body)}</div></li>`}).join("")}</ol>
+      ${T.locked&&!staff?`<p class="mut">Ce sujet est verrouillé : on ne peut plus y répondre.</p>`:`<form id="postform" class="lform"><label for="pb">Ta réponse<textarea id="pb" rows="4" required maxlength="5000"></textarea></label><button class="p">Répondre</button></form>`}</section>`}
+  else if(LOB.fc){const cat=FCAT.find(c=>c[0]===LOB.fc),L=LOB.topics.filter(t=>t.cat===LOB.fc).sort((a,b)=>b.pinned-a.pinned||Date.parse(b.last_at)-Date.parse(a.last_at));
+    main=`<section class="sheet"><h3>${esc(cat[1])}</h3><p class="fpath"><button class="lnk" data-fc="">Forum</button> › ${esc(cat[1])}</p>
+      ${LOB.form==="topic"?`<form id="topicform" class="lform"><label for="tt">Titre du sujet<input id="tt" required minlength="3" maxlength="120"></label><label for="tb">Message<textarea id="tb" rows="5" required maxlength="5000"></textarea></label><div class="row"><button class="p">Publier le sujet</button><button type="button" class="g" data-lform="">Annuler</button></div></form>`:`<button class="p lnew" data-lform="topic">Nouveau sujet</button>`}
+      ${L.length?`<ul class="topics">${L.map(t=>`<li><button data-ft="${t.id}"><span class="mtxt"><b>${t.pinned?"📌 ":""}${t.locked?"🔒 ":""}${esc(t.titre)}</b><small>par ${esc(nameOf(t.author))} · ${t.nposts} message${t.nposts>1?"s":""}</small></span><small class="tlast">${hhmm(t.last_at)}<br>${esc(nameOf(t.last_by||t.author))}</small></button></li>`).join("")}</ul>`:`<div class="blank">Aucun sujet ici. Lance le premier !</div>`}</section>`}
+  else main=`<section class="sheet"><h3>Catégories</h3><ul class="fcats">${FCAT.map(([k,n,d])=>{const L=LOB.topics.filter(t=>t.cat===k),last=L.slice().sort((a,b)=>Date.parse(b.last_at)-Date.parse(a.last_at))[0];
+      return`<li><button data-fc="${k}"><span class="mtxt"><b>${n}</b><small>${d}</small></span><span class="fcn"><b>${L.length}</b> sujet${L.length>1?"s":""}${last?`<small>dernier : ${esc(last.titre.slice(0,32))}${last.titre.length>32?"…":""}</small>`:""}</span></button></li>`}).join("")}</ul></section>`;
+  return`<div class="head"><h2>Forum</h2></div><div class="algrid fgrid"><div class="alcol">${main}</div><div class="alcol">${side}</div></div>`}
+/* archives of finished games */
+function archivesHTML(){const D=GAMES.filter(g=>g.statut==="done");
+  const card=g=>{let P=[];if(ONLINE)P=GPL.filter(x=>x.game_id===g.id).map(x=>({p:PROF.find(a=>a.id===x.user_id)?.pseudo||"?",c:x.pays,s:x.stats||{}}));
+      else P=accounts().map(a=>{let J={};try{J=a.pseudo===state.user.pseudo?state.joined:JSON.parse(localStorage.getItem("ody-joined-"+a.pseudo)||"{}")||{}}catch(e){}const c=J[g.id];if(!c)return null;let G2=null;try{G2=JSON.parse(localStorage.getItem("ody-gs-"+a.pseudo+"-"+g.id)||"null")}catch(e){}return{p:a.pseudo,c,s:{kda:G2?.kda,win:G2?.win?.c===c?1:0}}}).filter(Boolean);
+    const W=P.find(x=>x.s.win),k=x=>x.s.kda?kdaV(x.s.kda.k||0,x.s.kda.d||0,x.s.kda.a||0):0;P.sort((a,b)=>(b.s.win||0)-(a.s.win||0)||k(b)-k(a));
+    return`<article class="sheet arch"><h3>${esc(g.nom)}</h3><div class="archin"><div class="archw">${W?`<span class="lmedal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg></span><div><small>Vainqueur</small><b>${esc(COUNTRY_NAME(W.c))}</b><i>${esc(W.p)}</i></div>`:`<div><small>Vainqueur</small><b>Aucun</b><i>partie close sans vainqueur</i></div>`}</div>
+      <dl class="favn"><div><dt>Carte</dt><dd>${esc(String(g.carte).split(" · ")[0])}</dd></div><div><dt>Durée</dt><dd>${g.jour} j</dd></div><div><dt>Joueurs</dt><dd>${P.length}</dd></div></dl></div>
+      ${P.length?`<div class="tscroll"><table class="rtab"><thead><tr><th scope="col">Pays</th><th scope="col">Joueur</th><th scope="col">KDA</th><th scope="col">Provinces prises</th></tr></thead><tbody>${P.map(x=>`<tr class="${x.p===state.user.pseudo?"me":""}"><th scope="row">${x.s.win?"🏆 ":""}${esc(COUNTRY_NAME(x.c))}</th><td><button class="lnk" data-act="ppage" data-p="${esc(x.p)}">${esc(x.p)}</button></td><td>${x.s.kda?fr2(k(x)):"—"}</td><td>${x.s.conq??"—"}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mut">Aucun joueur enregistré pour cette partie.</p>`}
+      <div class="row" style="margin-top:12px"><button class="p" data-act="view" data-id="${g.id}">Voir la carte finale</button></div></article>`};
+  return`<div class="head"><h2>Archives des parties</h2></div>${D.length?`<div class="archs">${D.map(card).join("")}</div>`:`<section class="sheet"><div class="blank">Aucune partie terminée pour le moment.</div></section>`}`}
+function noteDlg(title,init,fn){const d=$("dlg");$("dlgBox").innerHTML=`<h3>${esc(title)}</h3><label for="dNote" style="display:flex;flex-direction:column;gap:6px">Réponse du staff (visible par tous)<textarea id="dNote" rows="4" maxlength="1000">${esc(init||"")}</textarea></label><div class="row"><button class="g" id="dNo">Annuler</button><button class="p" id="dOk">Enregistrer</button></div>`;
+  d.classList.remove("hide");$("dNote").focus();$("dNo").onclick=()=>d.classList.add("hide");$("dOk").onclick=()=>{d.classList.add("hide");fn($("dNote").value)}}
 
 /* ---------- Wiki: the rules of the game, written for players. Short chapters, one at a time, with a search.
    Every table is built from the game data (SD, the staff's sheet), so it stays in step with the game. ---------- */
@@ -3832,11 +3989,38 @@ $("view").addEventListener("change",e=>{const el=e.target;
   if(el.id==="ptitle"){const A=accounts(),a=A.find(x=>x.pseudo===state.user.pseudo);a.title=el.value||null;saveAccounts(A);toast(a.title?`Titre « ${ACH[a.title].title} » affiché sous ton pseudo.`:"Plus de titre sous ton pseudo.");return}
   if(!el.dataset.rolesel||!isPrincipal(state.user))return;
   const A=accounts(),a=A.find(x=>x.pseudo===el.dataset.rolesel);if(!a||a.role==="Administrateur principal")return;a.role=el.value;saveAccounts(A);toast(`${a.pseudo} est maintenant ${a.role}.`);render()});
-function goTab(t){if(state.tab==="map"){if(ONLINE)netClose();stopLoop();saveGS();GS=null;state.game=null;state.mode=null}state.tab=t;save();render();window.scrollTo(0,0);if(t!=="ppage")socLoad().then(()=>{badges();if(state.tab===t&&!document.activeElement?.closest?.("form"))render()})}
+function goTab(t){if(state.tab==="map"){if(ONLINE)netClose();stopLoop();saveGS();GS=null;state.game=null;state.mode=null}state.tab=t;save();render();window.scrollTo(0,0);if(["home","forum","archives"].includes(t))lobLoad().then(()=>{if(state.tab===t)keepRender()}).catch(()=>{});if(t!=="ppage")socLoad().then(()=>{badges();if(state.tab===t&&!document.activeElement?.closest?.("form"))render()})}
 $("bellBtn").addEventListener("click",()=>goTab("msg"));
 $("side").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tab)document.querySelector(`.tabs [data-tab="${b.dataset.tab}"]`).click();else if(b.dataset.side==="profile")$("profBtn").click();else if(b.dataset.side)goTab(b.dataset.side);else if(b.dataset.side==="logout")$("logout").click()});
-$("logout").addEventListener("click",()=>{SOC.started=0;clearInterval(SOC.timer);if(SOC.chan&&ONLINE){SB.removeChannel(SOC.chan);SOC.chan=null}MSG.c=null;if(ONLINE){netClose();SB.auth.signOut()}lview("log");stopLoop();saveGS();GS=null;state.user=null;state.tab="home";state.game=null;save();render();$("pseudo").focus()});
+$("logout").addEventListener("click",()=>{LOB.started=0;lobStop();SOC.started=0;clearInterval(SOC.timer);if(SOC.chan&&ONLINE){SB.removeChannel(SOC.chan);SOC.chan=null}MSG.c=null;if(ONLINE){netClose();SB.auth.signOut()}lview("log");stopLoop();saveGS();GS=null;state.user=null;state.tab="home";state.game=null;save();render();$("pseudo").focus()});
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(ONLINE&&state.tab==="map")netClose();if(ONLINE&&b.dataset.tab==="games")refreshGames().then(()=>{if(state.tab==="games")render()});stopLoop();saveGS();GS=null;state.tab=b.dataset.tab;state.game=null;state.mode=null;save();render()});
+
+/* lobby: news, bugs, forum, chat */
+$("view").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.ltab){LOB.tab=d.ltab;LOB.form=null;keepRender();return}
+  if(d.lform!==undefined){LOB.form=d.lform||null;keepRender();setTimeout(()=>document.querySelector("#view form.lform input:not([type=radio]),#view form.lform textarea")?.focus(),30);return}
+  if(d.ndel){ask("Supprimer","Cette publication sera supprimée pour tout le monde.","Supprimer",()=>lobDo("news_del",{id:+d.ndel},"Supprimé.").then(keepRender),true);return}
+  if(d.vote){const on=b.getAttribute("aria-pressed")!=="true";await lobDo("vote",{id:+d.vote,on});keepRender();return}
+  if(d.rnote){const r=LOB.rep.find(x=>x.id===+d.rnote);if(r)noteDlg(`Répondre à « ${r.titre} »`,r.note,v=>lobDo("rep_status",{id:r.id,statut:r.statut,note:v},"Réponse enregistrée.").then(keepRender));return}
+  if(d.rdel){ask("Supprimer le signalement","Il disparaîtra de la liste.","Supprimer",()=>lobDo("rep_del",{id:+d.rdel},"Supprimé.").then(keepRender),true);return}
+  if(d.cdel){await lobDo("chat_del",{id:+d.cdel});chatRefresh();return}
+  if(d.fc!==undefined){LOB.fc=d.fc||null;LOB.ft=null;LOB.form=null;render();window.scrollTo(0,0);return}
+  if(d.ft){LOB.ft=+d.ft;LOB.form=null;await lobPosts(LOB.ft);render();window.scrollTo(0,0);return}
+  if(d.fmod){const T=LOB.topics.find(t=>t.id===LOB.ft);if(!T)return;await lobDo("mod",{topic:T.id,pinned:d.fmod==="pin"?!T.pinned:T.pinned,locked:d.fmod==="lock"?!T.locked:T.locked});render();return}
+  if(d.fdel){ask("Supprimer le sujet","Le sujet et toutes ses réponses seront supprimés.","Supprimer",async()=>{await lobDo("fdel",{topic:+d.fdel},"Sujet supprimé.");LOB.ft=null;render()},true);return}
+  if(d.fpdel){await lobDo("fdel",{topic:LOB.ft,post:+d.fpdel},"Message supprimé.");await lobPosts(LOB.ft);render();return}});
+$("view").addEventListener("change",e=>{const el=e.target;
+  if(el.id==="rfs"){LOB.rf=el.value;keepRender();return}if(el.id==="rfk"){LOB.rk=el.value;keepRender();return}
+  if(el.dataset?.rstat){const r=LOB.rep.find(x=>x.id===+el.dataset.rstat);lobDo("rep_status",{id:r.id,statut:el.value,note:r.note},`Statut : ${RSTAT[el.value]}.`).then(keepRender)}});
+$("view").addEventListener("submit",async e=>{const f=e.target;if(!["newsform","repform","topicform","postform","chatform"].includes(f.id))return;e.preventDefault();e.stopImmediatePropagation();
+  const btn=f.querySelector("button.p");if(btn)btn.disabled=true;
+  try{
+  if(f.id==="newsform"){if(await lobDo("news_add",{cat:LOB.tab,titre:$("nt").value.trim(),body:$("nb").value.trim()},"Publié.")){LOB.form=null;f.reset();keepRender()}return}
+  if(f.id==="repform"){const k=f.querySelector("input[name=rk]:checked").value;if(await lobDo("rep_add",{kind:k,titre:$("rt").value.trim(),body:$("rb").value.trim()},"Merci ! Le staff va regarder ton signalement.")){LOB.form=null;LOB.rf="all";f.reset();keepRender()}return}
+  if(f.id==="topicform"){const id=await lobDo("topic_new",{cat:LOB.fc,titre:$("tt").value.trim(),body:$("tb").value.trim()},"Sujet publié.");if(id){LOB.form=null;LOB.ft=typeof id==="number"?id:+id;await lobPosts(LOB.ft);render()}return}
+  if(f.id==="postform"){if(await lobDo("post_add",{topic:LOB.ft,body:$("pb").value.trim()})){await lobPosts(LOB.ft);f.reset();render();window.scrollTo(0,document.body.scrollHeight)}return}
+  if(f.id==="chatform"){const t=$("cbody").value.trim();if(!t)return;$("cbody").value="";await lobDo("chat_add",{body:t});chatRefresh();$("cbody").focus()}
+  }finally{if(btn)btn.disabled=false}},true);
 
 /* lobby: ranking, alliances, messages */
 $("view").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
