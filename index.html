@@ -599,6 +599,25 @@ button.sm{min-height:34px;padding:0 10px;font-size:14px;background:transparent}b
 #app.full .legend{left:86px}
 @media(max-width:900px){.side{padding-bottom:6px}#view{padding-bottom:90px}}
 @media(max-width:700px){#app.full:has(#card:not(.hide)) #fchat:not(.open){display:none}}
+
+/* resource buttons + detail */
+.rbtn{background:transparent;border:1px solid transparent;color:inherit;font:inherit;font-weight:700;min-height:36px;padding:0 8px;border-radius:2px;cursor:pointer}
+.rbtn:hover{border-color:rgba(176,141,87,.6)}.rbtn.on{border-color:var(--gold);background:var(--navy3)}
+#rpop{position:absolute;top:8px;left:66px;z-index:6;width:min(360px,calc(100% - 132px));max-height:calc(100% - 24px);overflow:auto;background:var(--sheet);color:var(--ink);border:1px solid var(--gold);outline:1px solid rgba(176,141,87,.45);outline-offset:-5px;box-shadow:0 12px 30px rgba(0,0,0,.4);padding:0 0 10px}
+.rph{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--navy2);color:var(--cream);border-bottom:1px solid var(--gold)}.rph svg{width:22px;height:22px}.rph b{font:700 22px "Cormorant Garamond",serif;flex:1}.rph button{background:transparent;border:0;color:var(--gold2);font-size:22px;min-height:36px;width:36px;padding:0}
+.rpbig{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px}.rpbig small{display:block;font-size:13px;color:var(--mut)}.rpbig b{font-size:24px;font-variant-numeric:lining-nums tabular-nums}.rpbig .pos{color:#2f6b2a}.rpbig .neg{color:#8f3526}
+.rpwarn{margin:0 14px 6px;padding:6px 10px;background:#f6e0da;border-left:3px solid #8f3526;font-size:15px}
+.rpsub{margin:8px 14px 2px;font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--gold)}
+.rpl{list-style:none;margin:0;padding:0 14px}.rpl li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:15px;font-variant-numeric:lining-nums tabular-nums}.rpl li.sub{padding-left:12px;font-size:14px;color:var(--mut)}.rpl li.neg b{color:#8f3526}
+.rtop{counter-reset:r}.rtop li::before{counter-increment:r;content:counter(r)".";width:20px;color:var(--mut)}.rtop li .lnk{flex:1}
+.rpfoot{margin:8px 14px 0;font-size:13px;color:var(--mut)}
+@media(max-width:700px){#rpop{left:12px;width:calc(100% - 24px)}}
+/* separator styles between resources (proposals) */
+.rs1 #rlist .rbtn+.rbtn{position:relative;margin-left:14px}.rs1 #rlist .rbtn+.rbtn::before{content:"";position:absolute;left:-14px;top:4px;bottom:4px;width:1px;background:linear-gradient(transparent,#b08d57 25%,#b08d57 75%,transparent)}.rs1 #rlist .rbtn+.rbtn::after{content:"";position:absolute;left:-17px;top:50%;width:5px;height:5px;background:#b08d57;transform:translateY(-50%) rotate(45deg)}
+.rs2 #rlist{gap:6px!important}.rs2 #rlist .rbtn{background:#22324a;border:1px solid #b08d57;box-shadow:inset 0 0 0 2px #1d2a3a,inset 0 0 0 3px rgba(176,141,87,.35);padding:0 12px;min-height:38px}
+.rs3 #rlist .rbtn+.rbtn{position:relative;margin-left:16px}.rs3 #rlist .rbtn+.rbtn::before{content:"✦";position:absolute;left:-15px;color:#b08d57;font-size:12px}
+.rs4 #rlist{gap:0!important}.rs4 #rlist .rbtn{border-radius:0;border:0;border-left:1px solid #b08d57;padding:0 14px;min-height:42px}.rs4 #rlist .rbtn:nth-child(even){background:rgba(255,255,255,.05)}.rs4 #rlist .rbtn:last-child{border-right:1px solid #b08d57}
+.rs5 #rlist .rbtn+.rbtn{position:relative;margin-left:14px}.rs5 #rlist .rbtn+.rbtn::before{content:"";position:absolute;left:-12px;top:6px;bottom:6px;width:4px;border-left:1px solid #b08d57;border-right:1px solid #b08d57}.rs5 #rlist .rbtn svg{background:#efe3c6;border-radius:50%;padding:3px;width:24px;height:24px;box-shadow:0 0 0 1px #b08d57}
 .tscroll{overflow-x:auto}.tscroll .rtab{min-width:560px}
 .top{padding:6px 20px;min-height:79px;box-sizing:border-box;flex-wrap:nowrap}
 .tabs{align-self:stretch;gap:4px}
@@ -2851,7 +2870,7 @@ function reqBadge(){const me=myCode(),n=GS&&me&&state.mode==="play"?(GS.req||[])
   RQSEEN={key,ids}}
 function drawRbar(){setupBar();reqBadge();const me=myCode();if(!me||!GS||state.mode==="mj"){$("rbar").classList.add("hide");return}const P=production(me),t=GS.t||0;
   $("rlist").innerHTML=RORD.map(k=>{const u=P.use[k]||0,net=P.pr[k]-u,empty=GS.stock[k]<=0&&u>0;
-    return`<span class="ri${empty?" low":""}" title="${RES[k].n} : production ${ph(P.pr[k])} par jour réel (24 h)${u?", consommation "+ph(u)+" par jour réel":""}${empty?" · PÉNURIE":""}">${ico(k)}${Math.floor(GS.stock[k]).toLocaleString("fr-FR")}<small class="${net<0?"neg":""}">${net<0?"−"+phk(-net):"+"+phk(net)}/j</small></span>`}).join("");
+    return`<button type="button" class="ri rbtn${empty?" low":""}${RPOP.k===k?" on":""}" data-res="${k}" aria-expanded="${RPOP.k===k}" aria-label="${RES[k].n==="$"?"Argent":RES[k].n} : ${Math.floor(GS.stock[k]).toLocaleString("fr-FR")}, ${net<0?"moins":"plus"} ${phk(Math.abs(net))} par jour. Voir le détail" title="${RES[k].n==="$"?"Argent":RES[k].n} : clique pour le détail">${ico(k)}${Math.floor(GS.stock[k]).toLocaleString("fr-FR")}<small class="${net<0?"neg":""}">${net<0?"−"+phk(-net):"+"+phk(net)}/j</small></button>`}).join("");if(RPOP.k)resPop(RPOP.k,true);
   $("clock").textContent=`Jour ${Math.floor(t/24)+1} · ${String(Math.floor(t%24)).padStart(2,"0")} h`;
   $("rbar").classList.remove("hide")}
 /* Ships are repaired only in a port of their country (a city with a naval yard or a province with a port) or in a sea
@@ -4051,6 +4070,41 @@ $("fcPanel").addEventListener("submit",async e=>{e.preventDefault();const f=e.ta
     if(FC.tab==="g"){await lobDo("chat_add",{body:t});chatRefresh()}else{const[k,id]=[FC.c[0],FC.c.slice(2)];await socDo("send",k==="a"?{alliance_id:+id,body:t}:{to_id:id,body:t})}
     fcRender();$("fcIn")?.focus()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&FC.open){FC.open=false;fcRender();$("fcBtn").focus()}});
+
+/* ---------- resource detail: click a resource of the top bar ---------- */
+const RPOP={k:null};
+const RNAME=k=>k==="d"?"Argent":RES[k].n;
+function resBreak(code,k){const me=isHum(code),md=MODS(code),rf=t=>1+(t!=="e"?md.res||0:0)+(t==="p"?md.resP||0:0)+(t==="b"?md.resB||0:0)+(t==="m"||t==="c"?md.resM||0:0);
+  const by={nat:0,col:0,occ:0},P=[];let ind=0,mor=0;
+  for(let i=0;i<NLAND;i++)if(owner(i)===code){const st=tstat(i,code),mo=me?MOR_P(morOf(i)):1,k0=tmult(i,code)*mo,key=indKey(i),L=me?BL(i,key):0,m=1+.25*L;let v=0,base=0;
+    if(k==="e"){base=MAN(i);v=base*k0*(me?manMult(i):1)*(1+(md.man||0))}
+    else for(const[t,x]of PV[i].res)if(t===k){base+=x;v+=x*k0*(t==="d"?1:m)*rf(t)}
+    if(!v)continue;by[st]+=v;P.push({i,v});if(k!=="e"&&k!=="d"&&L)ind+=v-v/m;mor+=base*tmult(i,code)*(1-mo)}
+  P.sort((a,b)=>b.v-a.v);return{by,top:P.slice(0,5),n:P.length,ind,mor}}
+function resPop(k,refresh){const me=myCode();if(!me||!GS){RPOP.k=null;return}let el=$("rpop");
+  if(!el){el=document.createElement("div");el.id="rpop";el.setAttribute("role","dialog");$("lbtns").parentElement.appendChild(el)}
+  const P=production(me),B=resBreak(me,k),pr=P.pr[k]||0,use=P.use[k]||0,net=pr-use,stock=GS.stock[k]||0;
+  const line=(a,b,c="")=>`<li class="${c}"><span>${a}</span><b>${b}</b></li>`;
+  const sgn=v=>(v<0?"−":"+")+phk(Math.abs(v));
+  const left=net<0?stock/(-net*G):null;   // real days before it runs out
+  let cons="";if(k==="p"&&use){const F={};for(const u of GS.units)if(u.o===me)for(const x of u.k){const f=famOf(x.t);F[f]=(F[f]||0)+ULV(x.t,x.l).up*(1+(MODS(me).oil||0))}
+    cons=`<p class="rpsub">Consommation</p><ul class="rpl">${UFAM.filter(([f])=>F[f]).map(([f,n])=>line(`Entretien · ${n}`,"−"+phk(F[f]))).join("")}</ul>`}
+  else if(k==="d"){const CP=SL(me)?.capital;if(CP!=null){const o=capOf(me);cons=`<p class="rpsub">Capitale</p><ul class="rpl">${owner(CP)===me?line("Capitale tenue","+"+phk(10)):""}${owner(o)===me?line("Capitale d'origine (si déplacée)","−"+phk(10)):""}</ul>`}}
+  el.innerHTML=`<div class="rph">${ico(k)}<b>${RNAME(k)}</b><button class="g" data-rpx aria-label="Fermer">×</button></div>
+    <div class="rpbig"><div><small>En stock</small><b>${Math.floor(stock).toLocaleString("fr-FR")}</b></div><div><small>Bilan par jour</small><b class="${net<0?"neg":"pos"}">${sgn(net)}</b></div></div>
+    ${left!=null?`<p class="rpwarn">${stock<=0?"Pénurie en cours !":`Au rythme actuel, ton stock sera vide dans ${left<1?Math.max(1,Math.round(left*24))+" h":Math.round(left*10)/10+" jour(s)"}.`}</p>`:""}
+    <p class="rpsub">Production · ${sgn(pr)} par jour</p><ul class="rpl">${line("Territoire national",sgn(B.by.nat))}${B.by.col?line("Colonies (−25 %)",sgn(B.by.col)):""}${B.by.occ?line("Territoires occupés (−50 %)",sgn(B.by.occ)):""}
+      ${B.ind>0?line("dont bonus des industries","+"+phk(B.ind),"sub"):""}${B.mor>.01?line("perdu à cause du moral bas","−"+phk(B.mor),"sub neg"):""}${k==="d"&&SL(me)?.capital!=null&&owner(SL(me).capital)===me?line("Capitale","+"+phk(10)):""}</ul>
+    ${cons}
+    ${B.top.length?`<p class="rpsub">Meilleures sources (${B.n} au total)</p><ol class="rpl rtop">${B.top.map(x=>`<li><button class="lnk" data-rpgo="${x.i}">${esc(PV[x.i].n)}</button><b>+${phk(x.v)}</b></li>`).join("")}</ol>`:`<p class="mut">Aucune province ne produit cette ressource.</p>`}
+    <p class="rpfoot">Les chiffres sont par jour réel (24 h).</p>`;
+  el.classList.remove("hide");if(!refresh)el.querySelector("[data-rpx]")?.focus()}
+function resClose(){RPOP.k=null;$("rpop")?.classList.add("hide");for(const b of document.querySelectorAll(".rbtn")){b.classList.remove("on");b.setAttribute("aria-expanded","false")}}
+$("rbar").addEventListener("click",e=>{const b=e.target.closest("[data-res]");if(!b)return;const k=b.dataset.res;if(RPOP.k===k){resClose();return}RPOP.k=k;
+  for(const x of document.querySelectorAll(".rbtn")){const on=x.dataset.res===k;x.classList.toggle("on",on);x.setAttribute("aria-expanded",on)}resPop(k)});
+document.addEventListener("click",e=>{if(!RPOP.k)return;const p=$("rpop");if(e.target.closest("#rpop")){const g=e.target.closest("[data-rpgo]");if(g){const i=+g.dataset.rpgo;resClose();goProv(i);CTABP=i;renderCard()}if(e.target.closest("[data-rpx]"))resClose();return}
+  if(!e.target.closest("[data-res]"))resClose()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&RPOP.k)resClose()});
 
 /* lobby: news, bugs, forum, chat */
 $("view").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
