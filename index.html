@@ -456,6 +456,7 @@ button:hover{border-color:var(--ink)}
 button.p{background:var(--navy2);border-color:var(--gold);color:#fff3d6;outline:1px solid rgba(176,141,87,.45);outline-offset:2px}
 button.p:hover{filter:none;background:var(--navy3)}
 button.d{background:#8f3526;border-color:#8f3526;color:#fff}
+.mjform{border:0;box-shadow:none;background:none;outline:0;padding:0;margin:0;max-width:none;width:auto;display:flex;flex-direction:column;gap:6px}.mjform input[type=color]{min-height:40px;padding:2px;width:100%}.mjform button{width:auto}
 .blds button.d,.panel button.d,.card button.d{background:#8f3526;border-color:#8f3526;color:#fff}.blds button.d:hover,.panel button.d:hover,.card button.d:hover{background:#6f281c}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 input,select,textarea{border-radius:2px;border-color:var(--gold);background:#fbf5e6;color:var(--ink);font-family:"EB Garamond",Georgia,serif}
@@ -1349,7 +1350,7 @@ function zoomAt(mx,my,f){const nw=vb.w*f;vb.x=mx-(mx-vb.x)*(nw/vb.w);vb.y=my-(my
 function fit(){const W=MAP?.W||4000,H=MAP?.H||1864,{a}=aspect();
   if(a>H/W*1.3){vb.w=H*.85/a;vb.x=2150-vb.w/2;vb.y=H*.06}else{vb.w=Math.max(W,H/a);vb.x=(W-vb.w)/2;vb.y=(H-vb.w*a)/2}
   clamp();schedule()}
-function focus(code){const ps=PV.filter(p=>p.o===code);if(!ps.length)return;
+function focus(code){const ps=GS?.custom?.[code]?PV.filter(p=>p.i<NLAND&&owner(p.i)===code):PV.filter(p=>p.o===code);if(!ps.length)return;
   const home=ps.filter(p=>p.r===COUNTRY_NAME(code)),s=home.length?home:ps;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of s){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}
   const{a}=aspect();vb.w=Math.max(160,(x1-x0)*1.8,(y1-y0)*1.8/a);vb.x=(x0+x1)/2-vb.w/2;vb.y=(y0+y1)/2-vb.w*a/2;clamp();schedule()}
@@ -1531,6 +1532,8 @@ Object.assign(CMDS,{
     if(!order(sel,to,foe?[foe.x,foe.y]:pt))return false;sel.target=foe?foe.id:null;sel.merge=null;sel.wp=[];const n=withGrp(id,grp,()=>grpOrder(to,foe?[foe.x,foe.y]:pt,foe));toast((foe?`Attaque lancée contre ${aname(foe)} à ${PV[to].n}.`:`Attaque lancée sur ${PV[to].n}.`)+(n?` ${n+1} armées attaquent.`:""));return true},
   move(id,to,pt,grp){const sel=myU(id);if(!sel)return false;if(!order(sel,to,pt))return false;sel.target=null;sel.merge=null;sel.wp=[];const n=withGrp(id,grp,()=>grpOrder(to,pt,null));toast(n?`${n+1} armées en marche vers ${PV[to].n}.`:`En marche vers ${PV[to].n}.`);return true},
   mjOwner(i,c){mjSetOwner(i,c)},
+  mjNew(n,col,cap,play){mjNewCountry(n,col,cap,play)},
+  mjDel(code){mjDelCountry(code)},
   mjIdle(v){v=+v;if(![0,1,2,3,4,5].includes(v)||(GS.idle||0)===v)return;GS.idle=v;news("dip",v?`Un joueur absent plus de ${v} jour${v>1?"s":""} sera remplacé par l'IA jusqu'à son retour.`:"Les joueurs absents ne sont plus remplacés par l'IA.");toast(v?`Joueurs inactifs : IA après ${v} jour${v>1?"s":""}.`:"Joueurs inactifs : jamais remplacés.")},
   mjSpeed(v){v=+v;if(!SPEEDS.includes(v))return;if(ENG.srv?!ENG.admin:!isAdmin(state.user)){toast("Seuls les administrateurs changent la vitesse.");return}if((GS.spd||1)===v)return;
     GS.spd=v;if(!ENG.srv)ACC=v;news("dip",`La vitesse de la partie passe à ×${v}.`);toast(`Vitesse de la partie : ×${v}.`);for(const h of humans())toastFor(h,`La vitesse de la partie passe à ×${v}.`)},
@@ -1614,7 +1617,7 @@ Object.assign(CMDS,{
     for(const t in sel){let k=sel[t];u.k=u.k.filter(x=>{if(k&&x.t===t){k--;n.k.push(x);return false}return true})}
     GS.units.push(n);PRCM={};saveGS();drawUnits();renderCard();toast(`Armée divisée : ${comp(u)} | ${comp(n)}.`);return n.id},
 });
-const capOf=c=>{const ps=PV.filter(p=>p.o===c&&p.f&2);return ps.length?ps[0].i:PV.findIndex(p=>p.o===c)};
+const capOf=c=>{if(GS?.custom?.[c])return GS.custom[c].cap;const ps=PV.filter(p=>p.o===c&&p.f&2);return ps.length?ps[0].i:PV.findIndex(p=>p.o===c)};
 function myCapital(){const me=myCode();return GS?.capital??capOf(me)}
 function drawCap(){const g=$("gx");if(!g)return;const me=myCode();let h="";
   if(GS&&OPTS.hu!==false)for(const c of humans()){if(c===me)continue;const i=capNow(c);if(i==null||i<0)continue;const p=PV[i],w=SL(c).who||"";
@@ -1743,6 +1746,29 @@ function startStock(me){const stock={h:0,m:0,c:0,b:0,p:0,e:0,d:0};
   for(const t in stock)stock[t]=Math.round(stock[t]);return stock}
 function addPlayer(W,me,who,doc){W.P??={};W.P[me]={who:who||null,stock:startStock(me),doc:doc||null,setup:{until:Date.now()+24*3600e3},queue:[],bq:[],resq:[],hist:[],ntf:[]};
   MODC.clear();return W.P[me]}
+
+/* ---------- Countries created by the MJ during a game (GS.custom). They live in the game state and are added to
+   the map's country list when the game is loaded. Their provinces are national for them and stay national for
+   their original owner. Research starts at the level of the previous owner of the capital. ---------- */
+function installCustom(){if(!MAP)return;for(const k of Object.keys(MAP.countries))if(MAP.countries[k]._cx)delete MAP.countries[k];
+  for(const[k,X]of Object.entries(GS?.custom||{}))MAP.countries[k]={n:X.n,c:X.c,p:X.p?1:0,_cx:1};HOMEC.clear()}
+function newCode(){let n=1;while(MAP.countries["X"+n]||GS.custom?.["X"+n])n++;return"X"+n}
+function mjNewCountry(n,col,cap,play){n=String(n||"").trim().slice(0,30);if(n.length<3){toast("Donne un nom d'au moins 3 lettres au pays.");return}
+  if(Object.values(MAP.countries).some(v=>v.n.toLowerCase()===n.toLowerCase())){toast("Un pays porte déjà ce nom.");return}
+  cap=+cap;if(!(cap>=0&&cap<NLAND)){toast("Choisis d'abord la capitale sur la carte.");return}
+  col=/^#[0-9a-f]{6}$/i.test(col||"")?col:"#8a6d3b";const from=owner(cap),code=newCode();
+  const tech=JSON.parse(JSON.stringify(from&&isHum(from)?(GS.P[from].tech||{}):(SD.START[from]?.res||{mil:1,inf:1})));
+  (GS.custom??={})[code]={n,c:col,cap,nat:[cap],prev:{},tech,from:from||null,p:play?1:0,t:GS.t||0};installCustom();
+  mjSetOwner(cap,code);news("dip",`Un nouveau pays apparaît : ${n}, capitale ${PV[cap].n}${from?` (territoire pris à ${COUNTRY_NAME(from)})`:""}.`);MODC.clear();PRCM={};return code}
+function mjDelCountry(code){const X=GS.custom?.[code];if(!X)return;if(isHum(code)){toast("Un joueur dirige ce pays : déplace-le d'abord vers un autre pays.");return}
+  const n=X.n;for(let i=0;i<NLAND;i++)if(owner(i)===code){let to=X.prev[i];if(!to||to===code||(!MAP.countries[to]&&!GS.custom?.[to]))to=PV[i].o;if(to===PV[i].o)delete GS.owners[i];else GS.owners[i]=to}
+  GS.units=GS.units.filter(u=>u.o!==code);for(const T of["wars","allies"])for(const k of Object.keys(GS[T]||{}))if(k.split("|").includes(code))delete GS[T][k];
+  delete (GS.aiOff||{})[code];delete GS.custom[code];installCustom();news("dip",`${n} disparaît : ses provinces reviennent à leurs anciens propriétaires.`);MODC.clear();PRCM={};saveGS()}
+/* a player changes country: his slot (stock, research, history) follows him */
+function movePlayer(from,to){if(!GS.P?.[from])throw new Error("PAS_JOUEUR");if(!MAP.countries[to])throw new Error("PAYS_INCONNU");if(GS.P[to])throw new Error("PAYS_PRIS");
+  GS.P[to]=GS.P[from];delete GS.P[from];delete (GS.aiOff||{})[to];const g=curGame(),who=GS.P[to].who;if(g?.pris){delete g.pris[from];g.pris[to]=who}
+  if(GS.P[to].capital!=null&&owner(GS.P[to].capital)!==to)GS.P[to].capital=null;
+  news("dip",`Le MJ confie ${COUNTRY_NAME(to)} à ${who||"un joueur"} (qui dirigeait ${COUNTRY_NAME(from)}).`);MODC.clear();PRCM={};return true}
 /* doctrine chosen with the country (kept per player and game) */
 const docKey=()=>"ody-doc-"+state.user.pseudo+"-"+state.game;
 function docChosen(){let d=null;try{d=localStorage.getItem(docKey())}catch(e){}return SD.DOC[d]?d:"Défense en profondeur"}
@@ -1765,7 +1791,7 @@ function loadGS(){const me=myCode();if(!me&&state.mode!=="mj"){GS=null;return}
   if(!GS){GS=newGS(me);GS.mapv=V;saveGS()}
   if(GS.win)setTimeout(winDlg,800);
   for(const u of GS.units)if(!u.k){const t=u.t||(u.name==="Garnison"?"gar":"inf");u.k=[{t,hp:Math.min(UT[t].hp,u.hp||UT[t].hp)}];for(const f of["t","hp","max","name"])delete u[f]}
-  GS.build??={};if(SL(me)){GS.stock??={h:300,m:300,c:200,b:500,p:200,d:1500};GS.stock.e??=200;GS.queue??=[]}}
+  installCustom();GS.build??={};if(SL(me)){GS.stock??={h:300,m:300,c:200,b:500,p:200,d:1500};GS.stock.e??=200;GS.queue??=[]}}
 let saveT=0;function saveGS(){if(!GS||!state.user||ENG.online||ENG.srv)return;try{localStorage.setItem(gsKey(),JSON.stringify(GS))}catch(e){}}
 function paintOwners(){if(!PATHS.length)return;for(const p of PV){if(p.sea)continue;const o=owner(p.i);PATHS[p.i].setAttribute("fill",fillOf(p.i,o))}drawBorders()}
 function capture(i,code){if(i>=NLAND||owner(i)===code)return;if(owner(i)&&!atWar(code,owner(i)))return;PRCM={};const was=owner(i);
@@ -2013,7 +2039,7 @@ function mjHTML(){const me=myCode(),off=GS.aiOff||{},W=Object.keys(GS.wars||{}),
     ${SR.length?`<ul class="blds">${SR.map(r=>`<li><span><b>Alliance secrète : ${esc(COUNTRY_NAME(r.a))} + ${esc(COUNTRY_NAME(r.b))}</b><small class="mut">demandée par ${esc(r.by)} · jour ${Math.floor((r.t||0)/24)+1}</small></span><span class="mkb"><button class="p" data-secok="${r.id}">Approuver</button><button data-secno="${r.id}">Refuser</button></span></li>`).join("")}</ul>`:`<p class="mut" style="margin:0;font-size:14px">Rien à traiter pour le moment.</p>`}
     ${sect("Ce que tu peux faire","Touche une ligne pour ouvrir l'onglet.")}<ul class="blds mjhelp">
       <li data-mjtab="play" role="button" tabindex="0"><span><b>Joueurs</b><small class="mut">Voir qui joue quel pays, exclure un joueur, lever une exclusion.</small></span></li>
-      <li data-mjtab="cmd" role="button" tabindex="0"><span><b>Pays</b><small class="mut">Prendre le commandement d'un pays, ou arrêter son IA.</small></span></li>
+      <li data-mjtab="cmd" role="button" tabindex="0"><span><b>Pays</b><small class="mut">Prendre le commandement d'un pays, arrêter son IA, créer ou supprimer un pays, déplacer un joueur.</small></span></li>
       <li data-mjtab="war" role="button" tabindex="0"><span><b>Guerres</b><small class="mut">Déclarer une guerre ou imposer la paix entre deux pays.</small></span></li>
       <li data-mjtab="map" role="button" tabindex="0"><span><b>Carte</b><small class="mut">Donner des territoires, créer ou supprimer des troupes.</small></span></li>
       <li data-mjtab="set" role="button" tabindex="0"><span><b>Partie</b><small class="mut">Activer l'IA${isAdmin(state.user)?", changer la vitesse":""}.</small></span></li></ul>`}
@@ -2025,6 +2051,15 @@ function mjHTML(){const me=myCode(),off=GS.aiOff||{},W=Object.keys(GS.wars||{}),
     h+=sect("Commander un pays","Choisis un pays, puis « Commander ce pays » : tu donnes ses ordres comme un joueur. Tu peux aussi toucher directement une armée sur la carte.")+
     `<label class="lbl">Pays commandé${mjSel("mjc",me,true)}</label><div class="row"><button class="p" data-mj="as">Commander ce pays</button></div>
     ${me?sect("IA de ce pays",off[me]?`L'IA de ${esc(COUNTRY_NAME(me))} est arrêtée : le pays ne bouge que sur tes ordres.`:`${esc(COUNTRY_NAME(me))} est dirigé par l'IA quand tu ne le commandes pas.`)+`<div class="row"><button data-mj="ai">${off[me]?"Rendre ce pays à l'IA":"Passer ce pays en manuel (IA arrêtée)"}</button></div>`:""}`}
+  if(MJTAB==="cmd"){const CX=Object.entries(GS.custom||{}),sel=MJ.cap!=null?PV[MJ.cap]:null,P2=gamePlayers(g);
+    h+=sect("Créer un pays","Donne-lui un nom, une couleur et une capitale. Ensuite, donne-lui d'autres territoires avec l'onglet Carte. Ses provinces deviennent du territoire national pour lui, et le restent pour leur ancien propriétaire. Il démarre avec la recherche de l'ancien propriétaire de sa capitale.")+
+    `<form id="mjnew" class="mjform"><label class="lbl" for="mjnn">Nom du pays<input id="mjnn" required minlength="3" maxlength="30" placeholder="République d'Occitanie" value="${esc(MJ.nn||"")}"></label>
+      <div class="tgrid"><label class="lbl" for="mjnc">Couleur<input id="mjnc" type="color" value="${MJ.nc||"#8a6d3b"}"></label><label class="lbl" for="mjnp">Qui le dirige ?<select id="mjnp"><option value="free">Libre : l'IA, puis un joueur peut le prendre</option><option value="ai">IA seulement (pas jouable)</option>${P2.map(x=>`<option value="pl:${esc(x.c)}">${esc(x.p)} (quitte ${esc(COUNTRY_NAME(x.c))})</option>`).join("")}</select></label></div>
+      <p style="margin:4px 0">Capitale : <b>${sel?esc(sel.n)+` (aujourd'hui à ${esc(COUNTRY_NAME(owner(sel.i))||"personne")})`:"pas encore choisie"}</b></p>
+      <div class="row"><button type="button" data-mjcap>${sel?"Changer la capitale":"Choisir la capitale sur la carte"}</button><button class="p" ${sel?"":"disabled"}>Créer le pays</button></div></form>
+    ${CX.length?sect(`Pays créés (${CX.length})`)+`<ul class="blds">${CX.map(([c,X])=>`<li><span><b><span class="flag" style="background:${X.c}"></span>${esc(X.n)}</b><small class="mut">${landCount(c)} province(s) · ${playerOf(c)?"joueur : "+esc(playerOf(c)):X.p?"libre":"IA seulement"}</small></span><button class="d" data-mjdel="${c}">Supprimer</button></li>`).join("")}</ul>`:""}
+    ${sect("Déplacer un joueur","Le joueur prend la tête d'un autre pays libre. Il garde son stock, sa recherche et son historique. Son ancien pays passe à l'IA.")}
+    <form id="mjmv" class="mjform"><div class="tgrid"><select id="mjmvp" aria-label="Joueur à déplacer">${P2.map(x=>`<option value="${esc(x.c)}">${esc(x.p)} (${esc(COUNTRY_NAME(x.c))})</option>`).join("")}</select><select id="mjmvc" aria-label="Nouveau pays">${mjCountries().filter(c=>MAP.countries[c]?.p&&!isHum(c)&&!g.pris?.[c]).map(c=>`<option value="${c}">${esc(COUNTRY_NAME(c))}</option>`).join("")}</select></div><div class="row"><button class="p" ${P2.length?"":"disabled"}>Déplacer</button></div></form>`}
   if(MJTAB==="war"){
     h+=sect("Déclarer une guerre ou faire la paix","Choisis les deux pays, puis l'action.")+
     `<div class="tgrid">${mjSel("mja",MJ.a)}${mjSel("mjb",MJ.b)}</div><div class="row"><button class="d" data-mj="war">Déclarer la guerre</button><button data-mj="peace">Faire la paix</button></div>
@@ -2041,7 +2076,7 @@ function mjHTML(){const me=myCode(),off=GS.aiOff||{},W=Object.keys(GS.wars||{}),
     (isAdmin(state.user)?sect("Vitesse de la partie","Pour tous les joueurs à la fois : déplacements, production, constructions, recherches et recrutements. Réservé aux administrateurs.")+`<div class="qty">${SPEEDS.map(v=>`<button data-mjspd="${v}" class="${(GS?.spd||1)===v?"on":""}">×${v}</button>`).join("")}</div>`:sect("Vitesse de la partie",`×${GS.spd||1}. Seuls les administrateurs peuvent la changer.`))+
     sect("Joueurs inactifs","Un joueur qui ne s'est pas connecté depuis ce nombre de jours réels est remplacé par l'IA. Il reprend la main dès qu'il revient.")+`<div class="qty">${[0,1,2,3,4,5].map(v=>`<button data-mjidle="${v}" class="${(GS?.idle||0)===v?"on":""}">${v?v+" j":"Jamais"}</button>`).join("")}</div>`}
   return h}
-function mjSetOwner(i,c){const was=owner(i);if(was===c)return;if(c===PV[i].o)delete GS.owners[i];else GS.owners[i]=c;PATHS[i].setAttribute("fill",fillOf(i,c));
+function mjSetOwner(i,c){const was=owner(i);if(was===c)return;{const X=GS.custom?.[c];if(X&&i<NLAND){if(!X.nat.includes(i))X.nat.push(i);if(!(i in X.prev))X.prev[i]=was}}if(c===PV[i].o)delete GS.owners[i];else GS.owners[i]=c;PATHS[i].setAttribute("fill",fillOf(i,c));
   news("dip",`${PV[i].n} passe sous le contrôle de ${COUNTRY_NAME(c)}${was?` (auparavant ${COUNTRY_NAME(was)})`:""}.`);PRCM={};saveGS()}
 function mjSpawn(i){const{c,t,n}=MJ.spawn;if(i==null)return;if(UT[t].sea&&i<NLAND){toast("Les navires se placent sur une zone maritime.");return}if(!UT[t].sea&&i>=NLAND){toast("Ces troupes se placent sur la terre ferme.");return}
   const u=mkUnit(GS.seq++,c,i,t);for(let j=1;j<n;j++)u.k.push({t,hp:UT[t].hp});if(UT[t].air)u.base=i;GS.units.push(u);MJ.spawn=null;$("pickbar").classList.add("hide");
@@ -2063,7 +2098,7 @@ let PCONT=null;   // continent opened in the country choice
 function pickHTML(){const g=curGame(),L=Object.entries(MAP.countries).filter(([,v])=>v.p).map(([c,v])=>({c,n:v.n,col:v.c,t:g.pris[c]})).sort((a,b)=>(!!a.t-!!b.t)||a.n.localeCompare(b.n));
   return`<div class="phead"><h3>Choisis ton pays</h3></div>
   <p class="mut" style="margin:0;font-size:14px">${L.filter(x=>!x.t).length} pays libres sur ${L.length}. Touche un pays pour le voir sur la carte, puis confirme sur sa fiche. Tu peux aussi toucher la carte.</p>
-  ${state.sel&&MAP.countries[state.sel]?.p&&!g.pris[state.sel]?`<div class="jsel"><span class="flag" style="background:${MAP.countries[state.sel].c}"></span><span><b>${esc(COUNTRY_NAME(state.sel))}</b><small class="mut">Capitale : ${esc(PV[capOf(state.sel)]?.n||"—")} · ${PV.filter(q=>q.o===state.sel).length} provinces</small></span><button class="p" data-jok="${state.sel}">Jouer ce pays</button></div>`:""}
+  ${state.sel&&MAP.countries[state.sel]?.p&&!g.pris[state.sel]?`<div class="jsel"><span class="flag" style="background:${MAP.countries[state.sel].c}"></span><span><b>${esc(COUNTRY_NAME(state.sel))}</b><small class="mut">Capitale : ${esc(PV[capOf(state.sel)]?.n||"—")} · ${GS?.custom?.[state.sel]?landCount(state.sel):PV.filter(q=>q.o===state.sel).length} provinces</small></span><button class="p" data-jok="${state.sel}">Jouer ce pays</button></div>`:""}
   ${[...CONT.map(c=>c[0]),"Autres"].map(cn=>{const M=L.filter(x=>contOf(x.c)===cn);if(!M.length)return"";const open=PCONT===cn||(PCONT==null&&state.sel&&contOf(state.sel)===cn);
     return`<details class="jcont" data-pcont="${esc(cn)}"${open?" open":""}><summary><b>${esc(cn)}</b><small class="mut">${M.filter(x=>!x.t).length} libres sur ${M.length}</small></summary><ul class="jl">${M.map(x=>`<li><button class="g" data-jc="${x.c}" ${x.t?"disabled":""}><span class="flag" style="background:${x.col}"></span>${esc(x.n)}<small class="mut">${x.t?"pris par "+esc(x.t):"libre"}</small></button></li>`).join("")}</ul></details>`}).join("")}`}
 document.addEventListener("toggle",e=>{const d=e.target;if(d?.dataset?.pcont==null)return;if(d.open)PCONT=d.dataset.pcont;else if(PCONT===d.dataset.pcont)PCONT="";},true);
@@ -2509,7 +2544,7 @@ const MAXL=5,SLOTS=2;
 /* Level factor of points of life, attack and defence (sheet "Progression des niveaux"). */
 const lf=l=>LVF("hp",l);
 /* Starting research: the sheet "Départ par pays" (level of each unit already known). */
-function techState(){if(!GS.tech){GS.tech={};const S=SD.START[myCode()]?.res||{mil:1,inf:1};for(const[k,v]of Object.entries(S))if(UT[k])GS.tech[k]=v;GS.tech.mil??=1;GS.tech.inf??=1}GS.resq??=[];return GS.tech}
+function techState(){if(!GS.tech){GS.tech={};const S=GS.custom?.[myCode()]?.tech||SD.START[myCode()]?.res||{mil:1,inf:1};for(const[k,v]of Object.entries(S))if(UT[k])GS.tech[k]=v;GS.tech.mil??=1;GS.tech.inf??=1}GS.resq??=[];return GS.tech}
 const tlv=k=>techState()[k]||0;
 /* Technologies (3 levels each), unlocked by a building like the units. Their effects apply to your country only. */
 const TX={x_radar:{n:"Radar",b:"aero",d:"+15 % de vision et de rayon de patrouille par niveau"},
@@ -2767,7 +2802,7 @@ const HOME={ESN:["Espagne","Catalogne","Espagne républicaine","Minorque"],CHN:[
   JPN:["Japon","Karafuto","Kouriles"],EGY:["Égypte","Canal de Suez"],TUR:["Turquie","Bosphore","Dardanelles"],GER:["Allemagne","Canal de Kiel"],DEN:["Danemark","Îles Féroé"],FIN:["Finlande","Åland"]};
 HOME.ESR=HOME.ESN;HOME.CCP=HOME.CHN;
 const HOMEC=new Map(),homeOf=c=>{if(!HOMEC.has(c))HOMEC.set(c,HOME[c]||[PV[capOf(c)]?.r].filter(Boolean));return HOMEC.get(c)};
-const natOf=(i,c)=>i<NLAND&&homeOf(c).includes(PV[i].r)&&(PV[i].o===c||NATG.some(G=>G.includes(PV[i].o)&&G.includes(c))||c==="CHN"||c==="CCP");
+const natOf=(i,c)=>i<NLAND&&(GS?.custom?.[c]?(GS.custom[c].nat||[]).includes(i):homeOf(c).includes(PV[i].r)&&(PV[i].o===c||NATG.some(G=>G.includes(PV[i].o)&&G.includes(c))||c==="CHN"||c==="CCP"));
 /* the nation's colonies at the start of the game count as colonies (−25 %), conquered land as occupied (−50 %) */
 const tstat=(i,c)=>natOf(i,c)?"nat":PV[i].o===c||GS?.col?.[i]===c?"col":"occ";
 const tmult=(i,c)=>({nat:CORE,col:COL,occ:MODS(c).occ?1+MODS(c).occ:OCC})[tstat(i,c)];
@@ -2984,6 +3019,7 @@ const grpUnits=()=>{const me=myCode();return(state.grp||[]).map(id=>GS.units.fin
 function grpOrder(to,pt,foe){let n=0;for(const g of grpUnits()){if(foe&&!(hit(g,foe)>0))continue;if(order(g,to,pt,true)){g.target=foe?foe.id:null;g.merge=null;n++}}return n}
 function tap(t,cx,cy){
   if(state.pick){pickTap(t?.dataset?.i!=null?+t.dataset.i:null);return}
+  if(state.mode==="mj"&&GS&&MJ.capPick){const i=t?.dataset?.i!=null?+t.dataset.i:null;if(i!=null&&i<NLAND){MJ.cap=i;MJ.capPick=false;$("pickbar").classList.add("hide");MJTAB="cmd";showPanel("mj")}return}
   if(state.mode==="mj"&&GS&&MJ.paint){const i=t?.dataset?.i!=null?+t.dataset.i:null;if(i!=null&&i<NLAND)act("mjOwner",i,MJ.paint);return}
   if(state.mode==="mj"&&GS&&MJ.spawn){const i=t?.dataset?.i!=null?+t.dataset.i:nearestAny(...toMap(cx,cy));if(MJ.spawn&&i!=null)act("mjSpawn",i,MJ.spawn.c,MJ.spawn.t,MJ.spawn.n);return}
   if(CH){closeChooser()}
@@ -3235,7 +3271,7 @@ $("bSpy").onclick=()=>showPanel(PANEL==="spy"?null:"spy");
 $("bMJ").onclick=()=>showPanel(PANEL==="mj"?null:"mj");
 $("bJournal").onclick=()=>{$("bJournal").classList.remove("new");JDAY=null;showPanel(PANEL==="journal"?null:"journal")};
 $("bDiplo").onclick=()=>{TR.with=null;WP.with=null;VS.with=null;SV.with=null;DW.with=null;showPanel(PANEL==="diplo"?null:"diplo")};
-$("pickdone").onclick=()=>{if(state.mode==="mj"&&(MJ.paint||MJ.spawn)){MJ.paint=null;MJ.spawn=null;$("pickbar").classList.add("hide");showPanel("mj");return}endPick()};
+$("pickdone").onclick=()=>{if(state.mode==="mj"&&(MJ.paint||MJ.spawn||MJ.capPick)){MJ.paint=null;MJ.spawn=null;MJ.capPick=false;$("pickbar").classList.add("hide");showPanel("mj");return}endPick()};
 $("panel").addEventListener("change",e=>{const el=e.target;if(el.id==="mgmiss"){MG.miss=el.value;showPanel("mgmt");return}
   if(PANEL==="spy"){if(el.id==="spk")SP.k=el.value;else if(el.id==="spc")SP.c=el.value;else if(el.id==="spp")SP.p=+el.value;else return;if(el.id!=="spp")SP.p=null;showPanel("spy");return}
   if(SV.with){if(el.dataset.sa){const id=+el.dataset.sa;el.checked?SV.pick.add(id):SV.pick.delete(id);SV.pe=false;const sc=$("panel").scrollTop;showPanel("diplo");$("panel").scrollTop=sc;return}
@@ -3247,7 +3283,23 @@ $("panel").addEventListener("input",e=>{const el=e.target;if(el.id==="mgq"){MG.q
   if(el.id==="sprice"){SV.price=+el.value||0;SV.pe=true;return}
   if(el.id==="sbn"&&SV.with){SV.n=Math.max(1,Math.round(+el.value||1));const t=$("sbtot");if(t)t.textContent=`Total : ${(buyPrice(SV.t,sellLv(SV.with))*SV.n).toLocaleString("fr-FR")} $ · tu as ${Math.floor(GS.stock.d).toLocaleString("fr-FR")} $`;return}if(el.dataset.side)TR[el.dataset.side][el.dataset.t]=Math.max(0,+el.value||0)});
 function keepOpen(c){const same=DW.with===c&&PANEL==="diplo",sc=$("panel").scrollTop;DW.with=c;showPanel("diplo");if(same)$("panel").scrollTop=sc}
+/* MJ: create / delete a country, move a player */
+function mjMove(from,to){const g=curGame(),who=g.pris?.[from];
+  if(ONLINE){const id=PROF.find(a=>a.pseudo===who)?.id;return call("move",{game:g.id,user:id,pays:to}).then(()=>refreshGames()).then(()=>{sync();toast(`${who} dirige maintenant ${COUNTRY_NAME(to)}.`);if(PANEL==="mj")showPanel("mj")}).catch(e=>toast(e.message))}
+  try{movePlayer(from,to)}catch(e){toast(errTxt(e.message));return}
+  if(who===state.user?.pseudo){state.joined[g.id]=to;save()}else{try{const J=JSON.parse(localStorage.getItem("ody-joined-"+who)||"{}");J[g.id]=to;localStorage.setItem("ody-joined-"+who,JSON.stringify(J))}catch(e){}}
+  saveGS();paintOwners();drawUnits();toast(`${who} dirige maintenant ${COUNTRY_NAME(to)}.`);if(PANEL==="mj")showPanel("mj")}
+$("panel").addEventListener("submit",e=>{const f=e.target;if(f.id!=="mjnew"&&f.id!=="mjmv")return;e.preventDefault();if(state.mode!=="mj")return;
+  if(f.id==="mjnew"){const n=$("mjnn").value.trim(),col=$("mjnc").value,pl=$("mjnp").value,cap=MJ.cap;
+    act("mjNew",n,col,cap,pl!=="ai");const X=Object.entries(GS.custom||{}).find(([,x])=>x.n===n);if(!X)return showPanel("mj");
+    paintOwners();toast(`${n} est créé. Donne-lui d'autres territoires avec l'onglet Carte.`);MJ.c=X[0];MJ.cap=null;MJ.nn="";MJ.nc=null;
+    if(pl.startsWith("pl:")){const from=pl.slice(3);setTimeout(()=>mjMove(from,X[0]),ONLINE?1500:0)}
+    showPanel("mj");return}
+  if(f.id==="mjmv"){const from=$("mjmvp").value,to=$("mjmvc").value;if(!from||!to)return;const who=curGame().pris?.[from];
+    ask("Déplacer le joueur",`${who} quitte ${COUNTRY_NAME(from)} et prend la tête de ${COUNTRY_NAME(to)}. ${COUNTRY_NAME(from)} passe à l'IA.`,"Déplacer",()=>mjMove(from,to))}});
 $("panel").addEventListener("click",e=>{
+  {const b=e.target.closest("[data-mjcap]");if(b&&state.mode==="mj"){MJ.nn=$("mjnn")?.value||"";MJ.nc=$("mjnc")?.value;MJ.capPick=true;$("panel").classList.add("hide");$("pickbar").classList.remove("hide");$("picktxt").textContent="Touche la province qui sera la capitale du nouveau pays.";$("pickinfo").textContent="";return}}
+  {const b=e.target.closest("[data-mjdel]");if(b&&state.mode==="mj"){const c=b.dataset.mjdel;return ask("Supprimer ce pays ?",`${COUNTRY_NAME(c)} disparaît : ses provinces reviennent à leurs anciens propriétaires et ses armées sont dissoutes.`,"Supprimer",()=>{act("mjDel",c);paintOwners();drawUnits();showPanel("mj")})}}
   {const tr=e.target.closest("tr[data-sf]");if(tr){SF=SF===tr.dataset.sf?null:tr.dataset.sf;showPanel("stats");return}}
   {const b=e.target.closest("[data-stab]");if(b){STAB=b.dataset.stab;showPanel("stats");return}}
   {const b=e.target.closest("[data-hf]");if(b){HF=b.dataset.hf||null;showPanel("hist");return}}
@@ -3306,7 +3358,7 @@ $("panel").addEventListener("click",e=>{
   if(d.pc==="wsend"){const c=WP.with,day=+$("wd").value,h=+$("wh").value,at=(day-1)*24+h;
     if(at<=GS.t){toast("Cette heure est déjà passée : choisis un moment à venir.");return}
     WP.with=null;act("plan",c,at);return keepOpen(c)}});
-$("btnBack").onclick=()=>{if(ONLINE)netClose();stopLoop();saveGS();GS=null;state.tab="games";state.game=null;state.mode=null;save();render();if(ONLINE)refreshGames().then(render)};
+$("btnBack").onclick=()=>{if(ONLINE)netClose();stopLoop();saveGS();GS=null;installCustom();state.tab="games";state.game=null;state.mode=null;save();render();if(ONLINE)refreshGames().then(render)};
 $("acc").value=String(ACC);$("acc").onchange=e=>{if(!isAdmin(state.user)){e.target.value="1";ACC=1;return}ACC=+e.target.value;try{localStorage.setItem("ody-acc",ACC)}catch(err){}if(state.selU)renderCard();toast(ACC>1?`Temps accéléré ×${ACC} pour tester.`:"Vitesse normale : 1 heure de jeu = 30 minutes.")};
 $("setupdem").onclick=()=>{if(SPL.t){const t=SPL.t,n=SPL.n;return ask("Démobiliser ?",`${n} × ${UT[t].n} sont dissoutes. Tu récupères la moitié de leur coût.`,"Démobiliser",()=>act("demobT",t,n),true)}const b=document.createElement("button");b.dataset.c="demob";$("card").appendChild(b);b.click();b.remove()};
 $("setuphelp").onclick=()=>{const b=$("setupbar");b.classList.toggle("help");$("setuphelp").setAttribute("aria-expanded",b.classList.contains("help"))};
@@ -4213,7 +4265,7 @@ window.claude?.hot?.snapshot?.(()=>snap());
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 /* ---------- Online play: accounts, games and the shared game state live on the server (Supabase). ---------- */
 const NET={game:null,v:0,last:0,busy:false,again:false,chan:null,flying:null,timer:0};
-const ERRS={CONNEXION_REQUISE:"Ta session a expiré : reconnecte-toi.",PAYS_PRIS:"Ce pays vient d'être pris par un autre joueur.",DEJA_DANS_LA_PARTIE:"Tu joues déjà dans cette partie.",
+const ERRS={PAS_JOUEUR:"Ce joueur n'est plus dans la partie.",PAYS_INCONNU:"Ce pays n'existe pas.",CONNEXION_REQUISE:"Ta session a expiré : reconnecte-toi.",PAYS_PRIS:"Ce pays vient d'être pris par un autre joueur.",DEJA_DANS_LA_PARTIE:"Tu joues déjà dans cette partie.",
   EXCLU:"Tu as été exclu de cette partie.",PARTIE_TERMINEE:"Cette partie est terminée.",INTERDIT:"Tu n'as pas le droit de faire cela.",OCCUPE:"Le serveur est occupé : réessaie dans un instant.",PARTIE_INCONNUE:"Cette partie n'existe plus."};
 const errTxt=m=>ERRS[m]||m||"Le serveur ne répond pas.";
 async function call(op,body={}){const{data,error}=await SB.functions.invoke("game",{body:{op,...body}});
@@ -4239,7 +4291,7 @@ function applyState(d){if(!d?.gs||state.game!==NET.game||d.v<NET.v)return;
   /* safety: the game was made on the other map than the one loaded here -> reload the page on the right map */
   {const mv=String(d.gs.mapv||"").split("|")[0];if(mv&&MAP&&mv!==MAP.v){const want=mv.startsWith("1939-v2")?"v2":"v1";
     if(want!==MAPW){try{sessionStorage.setItem("ody-map",want)}catch(e){}save();$("loading")?.classList.remove("hide");location.reload();return}}}NET.v=d.v;NET.last=Date.now();
-  const fresh=!GS;GS=installSlots(d.gs);ENG.online=true;ACC=GS.spd||1;if(d.me)state.joined[state.game]=d.me;PRCM={};MODC.clear();
+  const fresh=!GS;GS=installSlots(d.gs);installCustom();ENG.online=true;ACC=GS.spd||1;if(d.me)state.joined[state.game]=d.me;PRCM={};MODC.clear();
   if(SENDQ.length){ENG.mute=true;try{for(const[n,a]of SENDQ)try{CMDS[n](...a)}catch(e){}}finally{ENG.mute=false}}
   showNtf(fresh);if(state.selU&&!GS.units.some(u=>u.id===state.selU))state.selU=null;
   paintOwners();drawUnits();drawCap();drawRbar();computeVis();
@@ -4270,7 +4322,7 @@ function onlineStep(gh){GS.t=(GS.t||0)+gh;GS.cacc=(GS.cacc||0)+gh;for(const u of
 if(globalThis.ODY_SERVER){ENG.srv=true;
   const meta=m=>{state.game=m.id;let g=GAMES.find(x=>x.id===m.id);if(!g){g={id:m.id,nom:m.nom||"",statut:m.statut||"live",pris:{},max:30,vitesse:"x1"};GAMES.push(g)}
     g.pris={};for(const[c,p]of Object.entries(m.players||{}))g.pris[c]=p;return g};
-  const fix=()=>{MODC.clear();PRCM={};for(const k in VISC)delete VISC[k]};
+  const fix=()=>{installCustom();MODC.clear();PRCM={};for(const k in VISC)delete VISC[k]};
   globalThis.ODY={
     init(mapText){if(!MAP){MAP=JSON.parse(mapText);for(const c of Object.values(MAP.countries))c.p=true;buildMap()}if(PATHS.length!==PV.length)PATHS=PV.map(()=>document.createElement("path"));return NLAND},
     version:()=>MAP.v+"|sd9",
@@ -4284,8 +4336,9 @@ if(globalThis.ODY_SERVER){ENG.srv=true;
     /* A player takes a free country. doc: doctrine. Before the game really starts (day 1), his starting army follows his doctrine. */
     join(code,pseudo,doc){if(!MAP.countries[code])throw new Error("PAYS_INCONNU");if(isHum(code))throw new Error("PAYS_PRIS");
       addPlayer(GS,code,pseudo,SD.DOC[doc]?doc:"Défense en profondeur");delete (GS.aiOff||{})[code];
-      if((GS.t||0)<24){const keep=GS.units.filter(u=>u.o!==code);const r=startForces(code,docOf(code),GS.seq,GS.build);GS.units=keep.concat(r.out);GS.seq=r.seq}
+      if((GS.t||0)<24&&!GS.custom?.[code]){const keep=GS.units.filter(u=>u.o!==code);const r=startForces(code,docOf(code),GS.seq,GS.build);GS.units=keep.concat(r.out);GS.seq=r.seq}
       curGame().pris[code]=pseudo;fix();asCtx(code,()=>{techState();hist("evt",`Tu prends la tête de ${COUNTRY_NAME(code)}.`)});news("dip",`${pseudo} prend la tête de ${COUNTRY_NAME(code)}.`);return true},
+    move(from,to){movePlayer(from,to);fix();return true},
     leave(code){delete GS.P[code];delete curGame().pris[code];fix();return true},
     /* A player's order. Runs in his context; his own notifications are not stored (he already saw them on screen). */
     /* The player is here: note it (at most every 10 minutes when he only watches). Returns true if the game changed. */
