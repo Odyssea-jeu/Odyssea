@@ -531,7 +531,9 @@ main>.note,main>p.mut,.head .mut{color:#cdbd98}
 .side button:hover{border-color:rgba(176,141,87,.6)}
 .side button.on{background:#263852;border-color:var(--gold);color:#fff3d6}
 .shell main{max-width:1240px;padding:22px 26px 40px}
-@media(max-width:900px){.side{display:none}}
+@media(max-width:900px){.shell{flex-direction:column}.side{position:static;width:auto;height:auto;flex-direction:row;padding:6px 8px;border-right:0;border-bottom:1px solid var(--gold);overflow-x:auto;justify-content:flex-start;gap:4px}
+  .side nav{flex-direction:row;gap:4px}.side button{min-height:44px;padding:0 10px;gap:8px;font-size:15px;white-space:nowrap}.side button svg{width:20px;height:20px}.side [data-tab="games"],.side [data-tab="wiki"],.side [data-side="profile"],.side [data-side="logout"]{display:none}}
+.tscroll{overflow-x:auto}.tscroll .rtab{min-width:560px}
 .top{padding:6px 20px;min-height:79px;box-sizing:border-box;flex-wrap:nowrap}
 .tabs{align-self:stretch;gap:4px}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:84px;font-size:15px;font-weight:500;border:1px solid transparent;border-bottom:2px solid transparent;margin:4px 0}
@@ -581,6 +583,75 @@ main .sheet>h3:first-child svg{color:var(--gold2)}
 .side button{font-weight:400}
 .record dl{grid-template-columns:repeat(3,minmax(0,1fr));max-width:640px}
 .record dl>div{border-top:0}
+
+/* ranking, career, alliances, messages */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nbadge{min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#b3302a;color:#fff;font:700 12px/20px "EB Garamond",sans-serif;text-align:center;box-sizing:border-box}
+#bellBtn{position:relative}#bellBtn .nbadge{position:absolute;top:0;right:-2px}
+.side .nbadge{margin-left:auto}
+.head .sp{flex:1}
+.head>button.g.hb{background:transparent;color:var(--cream);border-color:rgba(176,141,87,.6);min-height:46px}
+.cstack{display:flex;flex-direction:column;gap:18px;margin-bottom:18px}
+#view>.sheet+.sheet,#view .cstack+.cols{margin-top:18px}
+#view>section.sheet{margin-top:18px}#view>.head+section.sheet,#view>.head+.algrid{margin-top:0}
+.lvbar{height:14px;border:1px solid var(--gold);background:#fbf5e6}.lvbar i{display:block;height:100%;background:linear-gradient(90deg,#b08d57,#d4b06a)}
+.fav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.favsym{display:grid;place-items:center;width:96px;height:96px;background:var(--navy2);border:1px solid var(--gold);outline:1px solid rgba(176,141,87,.45);outline-offset:3px;flex:none}
+.favt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}.favt small{font-size:14px;letter-spacing:.08em;text-transform:uppercase}.favt b{font:700 32px/1.05 "Cormorant Garamond",serif}.favt i{font-size:15px}
+.favn{display:flex;gap:6px 28px;flex-wrap:wrap;margin:0}.favn div{display:flex;flex-direction:column}.favn dt{font-size:14px}.favn dd{margin:0;font-size:24px;font-weight:600;font-variant-numeric:lining-nums}
+.ufams{display:flex;flex-direction:column;gap:10px}
+.ufam{border:1px solid var(--gold);background:#f6edd6}
+.ufam summary{display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:44px;cursor:pointer;font-size:18px;font-weight:600;flex-wrap:wrap}
+.ufam summary small{margin-left:auto;font-size:15px;font-weight:400}
+.utab,.rtab{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:lining-nums}
+.utab th,.utab td,.rtab th,.rtab td{padding:7px 10px;border-bottom:1px solid rgba(176,141,87,.35);text-align:right}
+.utab th:first-child,.rtab th[scope=row],.rtab td:first-child{text-align:left}
+.utab thead th,.rtab thead th{font-size:14px;font-weight:600;border-bottom:1px solid var(--gold)}
+.rtab thead th:nth-child(-n+3){text-align:left}.rtab th[scope=row]{font-weight:400}
+.rtab tr.me{background:#e6d4a8;font-weight:600}
+.rkbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.rkbar span{margin-right:6px}
+.rkbar button{min-height:44px;padding:0 18px;background:transparent;font-weight:600}.rkbar button.on{background:var(--navy2);color:#fff3d6}
+.rkm{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#1f2a38;font-weight:700}.rk0{background:#d4af37}.rk1{background:#b8bcc2}.rk2{background:#c08451}.rkn{display:inline-block;width:32px;text-align:center}
+.lnk{background:none;border:0;padding:0;min-height:0;display:inline-flex;align-items:center;gap:10px;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(176,141,87,.7);text-underline-offset:3px}
+.rkav{width:34px;height:34px;border-radius:50%;overflow:hidden;border:1.5px solid var(--gold);flex:none;background:#22324a;display:inline-block}.rkav svg,.rkav img{width:100%;height:100%;display:block;object-fit:cover}
+.pphead{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.pphead>div{display:flex;flex-direction:column;flex:1 1 200px}.ppn{font:700 32px/1.1 "Cormorant Garamond",serif}
+.ashield{display:grid;place-items:center;width:40px;height:46px;background:var(--navy2);color:var(--gold2);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);font:700 12px "EB Garamond",sans-serif;flex:none}
+.ashield.big{width:72px;height:82px;font:700 22px "Cormorant Garamond",serif}
+.alhead{display:flex;gap:16px;align-items:center;margin-bottom:10px}.alhead>div{display:flex;flex-direction:column}
+.algrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}.alcol{display:flex;flex-direction:column;gap:18px}
+@media(max-width:900px){.algrid{grid-template-columns:1fr}}
+.almem,.allist{list-style:none;margin:0;padding:0}
+.almem li,.allist li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid rgba(176,141,87,.35);flex-wrap:wrap}
+.mtxt{display:flex;flex-direction:column;min-width:0;flex:1}.mtxt small{font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.akda{font-size:15px}.aacts{display:flex;gap:6px}.aacts select{min-height:40px}.aacts button{min-height:40px}
+.alreq{margin-top:12px;padding:10px 12px;border:1px solid var(--gold);background:#f6edd6}.alreq p{margin:8px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.alrules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.mnew{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mnew input{flex:1;min-width:150px}.mnew label{width:100%;font-weight:600}
+.msgbox{padding-bottom:0}
+.mgrid{display:grid;grid-template-columns:320px minmax(0,1fr);min-height:560px;margin:0 -20px}
+.mlist{border-right:1px solid var(--gold);display:flex;flex-direction:column;min-width:0}
+.mlist .mnew{padding:10px 12px;border-bottom:1px solid var(--gold)}
+.mlist ul{list-style:none;margin:0;padding:0;overflow:auto;max-height:600px}
+.mlist li>button{width:100%;display:flex;gap:10px;align-items:center;padding:10px 12px;background:transparent;border:0;border-left:3px solid transparent;border-radius:0;text-align:left;min-height:60px}
+.mlist li>button.on{background:#e6d4a8;border-left-color:var(--gold)}.mlist li>button:hover{background:#ecdcb4}
+.mlist li.blank{padding:14px}
+.mmeta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px}
+.nb{background:#b3302a;color:#fff;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;font-size:12px;padding:0 4px}
+.mthread{display:flex;flex-direction:column;min-width:0;min-height:560px}
+.mth{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--gold);flex-wrap:wrap}.mth b{font-size:19px}.mth small{font-style:italic}
+.mback{display:none}
+.mmsgs{list-style:none;margin:0;padding:16px;display:flex;flex-direction:column;gap:12px;flex:1;overflow:auto;max-height:560px}
+.mmsgs li{display:flex;gap:10px;align-items:flex-end}.mmsgs li.mine{flex-direction:row-reverse}
+.mmsgs li>div{max-width:75%;padding:8px 12px;border:1px solid var(--gold);background:#fbf5e6;overflow-wrap:anywhere}.mmsgs li.mine>div{background:var(--navy2);color:var(--cream)}
+.mmsgs small{display:block;font-weight:600;margin-bottom:2px;font-size:13px}
+.mform{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--gold);align-items:flex-end}.mform textarea{flex:1;min-height:48px;resize:vertical;font-size:16px;padding:8px 10px}
+.sheet form.mnew,.sheet form.mform,.algrid form.pform{border:0;box-shadow:none;background:none;outline:0;padding:0;margin:0;max-width:none;width:auto}
+.sheet form.mform{padding:12px 16px}.mlist form.mnew{padding:10px 12px}
+.mform button,.mnew button{width:auto;flex:none;min-height:48px;padding:0 18px}.mform textarea{width:auto;min-width:0}
+.sheet select{min-height:44px;font-size:16px;padding:0 8px}
+main>.row button.g{color:var(--cream);border-color:rgba(176,141,87,.6);background:transparent}
+.algrid form.pform{display:flex;flex-direction:column;gap:10px}.algrid form.pform button{align-self:flex-start;width:auto;padding:0 22px}
+@media(max-width:760px){.mgrid{grid-template-columns:1fr}.mlist{border-right:0}.mlist.hasc{display:none}.mlist:not(.hasc)+.mthread{display:none}.mback{display:inline-flex}.mthread{min-height:70vh}}
 @media(max-width:600px){.stat{gap:10px;padding:10px}.stat .sico{width:40px;height:40px}.stat .sico svg{width:22px;height:22px}.stat span{font-size:15px}.head>button.p{min-height:44px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -634,12 +705,12 @@ main .sheet>h3:first-child svg{color:var(--gold2)}
       <button id="t-games" role="tab" data-tab="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20M4 4h3.5M4 4v3.5M20 4h-3.5M20 4v3.5M15 19l3-3M9 19l-3-3"/></svg><span>Partie</span></button>
       <button id="t-wiki" role="tab" data-tab="wiki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Wiki</span></button>
     </nav>
-    <div class="who"><span class="nm" id="whoName"></span><button class="g ic" id="profBtn" aria-label="Profil" title="Profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.5"/><path d="M5.5 18.5c1.5-2.6 3.8-3.8 6.5-3.8s5 1.2 6.5 3.8"/></svg></button><button class="g ic" id="logout" aria-label="Déconnexion" title="Déconnexion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg></button></div>
+    <div class="who"><span class="nm" id="whoName"></span><button class="g ic" id="bellBtn" aria-label="Messages" title="Messages"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg><span class="nbadge hide" aria-hidden="true"></span></button><button class="g ic" id="profBtn" aria-label="Profil" title="Profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.5"/><path d="M5.5 18.5c1.5-2.6 3.8-3.8 6.5-3.8s5 1.2 6.5 3.8"/></svg></button><button class="g ic" id="logout" aria-label="Déconnexion" title="Déconnexion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg></button></div>
   </header>
   <div class="shell">
   <aside class="side" id="side" aria-label="Menu du lobby">
-    <nav><button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/></svg>Lobby</button><button data-tab="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20M4 4h3.5M4 4v3.5M20 4h-3.5M20 4v3.5M15 19l3-3M9 19l-3-3"/></svg>Parties</button><button data-tab="wiki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Wiki</button></nav>
-    <nav><button data-side="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.5"/><path d="M5.5 18.5c1.5-2.6 3.8-3.8 6.5-3.8s5 1.2 6.5 3.8"/></svg>Profil</button><button data-side="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg>Déconnexion</button></nav>
+    <nav><button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/></svg>Lobby</button><button data-tab="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20M4 4h3.5M4 4v3.5M20 4h-3.5M20 4v3.5M15 19l3-3M9 19l-3-3"/></svg>Parties</button><button data-side="rank"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 20h4v-8H4zm6 0h4V4h-4zm6 0h4v-12h-4z"/></svg>Classement</button><button data-side="ally"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.5 8.8-8 10.5-4.5-1.7-8-5.5-8-10.5v-6z"/></svg>Alliances</button><button data-tab="wiki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Wiki</button></nav>
+    <nav><button data-side="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Messages<span class="nbadge hide" aria-hidden="true"></span></button><button data-side="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.5"/><path d="M5.5 18.5c1.5-2.6 3.8-3.8 6.5-3.8s5 1.2 6.5 3.8"/></svg>Profil</button><button data-side="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg>Déconnexion</button></nav>
   </aside>
   <main id="view"></main>
   </div>
@@ -859,19 +930,19 @@ function psResults(){const q=PS.q.trim().toLowerCase();if(!q&&!PS.p)return"";
   return`<ul class="psl">${L.map(a=>`<li><button class="g" data-act="pview" data-p="${esc(a.pseudo)}"><span class="psav">${avatarHTML(a.avatar)}</span><span><b>${esc(a.pseudo)}</b><small class="mut">${esc(titleOf(a.pseudo)||a.role||"Membre")}</small></span></button></li>`).join("")}</ul>`}
 function profileView(p){const a=accOf(p),cs=careerStats(p),tiers=Object.keys(ACH).reduce((n,k)=>n+achTier(a,k),0),titles=Object.keys(ACH).filter(k=>achTitled(a,k)).map(k=>ACH[k].title),wr=cs.games?Math.round(cs.win/cs.games*100):0;
   return`<div class="pview"><div class="pvhead"><span class="pvav">${avatarHTML(a.avatar)}</span><div><h4>${esc(a.pseudo)}</h4>${titleOf(p)?`<div class="ptitle">${esc(titleOf(p))}</div>`:""}<small class="mut">${esc(a.role||"Membre")} · membre depuis ${esc(a.depuis||"—")}${cs.fav?" · joue surtout "+esc(COUNTRY_NAME(cs.fav)):""}</small></div>
-      <button class="g" data-act="pclose" style="margin-left:auto">Fermer</button></div>
+      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="p" data-act="ppage" data-p="${esc(a.pseudo)}">Voir sa carrière</button>${a.pseudo!==state.user.pseudo?`<button class="g" data-act="msgto" data-p="${esc(a.pseudo)}">Message</button>`:""}<button class="g" data-act="pclose">Fermer</button></span></div>
     <div class="sgrid"><div class="stile"><b>${cs.games}</b><span>Parties jouées</span></div><div class="stile"><b>${cs.win}</b><span>Victoires · ${wr} %</span></div><div class="stile"><b>${cs.conq}</b><span>Provinces conquises</span></div><div class="stile"><b>${cs.rec}</b><span>Divisions levées</span></div><div class="stile"><b>${tiers}</b><span>Paliers de succès</span></div></div>
     <div class="kdag">${kdaTile("KDA global",cs.k,cs.l,cs.a,"Contre l'IA et les joueurs")}${kdaTile("KDA contre les joueurs",cs.kp,cs.dp,cs.ap,"Seulement contre les pays dirigés par un joueur")}</div>
     <p class="mut" style="margin:0">${titles.length?`Titres débloqués : ${titles.map(esc).join(", ")}.`:"Aucun titre débloqué pour le moment."}</p></div>`}
-function careerStats(p){const u=p?{pseudo:p}:state.user,r={games:0,rec:0,conq:0,k:0,l:0,win:0,a:0,kp:0,dp:0,ap:0},fav={};
+function careerStats(p){const u=p?{pseudo:p}:state.user,r={games:0,rec:0,conq:0,k:0,l:0,win:0,a:0,kp:0,dp:0,ap:0,u:{k:{},l:{},r:{}}},fav={},addU=X=>{if(!X)return;for(const w of["k","l","r"])for(const t in X[w]||{})r.u[w][t]=(r.u[w][t]||0)+(+X[w][t]||0)};
   if(ONLINE){const id=PROF.find(a=>a.pseudo===u?.pseudo)?.id;for(const x of GPL.filter(x=>x.user_id===id)){r.games++;fav[x.pays]=(fav[x.pays]||0)+1;const S=x.stats||{};
-      r.rec+=S.rec||0;r.conq+=S.conq||0;r.win+=S.win||0;const K=S.kda;if(K){r.k+=K.k||0;r.l+=K.d||0;r.a+=K.a||0;r.kp+=K.kp||0;r.dp+=K.dp||0;r.ap+=K.ap||0}}
+      r.rec+=S.rec||0;r.conq+=S.conq||0;r.win+=S.win||0;addU(S.u);const K=S.kda;if(K){r.k+=K.k||0;r.l+=K.d||0;r.a+=K.a||0;r.kp+=K.kp||0;r.dp+=K.dp||0;r.ap+=K.ap||0}}
     r.fav=Object.entries(fav).sort((a,b)=>b[1]-a[1])[0]?.[0]||null;return r}
   let J=state.joined;if(p&&p!==state.user?.pseudo){try{J=JSON.parse(localStorage.getItem("ody-joined-"+p)||"{}")||{}}catch(e){J={}}}
   for(const g of GAMES){const c=J[g.id];if(!c)continue;r.games++;fav[c]=(fav[c]||0)+1;let G2=null;try{G2=JSON.parse(localStorage.getItem("ody-gs-"+u.pseudo+"-"+g.id)||"null")}catch(e){}if(!G2)continue;
     for(const h of G2.hist||[]){if(h.k==="rec")r.rec++;if(h.k==="war"&&h.x.startsWith("Tu prends"))r.conq++}
     if(G2.win?.c===c)r.win++;
-    const K=G2.kda,S=G2.stats?.[c];if(K){r.k+=K.k;r.l+=K.d;r.a+=K.a;r.kp+=K.kp;r.dp+=K.dp;r.ap+=K.ap}else if(S){r.k+=sum(S.k);r.l+=sum(S.l)}}
+    const K=G2.kda,S=G2.stats?.[c];addU(S);if(K){r.k+=K.k;r.l+=K.d;r.a+=K.a;r.kp+=K.kp;r.dp+=K.dp;r.ap+=K.ap}else if(S){r.k+=sum(S.k);r.l+=sum(S.l)}}
   r.fav=Object.entries(fav).sort((a,b)=>b[1]-a[1])[0]?.[0]||null;return r}
 const kda=(k,d,a)=>((k+a)/Math.max(1,d)).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
 function kdaTile(t,k,d,a,note){return`<div class="kda"><span class="kdat">${t}</span><b>${kda(k,d,a)}</b><span class="kdan"><span><i>${k.toLocaleString("fr-FR")}</i>destruites</span><span><i>${d.toLocaleString("fr-FR")}</i>perdues</span><span><i>${a.toLocaleString("fr-FR")}</i>assistances</span></span><small class="mut">${note}</small></div>`}
@@ -885,7 +956,7 @@ function home(){const u=state.user,live=myGames().length,cs=careerStats();
       <dl>
         <div><dt>Pays de prédilection</dt><dd>${cs.fav?esc(COUNTRY_NAME(cs.fav)):"—"}</dd></div>
         <div><dt>Membre depuis</dt><dd>${esc(u.depuis)}</dd></div>
-        <div><dt>Score de commandement</dt><dd>0</dd></div>
+        <div><dt>Niveau</dt><dd>${levelOf(u.pseudo).lv}</dd></div>
         <div><dt>Parties en cours</dt><dd>${live}</dd></div>
       </dl>
     </div>
@@ -2913,7 +2984,7 @@ function spawn(me,c,k){if(!UT[k].sea){const u=mkUnit(GS.seq++,me,c,k);u.k[0].l=t
   const s=seaNear(c)??c,u=mkUnit(GS.seq++,me,s,k),[x,y]=coastPoint(c,s);u.x=x;u.y=y;u.seg=[s,s];u.k[0].l=tlv(k);u.k[0].hp=UT[k].hp*lf(tlv(k));return u}
 function processQueue(){const me=myCode();let changed=false;
   GS.queue=GS.queue.filter(x=>{if(GS.t<x.end)return true;changed=true;const k=x.t||"inf";
-    if(owner(x.c)===me){GS.units.push(spawn(me,x.c,k));PRCM={};toast(`${UT[k].n} prête à ${PV[x.c].n}.`);hist("rec",`${UT[k].n} prête à ${PV[x.c].n}.`)}
+    if(owner(x.c)===me){GS.units.push(spawn(me,x.c,k));PRCM={};{const so=((GS.stats??={})[me]??={k:{},l:{}});(so.r??={})[k]=(so.r[k]||0)+1}toast(`${UT[k].n} prête à ${PV[x.c].n}.`);hist("rec",`${UT[k].n} prête à ${PV[x.c].n}.`)}
     else toast(`Production annulée : ${PV[x.c].n} n'est plus à toi.`);return false});
   return changed}
 /* buildings under construction: done when their time is up */
@@ -3178,9 +3249,12 @@ function render(){
   $("view").classList.toggle("hide",inMap);$("mapView").classList.toggle("hide",!inMap);$("app").classList.toggle("full",inMap);
   for(const b of document.querySelectorAll(".side [data-side]"))b.classList.toggle("on",b.dataset.side===state.tab);
   for(const b of document.querySelectorAll(".tabs button,.side [data-tab]")){const a=b.dataset.tab===(inMap?"games":state.tab);b.classList.toggle("on",a);b.setAttribute("aria-selected",a)}
-  if(!inMap)$("view").innerHTML=state.tab==="home"?home():state.tab==="wiki"?wiki():state.tab==="profile"?profile():games()}
+  if(!SOC.started){SOC.started=1;socStart()}badges();
+  if(!inMap){const T=state.tab;$("view").innerHTML=T==="home"?home():T==="wiki"?wiki():T==="profile"?profile():T==="rank"?rankHTML():T==="ally"?allyHTML():T==="msg"?msgHTML():T==="ppage"&&PPG.p?ppageHTML(PPG.p):T==="ppage"?home():games();
+    if(T==="msg"){const L=$("mmsgs");if(L)L.scrollTop=L.scrollHeight;markRead()}}}
 function profile(){const u=accOf(state.user.pseudo)||state.user;
-  return`<div class="head"><h2>Profil</h2></div>
+  return`<div class="head"><h2>Profil</h2><span class="sp"></span><button class="p" data-act="ppage" data-p="${esc(u.pseudo)}">Ma carrière détaillée</button></div>
+  <div class="cstack">${careerHTML(u.pseudo)}</div>
   <div class="cols">
   <section class="sheet"><h3>Mon compte</h3><dl class="kv"><dt>Pseudo</dt><dd>${esc(u.pseudo)}</dd><dt>Rôle</dt><dd>${esc(roleOf(u))}</dd><dt>Adresse e-mail</dt><dd>${u.email?esc(u.email):"aucune : ajoute-en une pour pouvoir retrouver ton compte"}</dd><dt>Membre depuis</dt><dd>${esc(u.depuis)}</dd></dl>
     ${(()=>{const ua=accOf(u.pseudo)||u,T=Object.keys(ACH).filter(k=>achTitled(ua,k));return`<label class="lbl" style="margin-top:12px">Titre affiché sous ton pseudo<select id="ptitle">${`<option value="">Aucun</option>`+T.map(k=>`<option value="${k}" ${u.title===k?"selected":""}>${esc(ACH[k].title)}</option>`).join("")}</select></label>${T.length?"":`<small class="mut">Tu débloques un titre en terminant le palier 3 d'un succès.</small>`}`})()}
@@ -3190,6 +3264,171 @@ function profile(){const u=accOf(state.user.pseudo)||state.user;
   </div>
   <div class="row"><button class="g" data-act="logout">Se déconnecter</button></div>
   <p class="note">Le jeu n'est pas encore en ligne : pour l'instant, les comptes sont enregistrés sur cet appareil.</p>`}
+/* ---------- Career by unit, level, ranking ---------- */
+const UFAM=[["inf","Infanterie"],["art","Artillerie"],["arm","Blindés"],["air","Aviation"],["sea","Marine"]];
+const famOf=t=>UT[t]?.b==="arm"||UT[t]?.b==="art"||UT[t]?.b==="inf"?UT[t].b:UT[t]?.air?"air":UT[t]?.sea?"sea":UT[t]?.b||"inf";
+/* NATO-style symbol of a unit family */
+function usym(f,w=40,col="currentColor"){const h=Math.round(w*.64),sw=1.6;let c="";
+  if(f==="inf")c=`<path d="M1 1L${w-1} ${h-1}M${w-1} 1L1 ${h-1}" stroke="${col}" stroke-width="1.4"/>`;
+  else if(f==="art")c=`<circle cx="${w/2}" cy="${h/2}" r="${w/11}" fill="${col}"/>`;
+  else if(f==="arm")c=`<rect x="${w*.22}" y="${h*.3}" width="${w*.56}" height="${h*.4}" rx="${h*.2}" fill="none" stroke="${col}" stroke-width="1.4"/>`;
+  else if(f==="air")c=`<path d="M${w*.2} ${h*.55}c${w*.15} -${h*.35} ${w*.25} -${h*.35} ${w*.3} 0c${w*.05} -${h*.35} ${w*.15} -${h*.35} ${w*.3} 0" fill="none" stroke="${col}" stroke-width="1.4"/>`;
+  else c=`<path d="M${w/2} ${h*.18}v${h*.6}M${w*.36} ${h*.32}h${w*.28}M${w*.3} ${h*.62}c${w*.06} ${h*.2} ${w*.34} ${h*.2} ${w*.4} 0" fill="none" stroke="${col}" stroke-width="1.4"/>`;
+  return`<svg class="usym" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect x="1" y="1" width="${w-2}" height="${h-2}" fill="none" stroke="${col}" stroke-width="${sw}"/>${c}</svg>`}
+const fr2=v=>v.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const kdaV=(k,d,a=0)=>(k+a)/Math.max(1,d);
+/* experience: games, victories, achievement tiers and enemies destroyed; level n needs 50·n·(n-1) xp */
+function levelOf(p){const cs=careerStats(p),a=accOf(p)||{},tiers=Object.keys(ACH).reduce((n,k)=>n+achTier(a,k),0),
+    xp=cs.games*40+cs.win*120+tiers*30+cs.k+cs.conq*2;let lv=1;while(xp>=50*(lv+1)*lv)lv++;
+  const lo=50*lv*(lv-1),hi=50*(lv+1)*lv;return{lv,xp,pct:Math.round((xp-lo)/(hi-lo)*100),next:hi-xp}}
+function favUnit(cs){const R=cs.u.r,K=cs.u.k;const L=Object.keys(UT).filter(t=>(R[t]||0)+(K[t]||0)>0).sort((a,b)=>(R[b]||0)-(R[a]||0)||(K[b]||0)-(K[a]||0));return L[0]||null}
+function favHTML(cs){const t=favUnit(cs);
+  if(!t)return`<div class="blank">Ton unité préférée apparaîtra quand tu auras recruté des troupes en partie.</div>`;
+  const k=cs.u.k[t]||0,l=cs.u.l[t]||0,r=cs.u.r[t]||0;
+  return`<div class="fav"><span class="favsym">${usym(famOf(t),64,"#e7d3a3")}</span><div class="favt"><small>Unité préférée</small><b>${esc(UT[t].n)}</b><i>${esc(UFAM.find(f=>f[0]===famOf(t))?.[1]||"")} · ${esc(UT[t].info||"")}</i></div>
+    <dl class="favn"><div><dt>Recrutées</dt><dd>${r}</dd></div><div><dt>Ennemis détruits</dt><dd>${k}</dd></div><div><dt>Perdues</dt><dd>${l}</dd></div><div><dt>KDA</dt><dd>${fr2(kdaV(k,l))}</dd></div></dl></div>`}
+function unitStatsHTML(cs){const U=cs.u;let any=false;
+  const out=UFAM.map(([f,nm])=>{const T=Object.keys(UT).filter(t=>famOf(t)===f&&((U.r[t]||0)+(U.k[t]||0)+(U.l[t]||0))>0);if(!T.length)return"";any=true;
+    const s=k=>T.reduce((n,t)=>n+(U[k][t]||0),0);
+    return`<details class="ufam" open><summary>${usym(f)}<span>${nm}</span><small>${s("r")} recrutées · ${s("k")} détruites · ${s("l")} perdues · KDA <b>${fr2(kdaV(s("k"),s("l")))}</b></small></summary>
+      <table class="utab"><thead><tr><th scope="col">Unité</th><th scope="col">Recrutées</th><th scope="col">Détruites</th><th scope="col">Perdues</th><th scope="col">KDA</th></tr></thead>
+      <tbody>${T.sort((a,b)=>(U.r[b]||0)-(U.r[a]||0)).map(t=>`<tr><th scope="row">${esc(UT[t].n)}</th><td>${U.r[t]||0}</td><td>${U.k[t]||0}</td><td>${U.l[t]||0}</td><td><b>${fr2(kdaV(U.k[t]||0,U.l[t]||0))}</b></td></tr>`).join("")}</tbody></table></details>`}).join("");
+  return any?`<div class="ufams">${out}</div><p class="mut" style="margin:8px 0 0;font-size:15px">« Détruites » : unités ennemies détruites par ce type d'unité. Les parties jouées avant décembre 2026 ne comptent pas les recrues par type.</p>`:`<div class="blank">Aucune statistique par unité pour le moment : elles se remplissent au fil de tes parties.</div>`}
+function careerHTML(p){const L=levelOf(p),cs=careerStats(p);
+  return`<section class="sheet"><h3>Niveau ${L.lv}</h3><div class="lvbar" role="progressbar" aria-valuenow="${L.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progression vers le niveau ${L.lv+1}"><i style="width:${L.pct}%"></i></div>
+      <p class="mut" style="margin:6px 0 0">${L.xp} points d'expérience · encore ${L.next} pour le niveau ${L.lv+1}. L'expérience vient des parties jouées, des victoires, des succès, des provinces prises et des ennemis détruits.</p></section>
+    <section class="sheet"><h3>Unité préférée</h3>${favHTML(cs)}</section>
+    <section class="sheet"><h3>Statistiques par unité</h3>${unitStatsHTML(cs)}</section>`}
+/* ranking of every player who has played at least one game */
+const RK={by:"kda"};
+function rankRows(){return accounts().map(a=>{const cs=careerStats(a.pseudo),L=levelOf(a.pseudo);return{p:a.pseudo,a,cs,lv:L.lv,xp:L.xp,kda:kdaV(cs.k,cs.l,cs.a),wr:cs.games?cs.win/cs.games:0,al:allyOfP(a.pseudo)}}).filter(r=>r.cs.games>0)}
+function rankHTML(){const R=rankRows(),me=state.user.pseudo,by=RK.by;
+  const tabs=[["kda","KDA"],["lv","Niveau"],["win","Victoires"],["ally","Alliances"]].map(([k,n])=>`<button role="tab" aria-selected="${by===k}" class="${by===k?"on":""}" data-rk="${k}">${n}</button>`).join("");
+  let body;
+  if(by==="ally"){const A=SOC.al.map(al=>{const M=SOC.mem.filter(m=>m.alliance_id===al.id).map(m=>R.find(r=>r.p===nameOf(m.user_id))).filter(Boolean);
+      const k=M.reduce((n,r)=>n+r.cs.k+r.cs.a,0),d=M.reduce((n,r)=>n+r.cs.l,0);return{al,n:SOC.mem.filter(m=>m.alliance_id===al.id).length,kda:k/Math.max(1,d),lv:M.length?M.reduce((n,r)=>n+r.lv,0)/M.length:0}}).sort((a,b)=>b.kda-a.kda||b.lv-a.lv);
+    body=A.length?`<div class="tscroll"><table class="rtab"><thead><tr><th scope="col">Rang</th><th scope="col">Alliance</th><th scope="col">Membres</th><th scope="col">Niveau moyen</th><th scope="col">KDA</th></tr></thead><tbody>${A.map((x,i)=>`<tr class="${x.al.id===myAlly()?.id?"me":""}"><td>${rkBadge(i)}</td><th scope="row">[${esc(x.al.tag)}] ${esc(x.al.nom)}</th><td>${x.n}</td><td>${x.lv.toLocaleString("fr-FR",{maximumFractionDigits:1})}</td><td><b>${fr2(x.kda)}</b></td></tr>`).join("")}</tbody></table></div>`:`<div class="blank">Aucune alliance pour le moment.</div>`}
+  else{R.sort(by==="lv"?(a,b)=>b.lv-a.lv||b.xp-a.xp||b.kda-a.kda:by==="win"?(a,b)=>b.cs.win-a.cs.win||b.wr-a.wr||b.kda-a.kda:(a,b)=>b.kda-a.kda||b.lv-a.lv);
+    body=R.length?`<div class="tscroll"><table class="rtab"><thead><tr><th scope="col">Rang</th><th scope="col">Joueur</th><th scope="col">Alliance</th><th scope="col">Niveau</th><th scope="col">KDA</th><th scope="col">Parties</th><th scope="col">Victoires</th></tr></thead><tbody>${R.map((r,i)=>`<tr class="${r.p===me?"me":""}"><td>${rkBadge(i)}</td><th scope="row"><button class="lnk" data-act="ppage" data-p="${esc(r.p)}"><span class="rkav">${avatarHTML(r.a.avatar)}</span>${esc(r.p)}${r.p===me?" (toi)":""}</button></th><td>${r.al?"["+esc(r.al.tag)+"]":"—"}</td><td>${r.lv}</td><td><b>${fr2(r.kda)}</b></td><td>${r.cs.games}</td><td>${r.cs.win} · ${Math.round(r.wr*100)} %</td></tr>`).join("")}</tbody></table></div>`:`<div class="blank">Personne n'est encore classé : il faut avoir joué au moins une partie.</div>`}
+  return`<div class="head"><h2>Classement des généraux</h2></div><section class="sheet"><h3>${by==="ally"?"Alliances":"Joueurs"}</h3><div class="rkbar" role="tablist" aria-label="Trier le classement"><span>Trier par</span>${tabs}</div>${body}
+    <p class="mut" style="margin:10px 0 0;font-size:15px">${by==="ally"?"KDA de l'alliance = destructions et assistances de tous ses membres ÷ leurs pertes.":"Il faut avoir joué au moins une partie pour être classé. À égalité de KDA, le niveau le plus haut passe devant."}</p></section>`}
+const rkBadge=i=>i<3?`<span class="rkm rk${i}">${i+1}</span>`:`<b class="rkn">${i+1}</b>`;
+/* a player's public page: career, unit statistics, alliance */
+const PPG={p:null,back:"home"};
+function ppageHTML(p){const a=accOf(p);if(!a)return`<div class="blank">Ce joueur n'existe plus.</div>`;const cs=careerStats(p),L=levelOf(p),al=allyOfP(p),me=p===state.user.pseudo;
+  return`<div class="head"><h2>${me?"Ma carrière":esc(p)}</h2><span class="sp"></span>${me?"":`<button class="p" data-act="msgto" data-p="${esc(p)}">Envoyer un message</button>`}<button class="g hb" data-act="ppback">Retour</button></div>
+  <section class="sheet"><h3>Carrière</h3><div class="pphead"><span class="pvav">${avatarHTML(a.avatar)}</span><div><b class="ppn">${esc(p)}</b><i>${esc(titleOf(p)||roleOf(a))}${al?` · Alliance [${esc(al.tag)}] ${esc(al.nom)}`:""}</i></div>
+    <dl class="favn"><div><dt>Niveau</dt><dd>${L.lv}</dd></div><div><dt>KDA global</dt><dd>${fr2(kdaV(cs.k,cs.l,cs.a))}</dd></div><div><dt>Parties</dt><dd>${cs.games}</dd></div><div><dt>Victoires</dt><dd>${cs.win}</dd></div></dl></div></section>
+  ${careerHTML(p)}`}
+
+/* ---------- Lobby alliances and messages: stored on the server (script 04), or on this device offline ---------- */
+const SOC={al:[],mem:[],req:[],msg:[],reads:{},ok:false,chan:null,timer:0};
+const myId=()=>ONLINE?state.user.id:state.user.pseudo;
+const nameOf=id=>ONLINE?(PROF.find(a=>a.id===id)?.pseudo||"?"):id;
+const idOf=p=>ONLINE?PROF.find(a=>a.pseudo===p)?.id:p;
+const myMem=()=>SOC.mem.find(m=>m.user_id===myId());
+const myAlly=()=>{const m=myMem();return m?SOC.al.find(a=>a.id===m.alliance_id):null};
+const allyOfP=p=>{const m=SOC.mem.find(x=>x.user_id===idOf(p));return m?SOC.al.find(a=>a.id===m.alliance_id):null};
+const ALMAX=30;
+const SERR={DEJA_EN_ALLIANCE:"Tu fais déjà partie d'une alliance.",TAG_INVALIDE:"Le tag doit faire 2 à 5 lettres ou chiffres.",NOM_INVALIDE:"Le nom doit faire 3 à 30 caractères.",TAG_PRIS:"Ce tag est déjà pris.",NOM_PRIS:"Ce nom est déjà pris.",
+  ALLIANCE_PLEINE:`L'alliance est complète (${ALMAX} membres).`,SUR_INVITATION:"Cette alliance n'accepte que sur invitation.",JOUEUR_INCONNU:"Aucun joueur ne porte ce pseudo.",JOUEUR_DEJA_EN_ALLIANCE:"Ce joueur fait déjà partie d'une alliance.",
+  INTERDIT:"Tu n'as pas le droit de faire cela.",ALLIANCE_INCONNUE:"Cette alliance n'existe plus.",DEMANDE_INCONNUE:"Cette demande n'existe plus."};
+const serr=m=>{for(const k in SERR)if(String(m).includes(k))return SERR[k];return/relation|does not exist|schema cache/.test(String(m))?"Les alliances et la messagerie ne sont pas encore activées sur le serveur (script 04).":String(m)};
+function socLocal(){try{return JSON.parse(localStorage.getItem("ody-soc")||"null")||{al:[],mem:[],req:[],msg:[],reads:{},seq:1}}catch(e){return{al:[],mem:[],req:[],msg:[],reads:{},seq:1}}}
+function socSaveLocal(D){try{localStorage.setItem("ody-soc",JSON.stringify(D))}catch(e){}}
+async function socLoad(){if(!state.user)return;
+  if(!ONLINE){const D=socLocal();Object.assign(SOC,{al:D.al,mem:D.mem,req:D.req,msg:D.msg,reads:D.reads[myId()]||{},ok:true});return}
+  const r=await Promise.all([SB.from("alliances").select("id,tag,nom,devise,acces,created_at"),SB.from("alliance_members").select("alliance_id,user_id,rang,joined_at"),SB.from("alliance_requests").select("id,alliance_id,user_id,kind,by_id,created_at"),
+    SB.from("messages").select("id,from_id,to_id,alliance_id,body,created_at").order("id",{ascending:false}).limit(800),SB.from("message_reads").select("conv,last_id")]);
+  if(r[0].error){SOC.ok=false;SOC.err=serr(r[0].error.message);return}
+  SOC.al=r[0].data||[];SOC.mem=r[1].data||[];SOC.req=r[2].data||[];SOC.msg=(r[3].data||[]).reverse();SOC.reads={};for(const x of r[4].data||[])SOC.reads[x.conv]=+x.last_id;SOC.ok=true;SOC.err=null}
+/* offline twin of the server functions (same rules), so the pages work on this device */
+function socLocalDo(fn,a){const D=socLocal(),me=myId(),mm=D.mem.find(m=>m.user_id===me),cnt=id=>D.mem.filter(m=>m.alliance_id===id).length,boss=id=>D.mem.some(m=>m.user_id===me&&m.alliance_id===id&&m.rang!=="Membre"),E=m=>{throw new Error(m)},now=new Date().toISOString();
+  if(fn==="alliance_create"){if(mm)E("DEJA_EN_ALLIANCE");const tag=a.p_tag.trim().toUpperCase(),nom=a.p_nom.trim();if(!/^[A-Z0-9]{2,5}$/.test(tag))E("TAG_INVALIDE");if(nom.length<3||nom.length>30)E("NOM_INVALIDE");
+    if(D.al.some(x=>x.tag===tag))E("TAG_PRIS");if(D.al.some(x=>x.nom.toLowerCase()===nom.toLowerCase()))E("NOM_PRIS");const id=D.seq++;D.al.push({id,tag,nom,devise:(a.p_devise||"").trim().slice(0,80),acces:a.p_acces,created_at:now});D.mem.push({alliance_id:id,user_id:me,rang:"Chef",joined_at:now});D.req=D.req.filter(r=>r.user_id!==me)}
+  else if(fn==="alliance_edit"){if(mm?.rang!=="Chef")E("INTERDIT");const x=D.al.find(x=>x.id===mm.alliance_id),nom=a.p_nom.trim();if(nom.length<3||nom.length>30)E("NOM_INVALIDE");Object.assign(x,{nom,devise:(a.p_devise||"").trim().slice(0,80),acces:a.p_acces})}
+  else if(fn==="alliance_join"){if(mm)E("DEJA_EN_ALLIANCE");const x=D.al.find(x=>x.id===a.p_alliance);if(!x)E("ALLIANCE_INCONNUE");
+    if(x.acces==="ouverte"||D.req.some(r=>r.alliance_id===x.id&&r.user_id===me&&r.kind==="invitation")){if(cnt(x.id)>=ALMAX)E("ALLIANCE_PLEINE");D.mem.push({alliance_id:x.id,user_id:me,rang:"Membre",joined_at:now});D.req=D.req.filter(r=>r.user_id!==me)}
+    else{if(x.acces==="invitation")E("SUR_INVITATION");if(!D.req.some(r=>r.alliance_id===x.id&&r.user_id===me))D.req.push({id:D.seq++,alliance_id:x.id,user_id:me,kind:"demande",by_id:me,created_at:now})}}
+  else if(fn==="alliance_invite"){if(!mm||!boss(mm.alliance_id))E("INTERDIT");const u=accounts().find(x=>x.pseudo.toLowerCase()===a.p_pseudo.trim().toLowerCase())?.pseudo;if(!u)E("JOUEUR_INCONNU");if(D.mem.some(m=>m.user_id===u))E("JOUEUR_DEJA_EN_ALLIANCE");if(cnt(mm.alliance_id)>=ALMAX)E("ALLIANCE_PLEINE");
+    D.req=D.req.filter(r=>!(r.alliance_id===mm.alliance_id&&r.user_id===u));D.req.push({id:D.seq++,alliance_id:mm.alliance_id,user_id:u,kind:"invitation",by_id:me,created_at:now})}
+  else if(fn==="alliance_answer"){const r=D.req.find(r=>r.id===a.p_req);if(!r)E("DEMANDE_INCONNUE");if(r.kind==="demande"&&!boss(r.alliance_id))E("INTERDIT");if(r.kind==="invitation"&&r.user_id!==me)E("INTERDIT");
+    if(a.p_ok){if(D.mem.some(m=>m.user_id===r.user_id))E("JOUEUR_DEJA_EN_ALLIANCE");if(cnt(r.alliance_id)>=ALMAX)E("ALLIANCE_PLEINE");D.mem.push({alliance_id:r.alliance_id,user_id:r.user_id,rang:"Membre",joined_at:now});D.req=D.req.filter(x=>x.user_id!==r.user_id)}else D.req=D.req.filter(x=>x!==r)}
+  else if(fn==="alliance_rank"){if(mm?.rang!=="Chef")E("INTERDIT");const t=D.mem.find(m=>m.user_id===a.p_user&&m.alliance_id===mm.alliance_id);if(!t||t===mm)E("INTERDIT");if(a.p_rang==="Chef")mm.rang="Officier";t.rang=a.p_rang}
+  else if(fn==="alliance_kick"){const t=D.mem.find(m=>m.user_id===a.p_user&&m.alliance_id===mm?.alliance_id);if(!t||t===mm||!(mm.rang==="Chef"||(mm.rang==="Officier"&&t.rang==="Membre")))E("INTERDIT");D.mem=D.mem.filter(m=>m!==t)}
+  else if(fn==="alliance_leave"){if(!mm)return;D.mem=D.mem.filter(m=>m!==mm);const rest=D.mem.filter(m=>m.alliance_id===mm.alliance_id);
+    if(!rest.length){D.al=D.al.filter(x=>x.id!==mm.alliance_id);D.req=D.req.filter(r=>r.alliance_id!==mm.alliance_id);D.msg=D.msg.filter(m=>m.alliance_id!==mm.alliance_id)}
+    else if(mm.rang==="Chef")rest.sort((x,y)=>(y.rang==="Officier")-(x.rang==="Officier")||x.joined_at.localeCompare(y.joined_at))[0].rang="Chef"}
+  else if(fn==="send"){D.msg.push({id:D.seq++,from_id:me,to_id:a.to_id||null,alliance_id:a.alliance_id||null,body:a.body,created_at:now})}
+  else if(fn==="read"){(D.reads[me]??={})[a.conv]=a.last_id}
+  socSaveLocal(D)}
+async function socDo(fn,args,ok){try{
+    if(!ONLINE)socLocalDo(fn,args);
+    else if(fn==="send"){const{error}=await SB.from("messages").insert({from_id:myId(),...args});if(error)throw error}
+    else if(fn==="read"){await SB.from("message_reads").upsert({user_id:myId(),conv:args.conv,last_id:args.last_id})}
+    else{const{error}=await SB.rpc(fn,args);if(error)throw error}
+    await socLoad();if(ok)toast(ok);render();return true}
+  catch(e){toast(serr(e.message||e));return false}}
+/* conversations: the alliance room, then each player I have written to or who wrote to me */
+const convOf=m=>m.alliance_id!=null?"a:"+m.alliance_id:"u:"+(m.from_id===myId()?m.to_id:m.from_id);
+function convs(){const me=myId(),al=myAlly(),C=new Map();
+  if(al)C.set("a:"+al.id,{id:"a:"+al.id,name:`[${al.tag}] ${al.nom}`,ally:al,last:null});
+  for(const m of SOC.msg){if(m.alliance_id!=null&&m.alliance_id!==al?.id)continue;if(m.alliance_id==null&&m.from_id!==me&&m.to_id!==me)continue;const k=convOf(m);
+    if(!C.has(k))C.set(k,{id:k,name:nameOf(k.slice(2)),last:null});C.get(k).last=m}
+  if(MSG.c&&!C.has(MSG.c)&&MSG.c.startsWith("u:"))C.set(MSG.c,{id:MSG.c,name:nameOf(MSG.c.slice(2)),last:null});
+  return[...C.values()].sort((a,b)=>(b.ally?1:0)-(a.ally?1:0)||(b.last?.id||0)-(a.last?.id||0))}
+const unreadIn=c=>SOC.msg.filter(m=>convOf(m)===c&&m.from_id!==myId()&&m.id>(SOC.reads[c]||0)&&(m.alliance_id==null?m.to_id===myId():m.alliance_id===myAlly()?.id)).length;
+function unreadAll(){if(!SOC.ok)return 0;const me=myId(),al=myAlly()?.id;return SOC.msg.filter(m=>m.from_id!==me&&(m.to_id===me||(al!=null&&m.alliance_id===al))&&m.id>(SOC.reads[convOf(m)]||0)).length+myInvites().length+(isBoss()?allyDemands().length:0)}
+const myInvites=()=>SOC.req.filter(r=>r.user_id===myId()&&r.kind==="invitation");
+const isBoss=()=>!!myMem()&&myMem().rang!=="Membre";
+const allyDemands=()=>SOC.req.filter(r=>r.kind==="demande"&&r.alliance_id===myAlly()?.id);
+function badges(){const n=unreadAll(),t=n>99?"99+":String(n);for(const el of document.querySelectorAll(".nbadge")){el.textContent=t;el.classList.toggle("hide",!n)}
+  $("bellBtn")?.setAttribute("aria-label",n?`Messages : ${n} non lu${n>1?"s":""}`:"Messages")}
+function socStart(){if(!state.user)return;socLoad().catch(e=>{SOC.ok=false;SOC.err=serr(e.message||e)}).then(()=>{badges();if(["msg","ally","rank"].includes(state.tab))render()});
+  clearInterval(SOC.timer);SOC.timer=setInterval(()=>{if(!state.user)return;socLoad().catch(()=>{}).then(()=>{badges();if(state.tab==="msg"&&!document.activeElement?.closest?.("#msgform"))render()})},30e3);
+  if(ONLINE&&!SOC.chan)try{SOC.chan=SB.channel("ody-msg").on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},()=>{socLoad().then(()=>{badges();if(state.tab==="msg"&&!document.activeElement?.closest?.("#msgform"))render()})}).subscribe()}catch(e){}}
+const MSG={c:null};
+const hhmm=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})};
+function msgHTML(){if(!SOC.ok)return`<div class="head"><h2>Messagerie</h2></div><section class="sheet"><div class="blank">${esc(SOC.err||"Chargement…")}</div></section>`;
+  const C=convs();if(MSG.c&&!C.some(c=>c.id===MSG.c))MSG.c=null;const cur=C.find(c=>c.id===MSG.c),me=myId();
+  const list=`<div class="mlist${cur?" hasc":""}"><form id="msgnew" class="mnew"><label for="mto" class="sr">Écrire à un joueur</label><input id="mto" list="mtol" placeholder="Écrire à un joueur…" autocomplete="off"><datalist id="mtol">${accounts().filter(a=>a.pseudo!==state.user.pseudo).map(a=>`<option value="${esc(a.pseudo)}">`).join("")}</datalist><button class="p">Ouvrir</button></form>
+    <ul>${C.length?C.map(c=>{const u=unreadIn(c.id);return`<li><button data-conv="${esc(c.id)}" class="${c.id===MSG.c?"on":""}">${c.ally?`<span class="ashield">${esc(c.ally.tag)}</span>`:`<span class="rkav">${avatarHTML(accOf(c.name)?.avatar)}</span>`}<span class="mtxt"><b>${esc(c.name)}</b><small>${c.last?esc((c.last.from_id===me?"Toi : ":c.ally?nameOf(c.last.from_id)+" : ":"")+c.last.body):c.ally?"Salon de ton alliance":"Nouvelle conversation"}</small></span><span class="mmeta">${c.last?hhmm(c.last.created_at):""}${u?`<span class="nb">${u}</span>`:""}</span></button></li>`}).join(""):`<li class="blank">Aucune conversation. Écris à un joueur, ou rejoins une alliance pour avoir son salon.</li>`}</ul></div>`;
+  let th=`<div class="mthread"><div class="blank" style="margin:auto">Choisis une conversation.</div></div>`;
+  if(cur){const M=SOC.msg.filter(m=>convOf(m)===cur.id);
+    th=`<div class="mthread"><div class="mth"><button class="g mback" data-conv="">← Conversations</button><b>${esc(cur.name)}</b><small>${cur.ally?`salon de l'alliance · ${SOC.mem.filter(m=>m.alliance_id===cur.ally.id).length} membres`:`<button class="lnk" data-act="ppage" data-p="${esc(cur.name)}">voir sa carrière</button>`}</small></div>
+      <ol class="mmsgs" id="mmsgs">${M.length?M.map(m=>{const mine=m.from_id===me,n=nameOf(m.from_id);return`<li class="${mine?"mine":""}"><span class="rkav">${avatarHTML(accOf(n)?.avatar)}</span><div><small>${esc(n)} · ${hhmm(m.created_at)}</small>${esc(m.body).replace(/\n/g,"<br>")}</div></li>`}).join(""):`<li class="blank">Pas encore de message. Écris le premier !</li>`}</ol>
+      <form id="msgform" class="mform"><label for="mbody" class="sr">Ton message</label><textarea id="mbody" rows="2" maxlength="1000" placeholder="Écris ton message…" required></textarea><button class="p">Envoyer</button></form></div>`}
+  return`<div class="head"><h2>Messagerie</h2></div><section class="sheet msgbox"><h3>Conversations</h3><div class="mgrid">${list}${th}</div></section>`}
+function markRead(){if(!MSG.c)return;const M=SOC.msg.filter(m=>convOf(m)===MSG.c);const last=M.at(-1)?.id||0;if(last>(SOC.reads[MSG.c]||0)){SOC.reads[MSG.c]=last;badges();socDo("read",{conv:MSG.c,last_id:last}).catch(()=>{})}}
+/* alliances page */
+const ACCN={ouverte:"Ouverte à tous",demande:"Sur demande",invitation:"Sur invitation"};
+const RANGO={Chef:0,Officier:1,Membre:2};
+function allyHTML(){if(!SOC.ok)return`<div class="head"><h2>Alliances</h2></div><section class="sheet"><div class="blank">${esc(SOC.err||"Chargement…")}</div></section>`;
+  const al=myAlly(),mm=myMem(),me=myId(),rows=rankRows();
+  const kdaOf=id=>{const r=rows.find(r=>r.p===nameOf(id));return r?fr2(r.kda):"—"};
+  let mine;
+  if(al){const M=SOC.mem.filter(m=>m.alliance_id===al.id).sort((a,b)=>RANGO[a.rang]-RANGO[b.rang]||a.joined_at.localeCompare(b.joined_at));
+    const D=allyDemands();
+    mine=`<section class="sheet"><h3>Ton alliance</h3><div class="alhead"><span class="ashield big">${esc(al.tag)}</span><div><b class="ppn">${esc(al.nom)}</b><i>${al.devise?`« ${esc(al.devise)} » · `:""}${M.length} / ${ALMAX} membres · ${ACCN[al.acces]}</i></div></div>
+      <ul class="almem">${M.map(m=>{const n=nameOf(m.user_id),self=m.user_id===me;
+        const acts=self?"":(mm.rang==="Chef"?`<select data-arank="${esc(m.user_id)}" aria-label="Rang de ${esc(n)}">${["Membre","Officier","Chef"].map(r=>`<option ${m.rang===r?"selected":""} value="${r}">${r==="Chef"?"Nommer chef":r}</option>`).join("")}</select>`:"")+((mm.rang==="Chef"||(mm.rang==="Officier"&&m.rang==="Membre"))?`<button class="g" data-akick="${esc(m.user_id)}" data-n="${esc(n)}">Exclure</button>`:"");
+        return`<li><span class="rkav">${avatarHTML(accOf(n)?.avatar)}</span><span class="mtxt"><button class="lnk" data-act="ppage" data-p="${esc(n)}"><b>${esc(n)}</b></button><small>${m.rang}${self?" · toi":""}</small></span><span class="akda">KDA ${kdaOf(m.user_id)}</span>${acts?`<span class="aacts">${acts}</span>`:""}</li>`}).join("")}</ul>
+      <div class="row" style="margin-top:12px"><button class="p" data-act="allymsg">Salon de l'alliance</button><button class="g" data-act="allyleave">Quitter l'alliance</button></div>
+      ${isBoss()?`<form id="alinv" class="mnew" style="margin-top:12px"><label for="alinvp">Inviter un joueur</label><input id="alinvp" list="mtol2" placeholder="Pseudo du joueur" required autocomplete="off"><datalist id="mtol2">${accounts().filter(a=>!SOC.mem.some(m=>m.user_id===idOf(a.pseudo))).map(a=>`<option value="${esc(a.pseudo)}">`).join("")}</datalist><button class="p">Inviter</button></form>`:""}
+      ${isBoss()&&D.length?`<div class="alreq"><b>${D.length} demande${D.length>1?"s":""} en attente</b>${D.map(r=>`<p>${esc(nameOf(r.user_id))} veut rejoindre l'alliance. <button class="p" data-areq="${r.id}" data-ok="1">Accepter</button><button class="g" data-areq="${r.id}" data-ok="0">Refuser</button></p>`).join("")}</div>`:""}
+      ${isBoss()&&SOC.req.some(r=>r.kind==="invitation"&&r.alliance_id===al.id)?`<p class="mut" style="margin:10px 0 0">Invitations envoyées : ${SOC.req.filter(r=>r.kind==="invitation"&&r.alliance_id===al.id).map(r=>esc(nameOf(r.user_id))).join(", ")}.</p>`:""}
+    </section>
+    ${mm.rang==="Chef"?`<section class="sheet"><h3>Réglages de l'alliance</h3><form id="aledit" class="pform"><label for="aen">Nom<input id="aen" value="${esc(al.nom)}" minlength="3" maxlength="30" required></label><label for="aed">Devise<input id="aed" value="${esc(al.devise||"")}" maxlength="80"></label><label for="aea">Accès<select id="aea">${Object.entries(ACCN).map(([k,v])=>`<option value="${k}" ${al.acces===k?"selected":""}>${v}</option>`).join("")}</select></label><button class="p">Enregistrer</button></form></section>`:""}`}
+  else{const I=myInvites();
+    mine=`${I.length?`<section class="sheet"><h3>Invitations reçues</h3>${I.map(r=>{const a=SOC.al.find(x=>x.id===r.alliance_id);return a?`<p>[${esc(a.tag)}] ${esc(a.nom)} t'invite (par ${esc(nameOf(r.by_id))}). <button class="p" data-areq="${r.id}" data-ok="1">Accepter</button><button class="g" data-areq="${r.id}" data-ok="0">Refuser</button></p>`:""}).join("")}</section>`:""}
+    <section class="sheet"><h3>Créer une alliance</h3><form id="alnew" class="pform"><label for="ant">Tag (2 à 5 lettres ou chiffres)<input id="ant" maxlength="5" pattern="[A-Za-z0-9]{2,5}" required placeholder="ODY" style="text-transform:uppercase"></label><label for="ann">Nom<input id="ann" minlength="3" maxlength="30" required placeholder="Les Hiboux"></label><label for="and">Devise (facultatif)<input id="and" maxlength="80" placeholder="Si vis pacem, para bellum"></label><label for="ana">Accès<select id="ana">${Object.entries(ACCN).map(([k,v])=>`<option value="${k}" ${k==="demande"?"selected":""}>${v}</option>`).join("")}</select></label><button class="p">Créer l'alliance</button></form></section>`}
+  const all=SOC.al.map(a=>({a,n:SOC.mem.filter(m=>m.alliance_id===a.id).length})).sort((x,y)=>y.n-x.n);
+  const list=`<section class="sheet"><h3>Toutes les alliances</h3>${all.length?`<ul class="allist">${all.map(({a,n})=>{const asked=SOC.req.some(r=>r.alliance_id===a.id&&r.user_id===me&&r.kind==="demande"),inv=SOC.req.some(r=>r.alliance_id===a.id&&r.user_id===me&&r.kind==="invitation");
+      const act=al?.id===a.id?`<i>Ton alliance</i>`:al?"":n>=ALMAX?`<i>Complète</i>`:asked?`<i>Demande envoyée</i>`:inv||a.acces==="ouverte"?`<button class="p" data-ajoin="${a.id}">Rejoindre</button>`:a.acces==="demande"?`<button class="p" data-ajoin="${a.id}">Demander</button>`:`<i>Sur invitation</i>`;
+      return`<li><span class="ashield">${esc(a.tag)}</span><span class="mtxt"><b>${esc(a.nom)}</b><small>${n} / ${ALMAX} membres · ${ACCN[a.acces]}${a.devise?" · « "+esc(a.devise)+" »":""}</small></span>${act}</li>`}).join("")}</ul>`:`<div class="blank">Aucune alliance pour le moment : crée la première !</div>`}</section>
+    <section class="sheet"><h3>Comment ça marche</h3><ul class="alrules"><li>Une alliance du lobby réunit des joueurs entre les parties : elle ne crée <b>aucune alliance automatique</b> en jeu.</li><li>Jusqu'à ${ALMAX} membres, un chef et des officiers qui acceptent les demandes et invitent.</li><li>Un salon de discussion commun dans la messagerie.</li><li>Un tag affiché dans le classement, et un classement des alliances.</li></ul></section>`;
+  return`<div class="head"><h2>Alliances</h2></div><div class="algrid"><div class="alcol">${mine}</div><div class="alcol">${list}</div></div>`}
+
 /* ---------- Wiki: the rules of the game, written for players. Short chapters, one at a time, with a search.
    Every table is built from the game data (SD, the staff's sheet), so it stays in step with the game. ---------- */
 const WK={c:0,q:"",ub:"inf",ul:1,ter:"f"};
@@ -3585,9 +3824,29 @@ $("view").addEventListener("change",e=>{const el=e.target;
   if(el.id==="ptitle"){const A=accounts(),a=A.find(x=>x.pseudo===state.user.pseudo);a.title=el.value||null;saveAccounts(A);toast(a.title?`Titre « ${ACH[a.title].title} » affiché sous ton pseudo.`:"Plus de titre sous ton pseudo.");return}
   if(!el.dataset.rolesel||!isPrincipal(state.user))return;
   const A=accounts(),a=A.find(x=>x.pseudo===el.dataset.rolesel);if(!a||a.role==="Administrateur principal")return;a.role=el.value;saveAccounts(A);toast(`${a.pseudo} est maintenant ${a.role}.`);render()});
-$("side").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tab)document.querySelector(`.tabs [data-tab="${b.dataset.tab}"]`).click();else if(b.dataset.side==="profile")$("profBtn").click();else if(b.dataset.side==="logout")$("logout").click()});
-$("logout").addEventListener("click",()=>{if(ONLINE){netClose();SB.auth.signOut()}lview("log");stopLoop();saveGS();GS=null;state.user=null;state.tab="home";state.game=null;save();render();$("pseudo").focus()});
+function goTab(t){if(state.tab==="map"){if(ONLINE)netClose();stopLoop();saveGS();GS=null;state.game=null;state.mode=null}state.tab=t;save();render();window.scrollTo(0,0);if(t!=="ppage")socLoad().then(()=>{badges();if(state.tab===t&&!document.activeElement?.closest?.("form"))render()})}
+$("bellBtn").addEventListener("click",()=>goTab("msg"));
+$("side").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tab)document.querySelector(`.tabs [data-tab="${b.dataset.tab}"]`).click();else if(b.dataset.side==="profile")$("profBtn").click();else if(b.dataset.side)goTab(b.dataset.side);else if(b.dataset.side==="logout")$("logout").click()});
+$("logout").addEventListener("click",()=>{SOC.started=0;clearInterval(SOC.timer);if(SOC.chan&&ONLINE){SB.removeChannel(SOC.chan);SOC.chan=null}MSG.c=null;if(ONLINE){netClose();SB.auth.signOut()}lview("log");stopLoop();saveGS();GS=null;state.user=null;state.tab="home";state.game=null;save();render();$("pseudo").focus()});
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(ONLINE&&state.tab==="map")netClose();if(ONLINE&&b.dataset.tab==="games")refreshGames().then(()=>{if(state.tab==="games")render()});stopLoop();saveGS();GS=null;state.tab=b.dataset.tab;state.game=null;state.mode=null;save();render()});
+
+/* lobby: ranking, alliances, messages */
+$("view").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.rk){RK.by=b.dataset.rk;render();return}
+  if(b.dataset.conv!==undefined){MSG.c=b.dataset.conv||null;render();if(MSG.c)setTimeout(()=>$("mbody")?.focus(),30);return}
+  if(b.dataset.ajoin){socDo("alliance_join",{p_alliance:+b.dataset.ajoin}).then(()=>toast(myAlly()?`Bienvenue dans [${myAlly().tag}] ${myAlly().nom} !`:"Demande envoyée : un chef ou un officier va te répondre."));return}
+  if(b.dataset.areq){socDo("alliance_answer",{p_req:+b.dataset.areq,p_ok:b.dataset.ok==="1"},b.dataset.ok==="1"?"Accepté.":"Refusé.");return}
+  if(b.dataset.akick){const id=ONLINE?b.dataset.akick:b.dataset.akick;ask("Exclure un membre",`${b.dataset.n} sera retiré de l'alliance.`,"Exclure",()=>socDo("alliance_kick",{p_user:id},`${b.dataset.n} a été exclu.`),true);return}});
+$("view").addEventListener("change",e=>{const el=e.target;if(!el.dataset?.arank)return;const v=el.value,id=el.dataset.arank,n=nameOf(id);
+  if(v==="Chef")ask("Passer la tête de l'alliance",`${n} devient chef ; tu deviens officier.`,"Confirmer",()=>socDo("alliance_rank",{p_user:id,p_rang:"Chef"},`${n} est maintenant chef.`));else socDo("alliance_rank",{p_user:id,p_rang:v},`${n} est maintenant ${v.toLowerCase()}.`)});
+$("view").addEventListener("keydown",e=>{if(e.target.id==="mbody"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("msgform").requestSubmit()}});
+$("view").addEventListener("submit",async e=>{const f=e.target;if(!["alnew","aledit","alinv","msgnew","msgform"].includes(f.id))return;e.preventDefault();e.stopImmediatePropagation();
+  if(f.id==="alnew"){socDo("alliance_create",{p_tag:$("ant").value,p_nom:$("ann").value,p_devise:$("and").value,p_acces:$("ana").value},"Alliance créée : tu en es le chef.");return}
+  if(f.id==="aledit"){socDo("alliance_edit",{p_nom:$("aen").value,p_devise:$("aed").value,p_acces:$("aea").value},"Alliance mise à jour.");return}
+  if(f.id==="alinv"){const p=$("alinvp").value.trim();socDo("alliance_invite",{p_pseudo:p},`Invitation envoyée à ${p}.`);return}
+  if(f.id==="msgnew"){const p=$("mto").value.trim(),a=accounts().find(x=>x.pseudo.toLowerCase()===p.toLowerCase());if(!a){toast("Aucun joueur ne porte ce pseudo.");return}if(a.pseudo===state.user.pseudo)return;MSG.c="u:"+idOf(a.pseudo);render();setTimeout(()=>$("mbody")?.focus(),30);return}
+  if(f.id==="msgform"){const t=$("mbody").value.trim();if(!t||!MSG.c)return;const[k,id]=[MSG.c[0],MSG.c.slice(2)];$("mbody").value="";
+    await socDo("send",k==="a"?{alliance_id:+id,body:t}:{to_id:id,body:t});setTimeout(()=>$("mbody")?.focus(),30)}},true);
 $("view").addEventListener("keydown",e=>{if(e.target.id==="psq"&&e.key==="Enter"){e.preventDefault();document.querySelector("[data-act=psearch]")?.click()}});
 $("view").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.go){state.tab=b.dataset.go;save();render();return}
@@ -3611,6 +3870,11 @@ $("view").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
     return ask(`Clôturer « ${g.nom} » ?`,"La partie s'arrête : plus personne ne peut y jouer ni la rejoindre. Elle passe dans « Terminées », où l'on peut encore voir la carte finale. Tu pourras la rouvrir.","Clôturer",()=>{setClosed(id,true);render();toast(`« ${g.nom} » est clôturée.`)},true)}
   if(a==="avatar"){avatarPick();return}
   if(a==="psearch"){PS.q=$("psq").value;PS.p=null;const L=accounts().filter(x=>x.pseudo.toLowerCase()===PS.q.trim().toLowerCase());if(L.length===1)PS.p=L[0].pseudo;render();setTimeout(()=>document.querySelector(".psearch")?.scrollIntoView({block:"nearest"}),0);return}
+  if(a==="ppage"){PPG.back=state.tab==="ppage"?PPG.back:state.tab;PPG.p=b.dataset.p;state.tab="ppage";render();window.scrollTo(0,0);return}
+  if(a==="ppback"){state.tab=PPG.back||"home";render();return}
+  if(a==="msgto"){const id=idOf(b.dataset.p);if(!id)return;MSG.c="u:"+id;goTab("msg");setTimeout(()=>$("mbody")?.focus(),50);return}
+  if(a==="allymsg"){const al=myAlly();if(al){MSG.c="a:"+al.id;goTab("msg")}return}
+  if(a==="allyleave"){const al=myAlly();if(al)ask("Quitter l'alliance",`Tu vas quitter [${al.tag}] ${al.nom}.${myMem()?.rang==="Chef"?" Un officier (ou le plus ancien membre) deviendra chef.":""}`,"Quitter",()=>socDo("alliance_leave",{},"Tu as quitté l'alliance."),true);return}
   if(a==="pview"){PS.p=b.dataset.p;render();setTimeout(()=>document.querySelector(".psearch")?.scrollIntoView({block:"nearest"}),0);return}
   if(a==="pclose"){PS.p=null;render();return}if(a==="mj"){state.mjAs=null;ach("mj",1,id);return openMap(id,"mj")}
   if((a==="mjadd"||a==="mjdel"||a==="create")&&!isAdmin(state.user)){toast("Seuls les administrateurs peuvent faire cela.");return}
