@@ -740,6 +740,28 @@ main>.row button.g{color:var(--cream);border-color:rgba(176,141,87,.6);backgroun
 .algrid form.pform{display:flex;flex-direction:column;gap:10px}.algrid form.pform button{align-self:flex-start;width:auto;padding:0 22px}
 @media(max-width:760px){.mgrid{grid-template-columns:1fr}.mlist{border-right:0}.mlist.hasc{display:none}.mlist:not(.hasc)+.mthread{display:none}.mback{display:inline-flex}.mthread{min-height:70vh}}
 @media(max-width:600px){.stat{gap:10px;padding:10px}.stat .sico{width:40px;height:40px}.stat .sico svg{width:22px;height:22px}.stat span{font-size:15px}.head>button.p{min-height:44px}}
+
+/* flags */
+.flag{display:inline-block;width:21px;height:14px;border:1px solid #15202c;vertical-align:-2px;margin-right:7px;flex:none;box-sizing:content-box;background:#ccc}
+svg.flag{overflow:hidden}
+.chead h3 .flag,.jsel .flag{width:27px;height:18px;vertical-align:-3px}
+#chooser .flag{margin-right:4px}
+#world .clf{pointer-events:none}
+#world[data-z="2"] .clf,#world[data-z="3"] .clf{display:none}
+/* phones */
+.side button,.side>*{flex:none}
+.onl{flex-wrap:wrap}.onl small{flex-basis:100%;padding-left:18px}
+@media(max-width:600px){
+  .top{gap:4px;padding:4px 6px}.brand img{width:44px;height:44px}
+  .tabs{flex:1;min-width:0;gap:2px;justify-content:center}.tabs button{min-width:0;flex:1 1 0;max-width:72px;padding:0 2px;font-size:13px}
+  .who{flex:none;display:flex;gap:0}.top button.ic{width:36px;height:40px;min-height:40px}.top button.ic svg{width:24px;height:24px}
+  .rbar{padding:4px 6px;gap:3px 8px;font-size:13px}
+  .rbar #rlist{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px!important;width:100%}
+  .rbar #rlist .rbtn{min-height:30px;padding:0 4px;gap:3px;font-size:13px;justify-content:center;box-shadow:none;min-width:0;overflow:hidden}
+  .rbar #rlist .rbtn{flex-wrap:wrap;align-content:center;line-height:1.1;padding:2px 3px;row-gap:1px}.rbar #rlist .rbtn small{font-size:10.5px;flex-basis:100%;text-align:center;line-height:1}
+  .rbar #rlist .rbtn svg{width:14px;height:14px}
+  .rbar #clock{font-size:13px}.rbar select{min-height:30px;font-size:13px;padding:0 6px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -809,7 +831,7 @@ main>.row button.g{color:var(--cream);border-color:rgba(176,141,87,.6);backgroun
       <button class="g" id="btnBack">Retour au Lobby</button>
       <button id="btnMine" class="hide">Mon pays</button>
     </div>
-    <div class="rbar rs2 hide" id="rbar"><span id="rlist" class="rl" style="gap:6px 14px"></span><span style="flex:1"></span><span class="ri" id="clock"></span>
+    <svg id="flagdefs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"></svg><div class="rbar rs2 hide" id="rbar"><span id="rlist" class="rl" style="gap:6px 14px"></span><span style="flex:1"></span><span class="ri" id="clock"></span>
       <label class="acc" for="acc" id="accl">Vitesse de test<select id="acc"><option value="1">×1 (normal)</option><option value="10">×10</option><option value="100">×100</option><option value="1000">×1000</option></select></label></div>
     <div class="stage" id="stage">
       <svg id="world" data-z="1" aria-label="Carte du monde au 1er janvier 1939"></svg>
@@ -1256,7 +1278,7 @@ function buildMap(){
   UN.clear();$("gun").innerHTML="";
   let cl="";for(const k in countries){const home=PV.filter(p=>p.o===k&&p.r===countries[k].n),set=home.length?home:PV.filter(p=>p.o===k);
     if(!set.length)continue;const x=set.reduce((a,p)=>a+p.x,0)/set.length,y=set.reduce((a,p)=>a+p.y,0)/set.length,fs=Math.max(5,Math.min(30,Math.sqrt(set.length)*4.2));
-    cl+=`<text class="cl" x="${x}" y="${y}" font-size="${fs}" stroke-width="${fs/5}">${esc(countries[k].n)}</text>`}
+    flagSym(k);const fw=fs*1.3,fh=fs*.87,fy=y-fs*.8-fh;cl+=`<rect class="cl clf" x="${x-fw/2-fs*.06}" y="${fy-fs*.06}" width="${fw+fs*.12}" height="${fh+fs*.12}" fill="#141510"/><use class="cl clf" href="#fl-${k}" x="${x-fw/2}" y="${fy}" width="${fw}" height="${fh}"/><text class="cl" x="${x}" y="${y}" font-size="${fs}" stroke-width="${fs/5}">${esc(countries[k].n)}</text>`}
   $("gcl").innerHTML=cl;
   $("nProv").textContent=NLAND.toLocaleString("fr-FR")+" provinces et villes · "+(PV.length-NLAND).toLocaleString("fr-FR")+" zones maritimes";
   applyOpts();fit()}
@@ -1750,7 +1772,7 @@ function addPlayer(W,me,who,doc){W.P??={};W.P[me]={who:who||null,stock:startStoc
 /* ---------- Countries created by the MJ during a game (GS.custom). They live in the game state and are added to
    the map's country list when the game is loaded. Their provinces are national for them and stay national for
    their original owner. Research starts at the level of the previous owner of the capital. ---------- */
-function installCustom(){if(!MAP)return;for(const k of Object.keys(MAP.countries))if(MAP.countries[k]._cx)delete MAP.countries[k];
+function installCustom(){if(!MAP)return;document.querySelectorAll('#flagdefs symbol[id^="fl-X"]').forEach(x=>x.remove());for(const k of Object.keys(MAP.countries))if(MAP.countries[k]._cx)delete MAP.countries[k];
   for(const[k,X]of Object.entries(GS?.custom||{}))MAP.countries[k]={n:X.n,c:X.c,p:X.p?1:0,_cx:1};HOMEC.clear()}
 function newCode(){let n=1;while(MAP.countries["X"+n]||GS.custom?.["X"+n])n++;return"X"+n}
 function mjNewCountry(n,col,cap,play){n=String(n||"").trim().slice(0,30);if(n.length<3){toast("Donne un nom d'au moins 3 lettres au pays.");return}
@@ -2012,7 +2034,7 @@ function journalHTML(){const d=JDAY??today(),L=(GS.news?.[d]||[]),date=new Date(
   return`<div class="phead"><button class="g x" data-jd="-1" ${d>1?"":"disabled"} aria-label="Jour précédent">‹</button><div class="mast"><b>La Gazette d'Odyssea</b><small>Jour ${d} · ${date.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</small></div><button class="g x" data-jd="1" ${d<today()?"":"disabled"} aria-label="Jour suivant">›</button><button class="g x" data-pc="close" aria-label="Fermer">×</button></div>
   ${head?`<div class="une"><small class="mut">À la une</small><p>${esc(head.x)}</p></div>`:`<div class="une"><p>Calme plat : rien à signaler ce jour-là.</p></div>`}
   ${sec("war")}${sec("dip")}${sec("mil")}${sec("eco")}
-  <p class="sect">Classement des nations (provinces, villes ×3)</p><ol class="rank">${top.map(([c,v])=>`<li><span class="flag" style="background:${MAP.countries[c].c}"></span>${esc(COUNTRY_NAME(c))}${c===myCode()?" (toi)":""}<b>${v}</b></li>`).join("")}</ol>`}
+  <p class="sect">Classement des nations (provinces, villes ×3)</p><ol class="rank">${top.map(([c,v])=>`<li>${flagH(c)}${esc(COUNTRY_NAME(c))}${c===myCode()?" (toi)":""}<b>${v}</b></li>`).join("")}</ol>`}
 /* ---------- Diplomacy: trades of resources and territories (no limit), shared information. ---------- */
 const TR={with:null,give:{},get:{},gp:new Set(),rp:new Set()};
 function dlog(x){dipState().log.push(x);hist("dip",x)}
@@ -2057,7 +2079,7 @@ function mjHTML(){const me=myCode(),off=GS.aiOff||{},W=Object.keys(GS.wars||{}),
       <div class="tgrid"><label class="lbl" for="mjnc">Couleur<input id="mjnc" type="color" value="${MJ.nc||"#8a6d3b"}"></label><label class="lbl" for="mjnp">Qui le dirige ?<select id="mjnp"><option value="free">Libre : l'IA, puis un joueur peut le prendre</option><option value="ai">IA seulement (pas jouable)</option>${P2.map(x=>`<option value="pl:${esc(x.c)}">${esc(x.p)} (quitte ${esc(COUNTRY_NAME(x.c))})</option>`).join("")}</select></label></div>
       <p style="margin:4px 0">Capitale : <b>${sel?esc(sel.n)+` (aujourd'hui à ${esc(COUNTRY_NAME(owner(sel.i))||"personne")})`:"pas encore choisie"}</b></p>
       <div class="row"><button type="button" data-mjcap>${sel?"Changer la capitale":"Choisir la capitale sur la carte"}</button><button class="p" ${sel?"":"disabled"}>Créer le pays</button></div></form>
-    ${CX.length?sect(`Pays créés (${CX.length})`)+`<ul class="blds">${CX.map(([c,X])=>`<li><span><b><span class="flag" style="background:${X.c}"></span>${esc(X.n)}</b><small class="mut">${landCount(c)} province(s) · ${playerOf(c)?"joueur : "+esc(playerOf(c)):X.p?"libre":"IA seulement"}</small></span><button class="d" data-mjdel="${c}">Supprimer</button></li>`).join("")}</ul>`:""}
+    ${CX.length?sect(`Pays créés (${CX.length})`)+`<ul class="blds">${CX.map(([c,X])=>`<li><span><b>${flagH(c)}${esc(X.n)}</b><small class="mut">${landCount(c)} province(s) · ${playerOf(c)?"joueur : "+esc(playerOf(c)):X.p?"libre":"IA seulement"}</small></span><button class="d" data-mjdel="${c}">Supprimer</button></li>`).join("")}</ul>`:""}
     ${sect("Déplacer un joueur","Le joueur prend la tête d'un autre pays libre. Il garde son stock, sa recherche et son historique. Son ancien pays passe à l'IA.")}
     <form id="mjmv" class="mjform"><div class="tgrid"><select id="mjmvp" aria-label="Joueur à déplacer">${P2.map(x=>`<option value="${esc(x.c)}">${esc(x.p)} (${esc(COUNTRY_NAME(x.c))})</option>`).join("")}</select><select id="mjmvc" aria-label="Nouveau pays">${mjCountries().filter(c=>MAP.countries[c]?.p&&!isHum(c)&&!g.pris?.[c]).map(c=>`<option value="${c}">${esc(COUNTRY_NAME(c))}</option>`).join("")}</select></div><div class="row"><button class="p" ${P2.length?"":"disabled"}>Déplacer</button></div></form>`}
   if(MJTAB==="war"){
@@ -2098,7 +2120,7 @@ let PCONT=null;   // continent opened in the country choice
 function pickHTML(){const g=curGame(),L=Object.entries(MAP.countries).filter(([,v])=>v.p).map(([c,v])=>({c,n:v.n,col:v.c,t:g.pris[c]})).sort((a,b)=>(!!a.t-!!b.t)||a.n.localeCompare(b.n));
   return`<div class="phead"><h3>Choisis ton pays</h3></div>
   <p class="mut" style="margin:0;font-size:14px">${L.filter(x=>!x.t).length} pays libres sur ${L.length}. Touche un pays pour le voir sur la carte, puis confirme sur sa fiche. Tu peux aussi toucher la carte.</p>
-  ${state.sel&&MAP.countries[state.sel]?.p&&!g.pris[state.sel]?`<div class="jsel"><span class="flag" style="background:${MAP.countries[state.sel].c}"></span><span><b>${esc(COUNTRY_NAME(state.sel))}</b><small class="mut">Capitale : ${esc(PV[capOf(state.sel)]?.n||"—")} · ${GS?.custom?.[state.sel]?landCount(state.sel):PV.filter(q=>q.o===state.sel).length} provinces</small></span><button class="p" data-jok="${state.sel}">Jouer ce pays</button></div>`:""}
+  ${state.sel&&MAP.countries[state.sel]?.p&&!g.pris[state.sel]?`<div class="jsel">${flagH(state.sel)}<span><b>${esc(COUNTRY_NAME(state.sel))}</b><small class="mut">Capitale : ${esc(PV[capOf(state.sel)]?.n||"—")} · ${GS?.custom?.[state.sel]?landCount(state.sel):PV.filter(q=>q.o===state.sel).length} provinces</small></span><button class="p" data-jok="${state.sel}">Jouer ce pays</button></div>`:""}
   ${[...CONT.map(c=>c[0]),"Autres"].map(cn=>{const M=L.filter(x=>contOf(x.c)===cn);if(!M.length)return"";const open=PCONT===cn||(PCONT==null&&state.sel&&contOf(state.sel)===cn);
     return`<details class="jcont" data-pcont="${esc(cn)}"${open?" open":""}><summary><b>${esc(cn)}</b><small class="mut">${M.filter(x=>!x.t).length} libres sur ${M.length}</small></summary><ul class="jl">${M.map(x=>`<li><button class="g" data-jc="${x.c}" ${x.t?"disabled":""}><span class="flag" style="background:${x.col}"></span>${esc(x.n)}<small class="mut">${x.t?"pris par "+esc(x.t):"libre"}</small></button></li>`).join("")}</ul></details>`}).join("")}`}
 document.addEventListener("toggle",e=>{const d=e.target;if(d?.dataset?.pcont==null)return;if(d.open)PCONT=d.dataset.pcont;else if(PCONT===d.dataset.pcont)PCONT="";},true);
@@ -2473,7 +2495,7 @@ function diploHTML(){const D=dipState();
   if(DW.with&&nations().some(x=>x.c===DW.with))return countryHTML(DW.with);DW.with=null;
   const me=myCode(),q=DW.q.trim().toLowerCase();
   const list=nations().map(x=>{const c=x.c,w=warOf(me,c),al=allyOf(me,c),e=embOf(c);
-    return`<button class="dipc" data-dw="${c}" data-n="${esc(x.n.toLowerCase())}" ${q&&!x.n.toLowerCase().includes(q)?"hidden":""}><span class="flag" style="background:${MAP.countries[c].c}"></span><span class="dn"><b>${esc(x.n)}</b><small class="mut">${ctrlTxt(c)}${x.none?" · sans territoire":""}</small></span><span class="dtags">${isHum(c)?`<b class="htag" title="Pays dirigé par un joueur">Joueur</b>`:""}${w?`<b class="wtag">Guerre</b>`:D.plan[c]?`<b class="ptag">Attaque prévue</b>`:""}${al?`<b class="atag">Allié</b>`:""}${e?`<b class="ptag">Embargo</b>`:""}</span><span class="chev" aria-hidden="true">›</span></button>`}).join("");
+    return`<button class="dipc" data-dw="${c}" data-n="${esc(x.n.toLowerCase())}" ${q&&!x.n.toLowerCase().includes(q)?"hidden":""}>${flagH(c)}<span class="dn"><b>${esc(x.n)}</b><small class="mut">${ctrlTxt(c)}${x.none?" · sans territoire":""}</small></span><span class="dtags">${isHum(c)?`<b class="htag" title="Pays dirigé par un joueur">Joueur</b>`:""}${w?`<b class="wtag">Guerre</b>`:D.plan[c]?`<b class="ptag">Attaque prévue</b>`:""}${al?`<b class="atag">Allié</b>`:""}${e?`<b class="ptag">Embargo</b>`:""}</span><span class="chev" aria-hidden="true">›</span></button>`}).join("");
   const RQ=(GS.req||[]).filter(r=>r.to===me||r.from===me),rqh=RQ.length?`<p class="sect">Demandes entre joueurs</p><ul class="blds">${RQ.map(r=>r.to===me?`<li><span><b>${esc(COUNTRY_NAME(r.from))}</b><small class="mut">te propose : ${esc(r.txt)}</small></span><span class="row" style="gap:6px"><button class="g" data-rqno="${r.id}">Refuser</button><button data-rqok="${r.id}">Accepter</button></span></li>`:`<li><span><b>${esc(COUNTRY_NAME(r.to))}</b><small class="mut">en attente de sa réponse : ${esc(r.txt)}</small></span><button class="g" data-rqno="${r.id}">Retirer</button></li>`).join("")}</ul>`:"";
   return`<div class="phead"><h3>Diplomatie</h3><button class="g x" data-pc="close" aria-label="Fermer">×</button></div>${rqh}
   <p class="mut" style="margin:0;font-size:14px">Choisis un pays pour ouvrir sa fenêtre : guerre et paix, alliance, accords, commerce, embargo, troupes et espionnage.</p>
@@ -2975,6 +2997,65 @@ function drawUnits(){const gun=$("gun");
   if(s){const R=umode(s)==="air"?(s.mis?.k==="pat"?prOf(s):0):RG(s);if(R){const c=s.mis?.k==="pat"?s.mis:s,r=R/kmU(c.x,c.y);rs+=`<circle class="${umode(s)==="air"?"patz":"rgz"}" cx="${c.x}" cy="${c.y}" r="${r.toFixed(2)}"/>`}}
   if(rs!==rtSig){$("groute").innerHTML=rs;rtSig=rs}}
 
+/* ---------- flags (1939, simplified, 30×20) ---------- */
+const FLAGS=(()=>{const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`,
+  H=(...c)=>c.map((k,i)=>R(0,20*i/c.length,30,20/c.length+.05,k)).join(""),V=(...c)=>c.map((k,i)=>R(30*i/c.length,0,30/c.length+.05,20,k)).join(""),
+  N=(bg,cr,bd)=>R(0,0,30,20,bg)+(bd?R(8,0,6,20,bd)+R(0,7,30,6,bd):"")+R(9.5,0,3,20,cr)+R(0,8.5,30,3,cr),
+  st=(x,y,r,c)=>{let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.4:r;d+=(i?"L":"M")+(x+q*Math.cos(a)).toFixed(2)+" "+(y+q*Math.sin(a)).toFixed(2)}return`<path d="${d}Z" fill="${c}"/>`},
+  ci=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,
+  UJ=(w,h)=>`<svg x="0" y="0" width="${w}" height="${h}" viewBox="0 0 30 20" preserveAspectRatio="none">${R(0,0,30,20,"#012169")}<path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.4"/>${R(12,0,6,20,"#fff")+R(0,7,30,6,"#fff")+R(13,0,4,20,"#c8102e")+R(0,8,30,4,"#c8102e")}</svg>`,
+  stripes=(n,a,b)=>Array.from({length:n},(_,i)=>R(0,20*i/n,30,20/n+.05,i%2?b:a)).join(""),cres=(x,y,r,bg)=>ci(x,y,r,"#fff")+ci(x+r*.3,y,r*.8,bg);
+  return{
+  GER:H("#000","#fff","#dd0000"),ITA:V("#009246","#fff","#ce2b37")+R(13,7,4,5.5,"#ce2b37")+R(14.4,7.6,1.2,4.3,"#fff")+R(13.6,9.1,2.8,1.2,"#fff"),
+  JPN:R(0,0,30,20,"#fff")+ci(15,10,6,"#bc002d"),UK:UJ(30,20),FRA:V("#0055a4","#fff","#ef4135"),
+  USA:stripes(13,"#b22234","#fff")+R(0,0,13,10.8,"#3c3b6e")+[2,5,8,11].flatMap(x=>[2,5,8].map(y=>ci(x,y+.6,.7,"#fff"))).join(""),
+  SOV:R(0,0,30,20,"#cc0000")+st(5.5,3.6,1.6,"#ffd700")+`<path d="M3.6 9.5a3 3 0 0 0 5 1.6M5 10.6L8.2 7.4" stroke="#ffd700" stroke-width=".9" fill="none"/>`,
+  CHN:R(0,0,30,20,"#fe0000")+R(0,0,15,10,"#000095")+ci(7.5,5,2.6,"#fff")+ci(7.5,5,1.8,"#000095")+ci(7.5,5,1.4,"#fff"),
+  MAN:R(0,0,30,20,"#ffd100")+R(0,0,11,1.7,"#e60012")+R(0,1.7,11,1.7,"#0039a6")+R(0,3.4,11,1.7,"#fff")+R(0,5.1,11,1.7,"#000"),
+  ESN:H("#c60b1e","#ffc400","#ffc400","#c60b1e"),ESR:H("#c60b1e","#ffc400","#6c3082"),
+  POR:R(0,0,12,20,"#006600")+R(12,0,18,20,"#ff0000")+ci(12,10,4,"#ffcc00")+R(10.4,7.5,3.2,4.4,"#fff"),
+  IRL:V("#169b62","#fff","#ff883e"),BEL:V("#000","#fdda24","#ef3340"),NLD:H("#ae1c28","#fff","#21468b"),LUX:H("#ed2939","#fff","#00a1de"),
+  SUI:R(0,0,30,20,"#d52b1e")+R(13.3,4,3.4,12,"#fff")+R(9,8.3,12,3.4,"#fff"),
+  DEN:N("#c8102e","#fff"),ISL:N("#02529c","#dc1e35","#fff"),NOR:N("#ba0c2f","#00205b","#fff"),SWE:N("#006aa7","#fecc00"),FIN:N("#fff","#002f6c"),
+  EST:H("#0072ce","#000","#fff"),LAT:H("#9e3039","#9e3039","#fff","#9e3039","#9e3039"),LIT:H("#fdb913","#006a44","#c1272d"),POL:H("#fff","#dc143c"),
+  DAN:R(0,0,30,20,"#d21034")+[5,13].map(y=>R(5.2,y-2.2,1.6,4.4,"#fff")+R(3.8,y-.8,4.4,1.6,"#fff")).join("")+`<path d="M3.6 3.2l1-1.6 1.4 1 1.4-1 1 1.6z" fill="#ffd700"/>`,
+  CZE:H("#fff","#d7141a")+`<path d="M0 0L15 10L0 20Z" fill="#11457e"/>`,HUN:H("#cd2a3e","#fff","#436f4d"),ROU:V("#002b7f","#fcd116","#ce1126"),YUG:H("#0c4076","#fff","#c6363c"),BUL:H("#fff","#00966e","#d62612"),
+  GRE:stripes(9,"#0d5eaf","#fff")+R(0,0,11.1,11.1,"#0d5eaf")+R(4.4,0,2.3,11.1,"#fff")+R(0,4.4,11.1,2.3,"#fff"),
+  ALB:R(0,0,30,20,"#e41e20")+`<path d="M15 4l2.2 2.4 4-1.4-2 3.4 3 1.6-3.4.6.6 3.4-3-1.6L15 16l-1.4-3.6-3 1.6.6-3.4-3.4-.6 3-1.6-2-3.4 4 1.4z" fill="#000"/>`,
+  TUR:R(0,0,30,20,"#e30a17")+cres(10.5,10,5,"#e30a17")+st(16.6,10,2.2,"#fff"),HAT:R(0,0,30,20,"#e30a17")+st(15,10,4.5,"#fff"),
+  IRN:H("#239f40","#fff","#da0000")+ci(15,10,1.6,"#e8a90c"),IRQ:H("#000","#fff","#007a3d")+`<path d="M0 0L8 6.7V13.3L0 20Z" fill="#ce1126"/>`+st(3.4,8.2,1.1,"#fff")+st(3.4,11.8,1.1,"#fff"),
+  SAU:R(0,0,30,20,"#006c35")+R(7,7,16,2,"#fff")+R(7,12,16,1.2,"#fff"),YEM:R(0,0,30,20,"#c8102e")+st(15,10,3.2,"#fff")+st(8,10,1.6,"#fff")+st(22,10,1.6,"#fff"),
+  OMA:R(0,0,30,20,"#c8102e"),EGY:R(0,0,30,20,"#00843d")+cres(13.5,10,5,"#00843d")+st(16.5,7,1.2,"#fff")+st(17.6,10,1.2,"#fff")+st(16.5,13,1.2,"#fff"),
+  AFG:V("#000","#d32011","#007a36")+ci(15,10,3.6,"#fff")+ci(15,10,2.6,"#d32011"),
+  NEP:R(0,0,30,20,"#1f2a38")+`<path d="M8.5 1L21 9.2H12.5L21 19H8.5Z" fill="#003893"/><path d="M9.6 2.9L18 8.4H10.6L18 18H9.6Z" fill="#dc143c"/>`+ci(12,6,1.3,"#fff")+ci(12,14.5,1.6,"#fff"),
+  BHU:`<path d="M0 0H30L0 20Z" fill="#ffd520"/><path d="M30 0V20H0Z" fill="#ff4e12"/>`+ci(15,10,3,"#fff"),
+  TIB:R(0,0,30,20,"#c8102e")+[0,1,2,3,4,5].map(i=>`<path d="M15 12L${-6+i*8.4} 0H${-2+i*8.4}Z" fill="#002e8a"/>`).join("")+ci(15,8,3,"#ffd700")+`<path d="M0 20L15 11L30 20Z" fill="#fff"/>`,
+  MON:V("#c4272f","#c4272f","#c4272f")+R(3,4,4,12,"#ffd900")+R(3.8,5,2.4,10,"#c4272f")+ci(5,3,1.2,"#ffd900"),
+  SIA:H("#a51931","#f4f5f8","#2d2a4a","#2d2a4a","#f4f5f8","#a51931"),
+  LBR:stripes(11,"#bf0a30","#fff")+R(0,0,9.1,9.1,"#002868")+st(4.55,4.55,2.6,"#fff"),
+  XIN:R(0,0,30,20,"#c8102e")+st(15,10,5,"#ffd700"),CCP:R(0,0,30,20,"#d10000")+st(6,5,2.6,"#ffd700")+`<path d="M4.4 12a3.4 3.4 0 0 0 5.6 1.8M6 13.2L9.4 9.6" stroke="#ffd700" stroke-width=".9" fill="none"/>`,
+  TUV:R(0,0,30,20,"#c8102e")+R(0,14,30,2,"#fff")+R(0,16,30,2,"#0056b3"),
+  IND:R(0,0,30,20,"#c8102e")+UJ(15,10)+st(22.5,14,2.6,"#fff")+ci(22.5,14,.9,"#002060"),
+  SAF:H("#e77817","#fff","#0a2b77")+R(12,7.6,6,4.6,"#e77817"),CAN:R(0,0,30,20,"#c8102e")+UJ(15,10)+R(20,8,5,6,"#fff")+R(21,9,3,4,"#2b7a2b"),
+  AUS:R(0,0,30,20,"#012169")+UJ(15,10)+st(7.5,15.2,2.4,"#fff")+st(22.5,4,1.1,"#fff")+st(19,9.5,1.1,"#fff")+st(26,8.5,1.1,"#fff")+st(22.5,16,1.1,"#fff"),
+  NZL:R(0,0,30,20,"#012169")+UJ(15,10)+st(22.5,4,1.3,"#c8102e")+st(19,9.5,1.3,"#c8102e")+st(26,8.5,1.3,"#c8102e")+st(22.5,16,1.3,"#c8102e"),
+  MEX:V("#006847","#fff","#ce1126")+ci(15,10,2.4,"#8a5a2b"),GUA:V("#4997d0","#fff","#4997d0"),
+  HON:H("#0073cf","#fff","#0073cf")+[[15,10],[11,8.4],[19,8.4],[11,11.6],[19,11.6]].map(p=>st(p[0],p[1],.9,"#0073cf")).join(""),
+  SAL:H("#0047ab","#fff","#0047ab"),NIC:H("#0067c6","#fff","#0067c6")+`<path d="M15 7.6l2.4 4.2h-4.8z" fill="#e8a90c"/>`,
+  CRI:H("#002b7f","#fff","#ce1126","#ce1126","#fff","#002b7f"),
+  PAN:R(0,0,15,10,"#fff")+R(15,0,15,10,"#d21034")+R(0,10,15,10,"#005293")+R(15,10,15,10,"#fff")+st(7.5,5,2.4,"#005293")+st(22.5,15,2.4,"#d21034"),
+  CUB:stripes(5,"#002a8f","#fff")+`<path d="M0 0L13 10L0 20Z" fill="#cf142b"/>`+st(4.4,10,2.4,"#fff"),
+  HAI:H("#00209f","#d21034"),DOM:R(0,0,30,20,"#fff")+R(0,0,12.5,8.5,"#002d62")+R(17.5,0,12.5,8.5,"#ce1126")+R(0,11.5,12.5,8.5,"#ce1126")+R(17.5,11.5,12.5,8.5,"#002d62"),
+  COL:H("#fcd116","#fcd116","#003893","#ce1126"),VEN:H("#ffcc00","#00247d","#cf142b")+[0,1,2,3,4,5,6].map(i=>ci(15+5.2*Math.cos(Math.PI*(1.15+i*.7/6)),12.6+5.2*Math.sin(Math.PI*(1.15+i*.7/6)),.55,"#fff")).join(""),
+  ECU:H("#ffdd00","#ffdd00","#034ea2","#ed1c24"),PER:V("#d91023","#fff","#d91023"),BOL:H("#d52b1e","#f9e300","#007934"),
+  BRA:R(0,0,30,20,"#009c3b")+`<path d="M15 2.4L27.4 10L15 17.6L2.6 10Z" fill="#ffdf00"/>`+ci(15,10,4.2,"#002776")+`<path d="M11 9.2q4-1.4 8 .8" stroke="#fff" stroke-width=".7" fill="none"/>`,
+  PAR:H("#d52b1e","#fff","#0038a8")+ci(15,10,1.8,"#e8a90c"),URU:stripes(9,"#fff","#0038a8")+R(0,0,11.1,11.1,"#fff")+ci(5.5,5.5,2.6,"#fcd116"),
+  ARG:H("#74acdf","#fff","#74acdf")+ci(15,10,2,"#f6b40e"),CHI:R(0,0,30,10,"#fff")+R(0,0,10,10,"#0039a6")+R(0,10,30,10,"#d52b1e")+st(5,5,2.4,"#fff"),
+  LIE:H("#002b7f","#ce1126")+`<path d="M5 6.6h4.6l-.5-3-1.2 1.2-1.1-1.6-1.1 1.6-1.2-1.2z" fill="#ffd83d"/>`}})();
+function flagSym(c){if(!c)return;const id="fl-"+c,d=$("flagdefs");if(!d||document.getElementById(id))return;
+  const col=MAP?.countries?.[c]?.c||"#888",ink=typeof inkOn==="function"?inkOn(col):"#fff",body=FLAGS[c]||`<rect width="30" height="20" fill="${col}"/><rect y="7.5" width="30" height="5" fill="${ink==="#fff"?"#f3e7c8":"#15202c"}" opacity=".85"/>`;
+  d.insertAdjacentHTML("beforeend",`<symbol id="${id}" viewBox="0 0 30 20" preserveAspectRatio="none">${body}</symbol>`)}
+const flagH=(c,cls="")=>{flagSym(c);return`<svg class="flag${cls?" "+cls:""}" viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#fl-${c}"/></svg>`};
 /* ---------- taps ---------- */
 function airTap(sel,u,t,pt){const me=myCode(),foe=u&&u.o!==me?u:null,n=nearestAny(pt[0],pt[1]),done=m=>{toast(m);state.cmd=null;saveGS();renderCard();drawUnits()};
   if(isPara(sel)){if(n>=NLAND){toast("Les parachutistes doivent sauter sur la terre ferme.");return}
@@ -3007,9 +3088,9 @@ function pickChoice(it){const me=myCode();closeChooser();
     state.selU=null;state.selProv=PV[u.p];state.selFoe=u.id;highlight(null,"olsel");renderCard();drawUnits();return}
   state.selU=null;state.selFoe=null;state.cmd=null;const p=PV[it.p];state.selProv=p;state.sel=owner(p.i);highlight(null,"olsel");renderCard();drawUnits()}
 function choiceItems(t,cx,cy){const L=unitsNear(cx,cy),pi=t?.dataset?.i!=null?+t.dataset.i:L.length?L[0].p:null,me=myCode(),items=L.map(u=>{const mine=u.o===me;
-    return{u,html:`<span class="dot" style="background:${MAP.countries[u.o]?.c||"#999"}"></span><span><b>${esc(comp(u))}</b></span><small>${mine?"ton armée":esc(COUNTRY_NAME(u.o))}</small>`}});
+    return{u,html:`${flagH(u.o)}<span><b>${esc(comp(u))}</b></span><small>${mine?"ton armée":esc(COUNTRY_NAME(u.o))}</small>`}});
   const city=pi!=null&&pi<NLAND&&PV[pi].f&4;
-  if(L.length>=2||(L.length===1&&city)){if(pi!=null)items.push({p:pi,html:`<span class="dot" style="background:${MAP.countries[owner(pi)]?.c||"#999"}"></span><span><b>${PV[pi].f&4?"Ville":PV[pi].sea?"Zone maritime":"Province"} : ${esc(PV[pi].n)}</b></span><small>${esc(COUNTRY_NAME(owner(pi))||"")}</small>`});return items}
+  if(L.length>=2||(L.length===1&&city)){if(pi!=null&&pi<NLAND)items.push({p:pi,html:`${flagH(owner(pi))}<span><b>${PV[pi].f&4?"Ville":PV[pi].sea?"Zone maritime":"Province"} : ${esc(PV[pi].n)}</b></span><small>${esc(COUNTRY_NAME(owner(pi))||"")}</small>`});return items}
   return null}
 function unitNear(cx,cy){if(!GS)return null;const r=$("stage").getBoundingClientRect(),k=r.width/vb.w;let best=null,bd=18;
   for(const u of GS.units){if(!seen(u))continue;const[ux,uy]=shown(u),[ox,oy]=offOf(u.id),sx=cx+wdx(vb.x+(cx-r.left)/k,ux)*k+ox,sy=r.top+(uy-vb.y)*k+oy,d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=u}}return best}
@@ -3054,7 +3135,7 @@ function tap(t,cx,cy){
     if(sel&&(u||t?.dataset?.i!=null)){const to=u?u.p:+t.dataset.i;if(act("move",sel.id,to,u?[u.x,u.y]:pt,grpUnits().map(g=>g.id)))state.cmd=null;renderCard();drawUnits();return}
     if(u){state.selU=null;state.selProv=PV[u.p];state.selFoe=u.id;highlight(null,"olsel");renderCard();return}}
   state.selFoe=null;
-  const i=t?.dataset?.i;if(i==null){state.sel=null;state.selProv=null;state.selU=null;highlight(null,"olsel");renderCard();drawUnits&&GS&&drawUnits();return}
+  const i=t?.dataset?.i;if(i==null||(+i>=NLAND&&state.mode!=="join")){RPOP?.k&&typeof resClose==="function"&&resClose();if(i!=null&&GS){const mf=GS.mines?.[+i];if(mf&&(mf.o===myCode()||GS.mseen?.[+i]))toast(`Champ de mines ${mf.o===myCode()?"à toi":"de "+COUNTRY_NAME(mf.o)} · ${Math.round(mf.s)} %. Pour le retirer : un mouilleur de mines dans la zone, bouton « Déminer ici ».`)}state.sel=null;state.selProv=null;state.selU=null;highlight(null,"olsel");renderCard();drawUnits&&GS&&drawUnits();return}
   const p=PV[+i];state.selProv=p;state.sel=owner(p.i);highlight(state.mode==="join"?p.o:null,"olsel");renderCard();if(state.mode==="join"){const sc=$("panel").scrollTop;showPanel("pick");$("panel").scrollTop=sc}}
 
 const isCap=p=>SL(p.o)?.capital!=null?p.i===SL(p.o).capital:!!(p.f&2);
@@ -3168,7 +3249,7 @@ function renderCard(){selOutline();if(!globalThis.ODY_SERVER)$("world")?.style.s
   if(p.sea){const mf=GS?.mines?.[p.i],mv=mf&&(mf.o===myCode()||GS.mseen?.[p.i]);c.innerHTML=`<div class="chead"><h3>${esc(p.n)}</h3>${xb}</div><dl class="kv"><dt>Type</dt><dd>Zone maritime</dd><dt>Passages</dt><dd>${MAP.adj[p.i].length} zones voisines</dd>${mv?`<dt>Champ de mines</dt><dd>${esc(COUNTRY_NAME(mf.o))}${mf.o===myCode()?" (toi)":""} · ${Math.round(mf.s)} %</dd>`:""}</dl><p class="mut" style="margin:0;font-size:14px">Tes unités terrestres peuvent traverser la mer : elles embarquent depuis une côte reliée par un tracé.</p>`;c.classList.remove("hide");return}
   const code=state.mode==="join"?p.o:owner(p.i),cn=COUNTRY_NAME(code),taker=g.pris[code];
   c.classList.add("big");
-  let body=`<div class="chead"><h3><span class="flag" style="background:${MAP.countries[code].c}"></span>${esc(p.n)}</h3>${xb}</div><dl class="kv"><dt>Pays</dt><dd>${esc(cn)}${me===code?" (toi)":""}</dd><dt>Territoire</dt><dd>${esc(p.r)}</dd><dt>Type</dt><dd>${kind(p)}</dd>`;
+  let body=`<div class="chead"><h3>${flagH(code)}${esc(p.n)}</h3>${xb}</div><dl class="kv"><dt>Pays</dt><dd>${esc(cn)}${me===code?" (toi)":""}</dd><dt>Territoire</dt><dd>${esc(p.r)}</dd><dt>Type</dt><dd>${kind(p)}</dd>`;
   if(state.mode==="join"){const nb=PV.filter(q=>q.o===code).length,cap=PV.find(q=>q.o===code&&q.f&2);
     body+=`<dt>Provinces</dt><dd>${nb}</dd><dt>Capitale</dt><dd>${esc(cap?.n||"—")}</dd><dt>Statut</dt><dd>${!MAP.countries[code].p?"Nation IA, non jouable":taker?"Pris par "+esc(taker):"Libre"}</dd></dl>
     <div class="row"><button class="g" data-c="plist">Liste des pays</button><button class="p" data-c="pick" ${taker||!MAP.countries[code].p?"disabled":""}>${!MAP.countries[code].p?"Non jouable":taker?"Déjà pris":"Jouer "+esc(cn)}</button></div>`}
@@ -3189,7 +3270,7 @@ function renderCard(){selOutline();if(!globalThis.ODY_SERVER)$("world")?.style.s
   if(GS&&code&&(state.mode==="mj"||state.mode==="play"&&code!==me&&(VIS.has(p.i)||shares(code))))body+=bldView(p);
   else if(GS&&code&&state.mode==="play"&&code!==me)body+=`<p class="sect">Bâtiments</p><p class="mut" style="margin:0;font-size:14px">Inconnus : approche une unité de cette province, ou obtiens l'accès à la carte de ${esc(COUNTRY_NAME(code))}.</p>`;
   if(GS&&code===me&&state.mode==="play"&&state.ctab){const t=state.ctab==="unit"&&p.f&4?"unit":"bld";
-    body=`<div class="chead"><h3><span class="flag" style="background:${MAP.countries[code].c}"></span>${esc(p.n)}</h3>${xb}</div><div class="ctabs" role="tablist"><button data-c="ctab" data-t="" aria-label="Retour aux informations">← Infos</button><button role="tab" aria-selected="${t==="bld"}" data-c="ctab" data-t="bld" class="${t==="bld"?"on":""}">Bâtiments</button>${p.f&4?`<button role="tab" aria-selected="${t==="unit"}" data-c="ctab" data-t="unit" class="${t==="unit"?"on":""}">Recrutement</button>`:""}</div>${t==="unit"?recruitList(p):buildList(p)}`}
+    body=`<div class="chead"><h3>${flagH(code)}${esc(p.n)}</h3>${xb}</div><div class="ctabs" role="tablist"><button data-c="ctab" data-t="" aria-label="Retour aux informations">← Infos</button><button role="tab" aria-selected="${t==="bld"}" data-c="ctab" data-t="bld" class="${t==="bld"?"on":""}">Bâtiments</button>${p.f&4?`<button role="tab" aria-selected="${t==="unit"}" data-c="ctab" data-t="unit" class="${t==="unit"?"on":""}">Recrutement</button>`:""}</div>${t==="unit"?recruitList(p):buildList(p)}`}
   c.innerHTML=body;c.classList.remove("hide")}
 $("card").addEventListener("pointerdown",()=>{cardBusy=Date.now()});
 $("card").addEventListener("toggle",e=>{const d=e.target;if(d.dataset?.dk)DOPEN.set(d.dataset.dk,d.open)},true);
