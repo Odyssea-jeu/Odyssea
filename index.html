@@ -801,8 +801,147 @@ svg.flag{overflow:hidden}
   .rbar #rlist .rbtn svg{width:14px;height:14px}
   .rbar #clock{font-size:13px}.rbar select{min-height:30px;font-size:13px;padding:0 6px}
 }
+/* ===== Thèmes « style maquette » — Antiquité (A) et 2e Guerre mondiale (W) ===== */
+/* --- commun --- */
+:root[data-era=antique],:root[data-era=ww2]{--fh:"EB Garamond","Cormorant Garamond",Georgia,serif}
+:root[data-era=antique] body,:root[data-era=ww2] body{background-attachment:fixed}
+:root[data-era=antique] .top,:root[data-era=ww2] .top{box-shadow:0 4px 14px rgba(0,0,0,.45);position:sticky}
+:root[data-era=antique] .tabs button,:root[data-era=ww2] .tabs button{border:0;border-bottom:3px solid transparent;margin:0;min-height:78px;min-width:110px;border-left:1px solid rgba(var(--goldrgb),.25)}
+:root[data-era=antique] .tabs button:last-child,:root[data-era=ww2] .tabs button:last-child{border-right:1px solid rgba(var(--goldrgb),.25)}
+:root[data-era=antique] .tabs button.on,:root[data-era=ww2] .tabs button.on{border:0;border-left:1px solid rgba(var(--goldrgb),.25);border-bottom:3px solid var(--gold2)}
+:root[data-era=antique] .tabs button svg,:root[data-era=ww2] .tabs button svg{width:28px;height:28px}
+:root[data-era=antique] .tabs button span,:root[data-era=ww2] .tabs button span{font-size:16px}
+:root[data-era=antique] .side,:root[data-era=ww2] .side{padding:0 0 340px;background-repeat:no-repeat;background-position:left bottom;background-size:100% auto}
+:root[data-era=antique] .side nav,:root[data-era=ww2] .side nav{gap:2px}
+:root[data-era=antique] .side button,:root[data-era=ww2] .side button{min-height:58px;padding:0 22px;border:0;border-left:3px solid transparent;border-bottom:1px solid rgba(var(--goldrgb),.14);font-size:17px;border-radius:0}
+:root[data-era=antique] .side button svg,:root[data-era=ww2] .side button svg{width:28px;height:28px}
+:root[data-era=antique] .side button.on,:root[data-era=ww2] .side button.on{border-left-color:var(--gold2)}
+:root[data-era=antique] .side button:hover,:root[data-era=ww2] .side button:hover{border-left-color:rgba(var(--goldrgb),.6);border-color:rgba(var(--goldrgb),.14);border-left-color:var(--gold)}
+/* bannière de titre */
+:root[data-era=antique] .banner2,:root[data-era=ww2] .banner2{position:relative;isolation:isolate;border:0;outline:0;padding:10px 80px 10px 110px;margin-left:6px;min-height:66px;background:none!important;box-shadow:none!important}
+:root[data-era=antique] .banner2::before,:root[data-era=ww2] .banner2::before{content:"";position:absolute;z-index:-1;inset:0 0 0 38px;clip-path:polygon(18px 0,calc(100% - 36px) 0,100% 50%,calc(100% - 36px) 100%,18px 100%,0 50%)}
+:root[data-era=antique] .banner2 .lmedal,:root[data-era=ww2] .banner2 .lmedal{position:absolute;left:-2px;top:50%;transform:translateY(-50%);width:84px;height:84px}
+:root[data-era=antique] .head,:root[data-era=ww2] .head{position:relative}
+:root[data-era=antique] .head .banner2+*,:root[data-era=ww2] .head .banner2+*{position:relative}
+/* carte de profil */
+:root[data-era=antique] .record .recart,:root[data-era=ww2] .record .recart{display:none}
+:root[data-era=antique] .record,:root[data-era=ww2] .record{grid-template-columns:200px minmax(0,1fr);gap:30px;padding:24px 26px 30px}
+:root[data-era=antique] .record::after,:root[data-era=ww2] .record::after{content:"";position:absolute;top:0;right:0;bottom:0;width:52%;background-size:cover;background-position:center;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28%);mask-image:linear-gradient(90deg,transparent 0,#000 28%);pointer-events:none}
+:root[data-era=antique] .record>div,:root[data-era=ww2] .record>div{z-index:1}
+:root[data-era=antique] .record dl,:root[data-era=ww2] .record dl{grid-template-columns:repeat(2,minmax(0,220px));max-width:460px;border-top:1px solid rgba(60,40,20,.25);padding-top:10px}
+:root[data-era=antique] .record .stamp,:root[data-era=ww2] .record .stamp{position:absolute;right:0;top:-4px;font-size:16px;padding:6px 16px 6px 14px;border-radius:20px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+:root[data-era=antique] .idrow,:root[data-era=ww2] .idrow{position:static}
+:root[data-era=antique] .record .avwrap .photo,:root[data-era=ww2] .record .avwrap .photo{outline-width:4px;outline-offset:5px;border-width:3px;box-shadow:0 0 0 9px rgba(0,0,0,.12),0 6px 16px rgba(0,0,0,.4)}
+:root[data-era=antique] .avowl,:root[data-era=ww2] .avowl{bottom:-30px;width:60px;height:60px;border-radius:12px 12px 50% 50%}
+/* tuiles */
+:root[data-era=antique] .stat,:root[data-era=ww2] .stat{min-height:96px;padding:16px 22px;gap:22px;outline-offset:3px;box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+:root[data-era=antique] .stat .sico,:root[data-era=ww2] .stat .sico{border:0;width:60px;height:60px}
+:root[data-era=antique] .stat .sico svg,:root[data-era=ww2] .stat .sico svg{width:52px;height:52px;stroke-width:1.3}
+:root[data-era=antique] .stat b,:root[data-era=ww2] .stat b{font-size:30px}
+/* stats de combat avec carte */
+:root[data-era=antique] .kdas,:root[data-era=ww2] .kdas{position:relative;overflow:hidden}
+:root[data-era=antique] .kdas::after,:root[data-era=ww2] .kdas::after{content:"";position:absolute;top:0;right:0;bottom:0;width:44%;background-size:cover;background-position:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%);pointer-events:none}
+:root[data-era=antique] .kdas>*,:root[data-era=ww2] .kdas>*{position:relative;z-index:1}
+:root[data-era=antique] .kdas .kdag,:root[data-era=ww2] .kdas .kdag,:root[data-era=antique] .kdas>p,:root[data-era=ww2] .kdas>p{max-width:58%}
+:root[data-era=antique] .kdas .kda,:root[data-era=ww2] .kdas .kda{border:0;border-right:1px solid rgba(60,40,20,.25);background:transparent}
+:root[data-era=antique] .kdas .kda>b,:root[data-era=ww2] .kdas .kda>b{font-size:44px;font-family:var(--fh)}
+:root[data-era] .sheet.kdas>h3:first-child{background:transparent;color:var(--ink);border-bottom:0;margin-bottom:4px;font-size:30px}
+
+/* =================== ANTIQUITÉ =================== */
+:root[data-era=antique]{--navy:#0f1726;--navy2:#162238;--navy3:#22314d;--navy4:#1b2a44;--side:#111b2c;--gold:#b8955a;--gold2:#e2c48a;--goldrgb:184,149,90;--sheet:#efe4c8;--sheet2:#e8dbb9;--ink:#1d1a14;--cream:#efe2c2;--hi:#fbf0d4}
+:root[data-era=antique]{background:radial-gradient(ellipse at 60% 30%,#1b2944 0,#0d1422 70%) fixed,#0d1422}:root[data-era=antique] body{background:transparent}
+:root[data-era=antique] .top{background:linear-gradient(#1a2740,#111b2e);border-bottom:1px solid var(--gold)}
+:root[data-era=antique] .tabs button.on{background:linear-gradient(#2a3b5c,#1d2b45)}
+:root[data-era=antique] .brand img{box-shadow:0 0 0 3px var(--navy2),0 0 0 5px var(--gold),0 0 18px rgba(226,196,138,.35)}
+:root[data-era=antique] .side{background-color:#101a2b;background-image:linear-gradient(#101a2b 0,rgba(16,26,43,0) 60px),url(theme/ant_side.jpg);background-position:left bottom,left bottom;background-size:100% 340px,100% auto;background-repeat:no-repeat}
+:root[data-era=antique] .side button.on{background:linear-gradient(90deg,#26385a,#1a2840)}
+:root[data-era=antique] .banner2::before{background:linear-gradient(var(--gold2),var(--gold)) border-box;background:linear-gradient(90deg,#24355a,#15203a 70%);filter:drop-shadow(0 0 0 #000);outline:0;box-shadow:inset 0 2px 0 rgba(226,196,138,.6),inset 0 -2px 0 rgba(226,196,138,.6)}
+:root[data-era=antique] .banner2 .lmedal{background:radial-gradient(#22314d,#111b2e);border:3px solid var(--gold);box-shadow:0 0 0 3px #111b2e,0 0 0 4px var(--gold2),0 4px 12px rgba(0,0,0,.6)}
+:root[data-era=antique] .record{background:linear-gradient(100deg,#f3ead2 0,#ece0c1 60%,#e6d6b2);border:1px solid #c9ad74;box-shadow:0 0 0 4px #121c2e,0 0 0 5px var(--gold)}
+:root[data-era=antique] .record::after{background-image:url(theme/ant_scene.jpg)}
+:root[data-era=antique] .record .avwrap .photo{background:#16223a;border-color:#d5b77a;outline-color:#8c6f3d}
+:root[data-era=antique] .stat{background:linear-gradient(135deg,#1a2740,#121c30);border:1px solid rgba(184,149,90,.6)}
+:root[data-era=antique] .stat .sico{color:var(--gold2)}
+:root[data-era=antique] .kdas{background:linear-gradient(100deg,#f1e7cc,#e7d9b6);border:1px solid #c9ad74;box-shadow:0 0 0 4px #121c2e,0 0 0 5px var(--gold)}
+:root[data-era=antique] .kdas::after{background-image:url(theme/ant_map.jpg)}
+
+/* =================== 2e GUERRE MONDIALE =================== */
+:root[data-era=ww2]{--navy:#1a1916;--navy2:#24221d;--navy3:#33302a;--navy4:#2b2924;--side:#1c1b17;--gold:#8f8064;--gold2:#c9b98f;--goldrgb:143,128,100;--sheet:#e4d9bf;--sheet2:#d9ccad;--ink:#1c1a15;--cream:#e7dfca;--hi:#f4eedd;--red:#a5281f}
+:root[data-era=ww2]{background:radial-gradient(ellipse at 50% 20%,#2a2823 0,#141310 75%) fixed,#141310}:root[data-era=ww2] body{background:transparent}
+:root[data-era=ww2] .top{background:linear-gradient(#26241f,#1a1916);border-bottom:1px solid #6d6350}
+:root[data-era=ww2] .tabs button.on{background:linear-gradient(#3b372f,#2a2721)}
+:root[data-era=ww2] .tabs button.on{border-bottom-color:#d3b372}
+:root[data-era=ww2] .tabs button,:root[data-era=ww2] .side button,:root[data-era=ww2] .seg button{font-family:var(--fb)}
+:root[data-era=ww2] .brand img{filter:grayscale(1) contrast(1.1);box-shadow:0 0 0 3px #24221d,0 0 0 5px #7d735e}
+:root[data-era=ww2] .side{background-color:#1c1b17;background-image:linear-gradient(#1c1b17 0,rgba(28,27,23,0) 60px),url(theme/ww2_side.jpg);background-position:left bottom,left bottom;background-size:100% 340px,100% auto;background-repeat:no-repeat;border-right:1px solid #5d5545}
+:root[data-era=ww2] .side button.on{background:linear-gradient(90deg,#3a362e,#26241f);border-left-color:#d3b372}
+:root[data-era=ww2] .banner2{color:#ece3cc}:root[data-era=ww2] .banner2::before{background-color:#26241f;background-image:linear-gradient(90deg,#2b2923 35%,rgba(38,36,31,.35)),url(theme/ww2_head.jpg);background-size:auto,cover;background-position:0 0,right center;box-shadow:inset 0 2px 0 rgba(160,145,110,.7),inset 0 -2px 0 rgba(160,145,110,.7)}
+:root[data-era=ww2] .banner2 .lmedal{background:radial-gradient(#3a372f,#1b1a16);border:3px solid #9c8f72;box-shadow:0 0 0 3px #1b1a16,0 0 0 4px #6d6350,0 4px 12px rgba(0,0,0,.6);color:#d8c79c}
+:root[data-era=ww2] .record{background:linear-gradient(100deg,#e8dec6,#dccfb2 70%,#cfc09f);border:1px solid #8a7a5a;box-shadow:0 0 0 4px #1b1a16,0 0 0 5px #6d6350}
+:root[data-era=ww2] .record::after{background-image:url(theme/ww2_scene.jpg);filter:sepia(.15)}
+:root[data-era=ww2] .record .avwrap .photo{background:#2c2a24;border-color:#6d6350;outline-color:#3a372f;filter:sepia(.25)}
+:root[data-era=ww2] .idrow .crown path{fill:#c99a3a}
+:root[data-era=ww2] .stat{background:linear-gradient(135deg,#2a2823,#1d1c18);border:1px solid #5d5545;outline-color:rgba(125,115,94,.45)}
+:root[data-era=ww2] .stat .sico{color:#d3c29a}
+:root[data-era=ww2] .kdas{background:linear-gradient(100deg,#e6dbc1,#d7c9a9);border:1px solid #8a7a5a;border-left:6px solid var(--red);box-shadow:0 0 0 4px #1b1a16,0 0 0 5px #6d6350}
+:root[data-era=ww2] .kdas::after{background-image:url(theme/ww2_map.jpg)}
+:root[data-era=ww2] .kdas>h3:first-child svg{color:var(--red)}
+:root[data-era=ww2] .sheet>h3:first-child{background:#24221d;border-bottom-color:#6d6350}
+:root[data-era=ww2] .sheet{background-color:var(--sheet)}
+:root[data-era=ww2] button.p{background:#2f2c25;border-color:#8f8064}
+
+:root[data-era=ww2] .lmedal svg{display:none}:root[data-era=ww2] .lmedal::after{content:"";width:46px;height:46px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.2 5.8 20.9l1.6-7L2 9.2l7.1-.6z' fill='%23d6bf86' stroke='%23826d3e' stroke-width='.6'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* plaque : cadre or (::before) + fond (::after) */
+:root[data-era=antique] .banner2::after,:root[data-era=ww2] .banner2::after{content:"";position:absolute;z-index:-1;inset:3px 3px 3px 41px;clip-path:polygon(17px 0,calc(100% - 35px) 0,100% 50%,calc(100% - 35px) 100%,17px 100%,0 50%)}
+:root[data-era=antique] .banner2::before{background:linear-gradient(#e7cb8f,#9c7a43);box-shadow:none}
+:root[data-era=antique] .banner2::after{background:linear-gradient(90deg,#2b3f66,#1a2846 75%)}
+:root[data-era=ww2] .banner2::before{background:linear-gradient(#b9a77c,#6b5f47)!important;box-shadow:none}
+:root[data-era=ww2] .banner2::after{background-color:#26241f;background-image:linear-gradient(90deg,#2d2b25 35%,rgba(38,36,31,.3)),url(theme/ww2_head.jpg);background-size:auto,cover;background-position:0 0,right center}
+:root[data-era=antique] .side{padding-bottom:362px}
+@media(max-width:900px){:root[data-era=antique] .side,:root[data-era=ww2] .side{background-image:none;padding:6px 8px}:root[data-era=antique] .record::after,:root[data-era=ww2] .record::after{width:100%;opacity:.22;-webkit-mask-image:none;mask-image:none}:root[data-era=antique] .kdas::after,:root[data-era=ww2] .kdas::after{width:100%;opacity:.2;-webkit-mask-image:none;mask-image:none}:root[data-era=antique] .kdas .kdag,:root[data-era=ww2] .kdas .kdag,:root[data-era=antique] .kdas>p,:root[data-era=ww2] .kdas>p{max-width:none}:root[data-era=antique] .record,:root[data-era=ww2] .record{grid-template-columns:1fr}:root[data-era=antique] .tabs button,:root[data-era=ww2] .tabs button{min-height:0;min-width:0}:root[data-era=antique] .side button,:root[data-era=ww2] .side button{min-height:44px;padding:0 10px;border-bottom:0}:root[data-era=antique] .stat,:root[data-era=ww2] .stat{min-height:0;padding:10px;gap:10px}:root[data-era=antique] .stat .sico,:root[data-era=ww2] .stat .sico{width:36px;height:36px}:root[data-era=antique] .stat .sico svg,:root[data-era=ww2] .stat .sico svg{width:32px;height:32px}:root[data-era=antique] .stat b,:root[data-era=ww2] .stat b{font-size:24px}}
+
+/* =================== EN JEU =================== */
+:root[data-era=antique] .rbar,:root[data-era=ww2] .rbar{min-height:56px;box-shadow:0 4px 14px rgba(0,0,0,.45);position:relative;z-index:3}
+:root[data-era=antique] .rbar .rbtn,:root[data-era=ww2] .rbar .rbtn{min-height:40px;padding:0 14px;border:1px solid rgba(var(--goldrgb),.55);box-shadow:inset 0 0 14px rgba(0,0,0,.45);font-size:17px}
+:root[data-era=antique] .rbar .rbtn+.rbtn,:root[data-era=ww2] .rbar .rbtn+.rbtn{margin-left:8px}
+:root[data-era=antique] .rbar .rbtn+.rbtn::before,:root[data-era=ww2] .rbar .rbtn+.rbtn::before{display:none}
+:root[data-era=antique] .rbar .rbtn svg,:root[data-era=ww2] .rbar .rbtn svg{width:22px;height:22px;color:var(--gold2)}
+:root[data-era=antique] #clock,:root[data-era=ww2] #clock{font:600 19px var(--fh);color:var(--hi)}
+:root[data-era=antique] .lbtns,:root[data-era=ww2] .lbtns{gap:6px;padding:6px;border:1px solid rgba(var(--goldrgb),.5);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+:root[data-era=antique] .lbtns button,:root[data-era=antique] .zoom button,:root[data-era=ww2] .lbtns button,:root[data-era=ww2] .zoom button{width:46px;height:46px;min-height:46px;border:1px solid rgba(var(--goldrgb),.7);box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 14px rgba(0,0,0,.4)}
+:root[data-era=antique] .lbtns svg,:root[data-era=ww2] .lbtns svg{width:24px;height:24px}
+:root[data-era=antique] .lbtns button.on,:root[data-era=ww2] .lbtns button.on{color:var(--navy)}
+:root[data-era=antique] .panel,:root[data-era=antique] .pickbar,:root[data-era=antique] .legend,:root[data-era=ww2] .panel,:root[data-era=ww2] .pickbar,:root[data-era=ww2] .legend{outline:0;border-radius:2px}
+:root[data-era=antique] .panel,:root[data-era=antique] .pickbar,:root[data-era=ww2] .panel,:root[data-era=ww2] .pickbar{box-shadow:0 0 0 4px var(--navy),0 0 0 5px var(--gold),0 14px 34px rgba(0,0,0,.55)}
+:root[data-era=antique] .panel .phead,:root[data-era=ww2] .panel .phead{margin:-16px -16px 12px;padding:8px 10px 8px 16px;background:var(--navy2);border-bottom:1px solid var(--gold)}
+:root[data-era=antique] .panel .phead h3,:root[data-era=ww2] .panel .phead h3{color:var(--cream)}
+:root[data-era=antique] .panel .phead .x,:root[data-era=ww2] .panel .phead .x{background:transparent;color:var(--gold2);border-color:rgba(var(--goldrgb),.6)}
+:root[data-era=antique] .legend,:root[data-era=ww2] .legend{box-shadow:0 0 0 3px var(--navy),0 0 0 4px var(--gold)}
+
+:root[data-era=antique] .rbar{background:linear-gradient(#1a2740,#111b2e);border-bottom:1px solid var(--gold)}
+:root[data-era=antique] .rbar .rbtn{background:linear-gradient(135deg,#1d2b46,#131d31)}
+:root[data-era=antique] .lbtns{background:linear-gradient(#162238,#0f1828)}
+:root[data-era=antique] .lbtns button,:root[data-era=antique] .zoom button{background:linear-gradient(135deg,#22324f,#141f34);color:var(--gold2)}
+:root[data-era=antique] .lbtns button.on{background:linear-gradient(#e2c48a,#b8955a)}
+:root[data-era=antique] .panel,:root[data-era=antique] .pickbar,:root[data-era=antique] .legend{background:linear-gradient(100deg,#f3ead2,#e7d9b6);border:1px solid #c9ad74}
+
+:root[data-era=ww2] .rbar{background:linear-gradient(#26241f,#1a1916);border-bottom:1px solid #6d6350}
+:root[data-era=ww2] .rbar .rbtn{background:linear-gradient(135deg,#2c2a24,#1c1b17);border-color:#5d5545}
+:root[data-era=ww2] .rbar .rbtn svg{color:#d3c29a}
+:root[data-era=ww2] .lbtns{background:linear-gradient(#24221d,#191814);border-color:#5d5545}
+:root[data-era=ww2] .lbtns button,:root[data-era=ww2] .zoom button{background:linear-gradient(135deg,#34312a,#1f1e1a);color:#d3c29a;border-color:#6d6350}
+:root[data-era=ww2] .lbtns button.on{background:linear-gradient(#d3b372,#9c8556)}
+:root[data-era=ww2] .lbtns button.new{box-shadow:inset 0 0 0 2px var(--red)}
+:root[data-era=ww2] .panel,:root[data-era=ww2] .pickbar,:root[data-era=ww2] .legend{background:linear-gradient(100deg,#e8dec6,#d7c9a9);border:1px solid #8a7a5a}
+:root[data-era=ww2] .panel,:root[data-era=ww2] .pickbar{border-left:5px solid var(--red)}
+@media(max-width:900px){:root[data-era=antique] .rbar .rbtn,:root[data-era=ww2] .rbar .rbtn{min-height:30px;padding:0 4px;font-size:13px}:root[data-era=antique] .rbar .rbtn+.rbtn,:root[data-era=ww2] .rbar .rbtn+.rbtn{margin-left:0}:root[data-era=antique] .lbtns button,:root[data-era=antique] .zoom button,:root[data-era=ww2] .lbtns button,:root[data-era=ww2] .zoom button{width:42px;height:42px;min-height:42px}:root[data-era=antique] .lbtns,:root[data-era=ww2] .lbtns{padding:4px}}
+@media(min-width:901px){:root[data-era=antique] .panel,:root[data-era=ww2] .panel{left:84px;width:min(460px,calc(100% - 150px))}:root[data-era=antique] .legend,:root[data-era=ww2] .legend{left:90px}}
+
+@media(min-width:901px) and (max-height:940px){:root[data-era=antique] .side,:root[data-era=ww2] .side{background-image:none;padding-bottom:16px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script data-boot="era">try{document.documentElement.dataset.era=localStorage.getItem("ody-era")||"antique"}catch(e){document.documentElement.dataset.era="antique"}</script>
 </head>
 <body>
 
@@ -3550,14 +3689,14 @@ function render(){
   if(!inMap){const T=state.tab;$("view").innerHTML=T==="home"?home():T==="wiki"?wiki():T==="profile"?profile():T==="rank"?rankHTML():T==="ally"?allyHTML():T==="msg"?msgHTML():T==="forum"?forumHTML():T==="archives"?archivesHTML():T==="reseau"?reseauHTML():T==="ppage"&&PPG.p?ppageHTML(PPG.p):T==="ppage"?home():games();
     if(T==="home"){const l=$("chatlog");if(l)l.scrollTop=l.scrollHeight}
     if(T==="msg"){const L=$("mmsgs");if(L)L.scrollTop=L.scrollHeight;markRead()}}}
-const ERAS=[{k:"antique",n:"Antiquité",d:"Bleu nuit et or, le thème d'origine",sw:["#15202c","#263852","#b08d57","#efe3c6"]},
+const ERAS=[{k:"antique",n:"Antiquité",d:"Bleu nuit, or et parchemin",sw:["#15202c","#263852","#b08d57","#efe3c6"]},
   {k:"medieval",n:"Médiéval",d:"Pourpre, bronze et parchemin",sw:["#24130f","#53261f","#b8893a","#eedcb4"]},
   {k:"indus",n:"Révolution industrielle",d:"Fonte, cuivre et papier sépia",sw:["#1c1916","#3d342c","#b87333","#ebdfc7"]},
-  {k:"ww2",n:"Seconde Guerre mondiale",d:"Kaki, laiton et machine à écrire",sw:["#22261b","#444c36","#a8945a","#e6dec2"]}];
-const THEMES_ON=false; // themes ready, hidden until launch
+  {k:"ww2",n:"Seconde Guerre mondiale",d:"Charbon, sépia et rouge",sw:["#1a1916","#33302a","#a5281f","#e4d9bf"]}];
+const THEMES_ON=true;
 const eraPicker=()=>`<section class="sheet"><h3>Apparence</h3><p class="mut" style="margin:0">Choisis l'époque qui habille le jeu. Le réglage est gardé sur cet appareil.</p><div class="eras" role="radiogroup" aria-label="Thème">${ERAS.map(e=>`<button class="era ${eraNow()===e.k?"on":""}" role="radio" aria-checked="${eraNow()===e.k}" data-era="${e.k}"><span class="esw" aria-hidden="true">${e.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span><b>${esc(e.n)}</b><small>${esc(e.d)}</small></button>`).join("")}</div></section>`;
 const eraNow=()=>{try{return localStorage.getItem("ody-era")||"antique"}catch(e){return"antique"}};
-function setEra(k){if(!ERAS.some(e=>e.k===k))k="antique";try{localStorage.setItem("ody-era",k)}catch(e){}if(k==="antique")delete document.documentElement.dataset.era;else document.documentElement.dataset.era=k}
+function setEra(k){if(!ERAS.some(e=>e.k===k))k="antique";try{localStorage.setItem("ody-era",k)}catch(e){}document.documentElement.dataset.era=k}
 document.addEventListener("click",e=>{const b=e.target.closest(".era[data-era]");if(!b)return;setEra(b.dataset.era);render()});
 function profile(){const u=accOf(state.user.pseudo)||state.user;
   return`<div class="head"><h2>Profil</h2><span class="sp"></span><button class="p" data-act="ppage" data-p="${esc(u.pseudo)}">Ma carrière détaillée</button></div>
