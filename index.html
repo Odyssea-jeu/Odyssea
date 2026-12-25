@@ -971,6 +971,10 @@ svg.flag{overflow:hidden}
 .tlc{width:100%;height:auto;display:block;border:1px solid var(--gold);background:#b7c9ce}
 .tlbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tlbar input[type=range]{flex:1;min-width:140px}
 :root[data-era] .panel .phead .mast b,:root[data-era] .panel .phead .mast small{color:var(--cream)}
+
+.awgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}.awgrid .stile b.pos,.awres .pos{color:#2f7a35}.awgrid .stile b.neg,.awres .neg{color:#a5281f}
+.vac{border:1px solid var(--line);padding:10px 12px;margin:0 0 12px;display:grid;gap:6px}.vac p{margin:0;font-size:14px}.vac.on{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+.awres{display:flex;flex-wrap:wrap;gap:4px 18px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-boot="era">try{document.documentElement.dataset.era=localStorage.getItem("ody-era")||"antique"}catch(e){document.documentElement.dataset.era="antique"}</script>
@@ -1811,7 +1815,7 @@ Object.assign(CMDS,{
 });
 /* my unit (the MJ may act on any) */
 const myU=id=>GS?.units.find(v=>v.id===id&&(v.o===myCode()||state.mode==="mj"))||null;
-let SENDQ=[];function act(name,...args){if(ONLINE&&ENG.online&&!GS)return;const f=CMDS[name];if(!f)return;const r=f(...args);if(ENG.online&&!ENG.srv)SENDQ.push([name,args]),sendSoon?.();return r}
+let SENDQ=[];function act(name,...args){if(ONLINE&&ENG.online&&!GS)return;const f=CMDS[name];if(!f)return;if(ENG.online&&!ENG.srv&&typeof vacOn==="function"&&vacOn(viewCode())&&!["ping","repSeen","vacation","vacEnd"].includes(name)&&!name.startsWith("mj")){delete GS.vac[viewCode()];toast("Tu reprends la main : ta permission est terminée.")}const r=f(...args);if(ENG.online&&!ENG.srv)SENDQ.push([name,args]),sendSoon?.();return r}
 Object.assign(CMDS,{
   demob(id){const u=myU(id);if(!u||!setupOn())return;const back={};for(const x of u.k)for(const[t,v]of Object.entries(x.t==='gar'?{}:ULV(x.t,x.l).c))back[t]=(back[t]||0)+Math.floor(v/2);
     for(const[t,v]of Object.entries(back))GS.stock[t]=(GS.stock[t]||0)+v;GS.units=GS.units.filter(v=>v!==u);if(state.selU===id){state.selU=null;state.cmd=null}PRCM={};saveGS();drawUnits();drawRbar();renderCard();toast("Armée démobilisée.")},
@@ -2133,7 +2137,7 @@ function pursue(){for(const u of [...GS.units]){
     if(!b||b.o!==u.o){u.merge=null}else if(!u.path.length&&!u.end&&!u.fight){const idle=!b.path.length&&!b.end&&!b.fight;
       if(idle&&Math.hypot(b.x-u.x,b.y-u.y)<1.6)merge(b,u);else if(idle){const id=u.merge;if(!order(u,b.p,[b.x,b.y],true))u.merge=null;else u.merge=id}}continue}
     if(u.target==null||u.fight)continue;const f=GS.units.find(v=>v.id===u.target);
-    if(!f){u.target=null;continue}if(umode(u)!=="air"&&allRanged(u)&&km(u.x,u.y,f.x,f.y)<=RG(u))continue;const ep=u.end||(u.path.length?PV[u.path.at(-1)]:u);if(Math.hypot(ep.x-f.x,ep.y-f.y)>2){const id=u.target;if(!atWar(u.o,f.o)||!order(u,f.p,[f.x,f.y],true)){u.target=null;continue}u.target=id}}}
+    if(!f){u.target=null;continue}if(vacOn(u.o)&&f.p<NLAND&&owner(f.p)!==u.o){u.target=null;continue}if(umode(u)!=="air"&&allRanged(u)&&km(u.x,u.y,f.x,f.y)<=RG(u))continue;const ep=u.end||(u.path.length?PV[u.path.at(-1)]:u);if(Math.hypot(ep.x-f.x,ep.y-f.y)>2){const id=u.target;if(!atWar(u.o,f.o)||!order(u,f.p,[f.x,f.y],true)){u.target=null;continue}u.target=id}}}
 /* ---------- Fog of war: you see your territory and its neighbours, two links around your armies,
    and everything a country sharing its information with you can see. ---------- */
 let VIS=new Set();
@@ -2472,7 +2476,7 @@ function mgmtHTML(){const me=myCode(),mine=[];for(let i=0;i<NLAND;i++)if(owner(i
   const cities=mine.filter(p=>p.f&4),provs=mine.filter(p=>!(p.f&4));
   let h=`<div class="phead">${MG.k?`<button class="g x" data-mgk="" aria-label="Retour" style="margin-right:8px">←</button>`:""}<h3 style="flex:1">Gestion${MG.k?` · ${MG.k==="city"?"Villes":"Provinces"}`:""}</h3><button class="g x" data-pc="close" aria-label="Fermer">×</button></div>`;
   if(!MG.k)return h+`<p class="mut" style="margin:0;font-size:14px">Que veux-tu gérer ? Tu verras pour chacune ses bâtiments, ses chantiers et ses recrutements en cours, pour planifier tes constructions.</p>
-    <div class="mgch"><button data-mgk="city"><b>Villes</b><small>${cities.length} ville${cities.length>1?"s":""}</small></button><button data-mgk="prov"><b>Provinces</b><small>${provs.length} province${provs.length>1?"s":""}</small></button></div>`;
+    ${vacHTML()}<div class="mgch"><button data-mgk="city"><b>Villes</b><small>${cities.length} ville${cities.length>1?"s":""}</small></button><button data-mgk="prov"><b>Provinces</b><small>${provs.length} province${provs.length>1?"s":""}</small></button></div>`;
   const L=MG.k==="city"?cities:provs,TY=new Map();for(const p of L)for(const[k,n]of buildings(p))if(k!=="capi")TY.set(k,n);
   if(MG.miss&&!TY.has(MG.miss))MG.miss="";
   const q=MG.q.trim().toLowerCase(),B=GS.build||{},bq=GS.bq||[],Q=GS.queue||[];
@@ -2573,7 +2577,7 @@ function callAllies(att,def){const C=[];
   for(const L of alliesOf(att))if(L!==def&&allyOf(L,att).t!=="def"&&!allyOf(L,def))C.push([L,def,att]);
   for(const[L,foe,friend]of C){if(atWar(L,foe))continue;
     if(isHum(L)){const m=`${COUNTRY_NAME(friend)}, ton allié, ${friend===def?"est attaqué par":"attaque"} ${COUNTRY_NAME(foe)}. Tu peux entrer en guerre à ses côtés depuis Diplomatie, sans malus de déclaration de guerre.`;asCtx(L,()=>{toast(m);dlog(m)})}
-    else if(aiOn(L))joinWar(L,foe,friend)}}
+    else if(aiOn(L)&&!vacOn(L))joinWar(L,foe,friend)}}
 function joinWar(c,enemy,friend){if(atWar(c,enemy))return;achFor(c,"allie");setWar(c,enemy,{t:GS.t,s:false,a:c,j:c,via:friend});if(allyOf(c,enemy))setAlly(c,enemy,null);
   const msg=`${COUNTRY_NAME(c)} entre en guerre contre ${COUNTRY_NAME(enemy)} aux côtés de son allié ${COUNTRY_NAME(friend)}.`;news("war",msg,{t:"join",a:c,b:enemy,f:friend});
   for(const[h,o]of[[c,enemy],[enemy,c]])if(isHum(h))asCtx(h,()=>{const D=dipState();delete D.plan[o];for(const[a,b]of Object.values(AG)){delete D[a][o];delete D[b][o]}dlog(msg);toast(msg);hist("war",msg)});
@@ -2655,11 +2659,11 @@ function spyTick(){const S=spyState(),me=myCode();if(!me)return;
     const risk=(.03+.1*ceOf(m.c))*(m.k==="sab"?2:1)/24;
     if(Math.random()<risk){S.m=S.m.filter(x=>x!==m);if(SP.rep===m.id)SP.rep=null;
       const msg=`Un espion de ${COUNTRY_NAME(me)} est arrêté à ${PV[m.p].n} (${COUNTRY_NAME(m.c)}).`;news("dip",msg);hist("evt",msg);toast(`Ton espion a été arrêté à ${PV[m.p].n}.`);
-      if(aiOn(m.c)&&!atWar(me,m.c)){(GS.embAI??={})[m.c]=GS.t+120;dlog(`${COUNTRY_NAME(m.c)} t'impose un embargo de 5 jours après l'arrestation de ton espion.`)}
+      if(aiOn(m.c)&&!vacOn(m.c)&&!atWar(me,m.c)){(GS.embAI??={})[m.c]=GS.t+120;dlog(`${COUNTRY_NAME(m.c)} t'impose un embargo de 5 jours après l'arrestation de ton espion.`)}
       computeVis();continue}
     if(m.k==="sab"&&Math.floor(GS.t)%6===0&&Math.random()<.5){warDamage(m.p,.1);m.ok=(m.ok||0)+1;ach("espion");hist("evt",`Sabotage réussi à ${PV[m.p].n}.`);toast(`Sabotage réussi à ${PV[m.p].n} : bâtiments endommagés.`)}}
   // AI countries at war with you send saboteurs too
-  for(const c of warsOf(me)){if(!aiOn(c)||Math.random()>=.2/24)continue;const T=PV.filter(q=>q.i<NLAND&&q.f&4&&owner(q.i)===me);if(!T.length)continue;const q=T[Math.floor(Math.random()*T.length)];
+  for(const c of warsOf(me)){if(!aiOn(c)||vacOn(c)||Math.random()>=.2/24)continue;const T=PV.filter(q=>q.i<NLAND&&q.f&4&&owner(q.i)===me);if(!T.length)continue;const q=T[Math.floor(Math.random()*T.length)];
     if(Math.random()<Math.min(.9,.15+.25*ceOf(me))){const msg=`Un espion de ${COUNTRY_NAME(c)} est arrêté à ${q.n} (${COUNTRY_NAME(me)}).`;news("dip",msg);hist("evt",msg);toast(`Ton contre-espionnage a arrêté un espion de ${COUNTRY_NAME(c)} à ${q.n}.`)}
     else{warDamage(q.i,.1);hist("evt",`Sabotage de ${COUNTRY_NAME(c)} à ${q.n}.`);toast(`Sabotage de ${COUNTRY_NAME(c)} à ${q.n} : des bâtiments sont endommagés.`)}}
   if(PANEL==="spy"&&!$("panel").contains(document.activeElement))showPanel("spy")}
@@ -3013,24 +3017,66 @@ const playerOf=c=>SL(c)?.who||curGame()?.pris?.[c]||null;
 const aiFrom=()=>(GS.launch??=Date.now())+AIDELAY;
 const aiLive=()=>Date.now()>=aiFrom();
 /* A player away for longer than the game's setting (GS.idle days, 0 = never) is replaced by the AI until he comes back. */
+/* ---------- Absence: a report of what happened while the player was away (6 real hours or more), and declared leave ("permission"):
+   the AI defends the country at once, never attacks for it, recruits nothing for free; production goes on. No protection from attack. ---------- */
+const AWAY_MS=6*36e5,VAC_MAX=14,VAC_CD=2*864e5;
+const vacOn=c=>{const v=GS?.vac?.[c];return!!v&&Date.now()<v.to};
+const unitN=c=>GS.units.reduce((n,u)=>n+(u.o===c?u.k.length:0),0);
+function awaySnap(c){const S=SL(c);if(!S)return;const prov=[];for(let i=0;i<NLAND;i++)if(owner(i)===c)prov.push(i);S.aw={t:GS.t||0,ms:Date.now(),prov,u:unitN(c),st:{...(S.stock||{})},h:(S.hist||[]).length}}
+function awayCheck(c){const S=SL(c);if(!S)return;const A=S.aw,now=Date.now();
+  if(A&&now-A.ms>=AWAY_MS&&(GS.t||0)>(A.t||0)){const was=new Set(A.prov),cur=[];for(let i=0;i<NLAND;i++)if(owner(i)===c)cur.push(i);const cs=new Set(cur);
+    const ev=(S.hist||[]).filter(h=>h.t>=A.t).slice(-15).map(h=>h.x);
+    const nw=[];for(let d=Math.floor(A.t/24)+1;d<=today();d++)for(const n of GS.news?.[d]||[]){const m=n.m;if(!m)continue;
+      if((m.t==="war"&&m.b===c)||(m.t==="join"&&m.b===c))nw.push(n.x);else if((m.t==="peace"||m.t==="ally")&&(m.a===c||m.b===c))nw.push(n.x);else if(m.t==="win")nw.push(n.x)}
+    const st={};for(const k of Object.keys(S.stock||{}))st[k]=Math.round((S.stock[k]||0)-(A.st[k]||0));
+    S.rep={from:A.t,to:GS.t,ms:now-A.ms,gain:cur.filter(i=>!was.has(i)),lost:A.prov.filter(i=>!cs.has(i)),u:[A.u,unitN(c)],st,ev,nw:nw.slice(-10),req:reqs().filter(r=>r.to===c).length,vac:!!GS.vac?.[c]}}
+  awaySnap(c)}
+const dur=ms=>{const h=Math.round(ms/36e5),d=Math.floor(h/24);return d?`${d} jour${d>1?"s":""}${h%24?` ${h%24} h`:""}`:`${h} heure${h>1?"s":""}`};
+function awayDlg(){const me=viewCode(),R=SL(me)?.rep;if(!R||$("dlg").classList.contains("hide")===false)return;const d=$("dlg"),b=$("dlgBox");b.style.width="min(640px,100%)";
+  const pl=L=>L.slice(0,8).map(i=>esc(PV[i].n)).join(", ")+(L.length>8?` et ${L.length-8} autre${L.length-8>1?"s":""}`:"");
+  const RL=Object.entries(R.st).filter(([k,v])=>v&&RES[k]).map(([k,v])=>`<li>${esc(RES[k].n)} : <b class="${v<0?"neg":"pos"}">${v>0?"+":""}${v.toLocaleString("fr-FR")}</b></li>`).join("");
+  b.innerHTML=`<h3>Pendant ton absence</h3><p class="mut" style="margin:0">Tu étais absent depuis ${dur(R.ms)}${R.vac?" (en permission)":""} : du jour ${Math.floor(R.from/24)+1} au jour ${Math.floor(R.to/24)+1} de la partie.</p>
+  <div class="awgrid"><div class="stile"><b class="${R.gain.length?"pos":""}">+${R.gain.length}</b><span>Province${R.gain.length>1?"s":""} gagnée${R.gain.length>1?"s":""}</span></div><div class="stile"><b class="${R.lost.length?"neg":""}">−${R.lost.length}</b><span>Province${R.lost.length>1?"s":""} perdue${R.lost.length>1?"s":""}</span></div><div class="stile"><b>${R.u[1]}</b><span>Unités (avant : ${R.u[0]})</span></div><div class="stile"><b class="${R.req?"neg":""}">${R.req}</b><span>Demande${R.req>1?"s":""} en attente</span></div></div>
+  ${R.lost.length?`<p class="sect">Provinces perdues</p><p style="margin:0">${pl(R.lost)}</p>`:""}${R.gain.length?`<p class="sect">Provinces gagnées</p><p style="margin:0">${pl(R.gain)}</p>`:""}
+  ${R.nw.length?`<p class="sect">Ce qui te concerne dans la Gazette</p><ul class="news">${R.nw.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+  ${R.ev.length?`<p class="sect">Ton historique</p><ul class="news">${R.ev.slice().reverse().map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+  ${RL?`<p class="sect">Tes ressources</p><ul class="news awres">${RL}</ul>`:""}
+  ${!R.lost.length&&!R.gain.length&&!R.nw.length&&!R.ev.length?`<p>Rien de notable : ton pays est resté calme.</p>`:""}
+  <div class="row">${R.req?`<button class="g" id="awDip">Voir les demandes</button>`:""}<button class="p" id="dNo">Compris</button></div>`;
+  d.classList.remove("hide");$("dNo").focus();const close=()=>{d.classList.add("hide");act("repSeen")};$("dNo").onclick=close;if($("awDip"))$("awDip").onclick=()=>{close();showPanel("diplo")}}
+/* leave: the panel in "Gestion" */
+function vacHTML(){if(!ONLINE||!isHum(myCode()))return"";const me=myCode(),v=GS.vac?.[me],on=vacOn(me),cd=(GS.vacCD?.[me]||0)-Date.now();
+  if(on)return`<div class="vac on"><b>Tu es en permission</b><p class="mut">Jusqu'au ${new Date(v.to).toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}. L'IA défend ton pays sans jamais attaquer à ta place. Donner un ordre met fin à la permission.</p><button class="p" data-vac="end">Reprendre la main</button></div>`;
+  return`<div class="vac"><b>Partir en permission</b><p class="mut">Tu t'absentes ? L'IA défend ton pays tout de suite : elle tient tes positions et reprend ton territoire, mais n'attaque jamais et ne recrute pas gratuitement. Ta production continue. Ton pays peut toujours être attaqué.</p>
+  ${cd>0?`<p class="mut">Nouvelle permission possible dans ${dur(cd)}.</p>`:`<div class="row"><label>Durée <select id="vacD">${[1,2,3,5,7,10,14].map(n=>`<option value="${n}" ${n===3?"selected":""}>${n} jour${n>1?"s":""}</option>`).join("")}</select></label><button class="g" data-vac="go">Partir en permission</button></div>`}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-vac]");if(!b)return;
+  if(b.dataset.vac==="go"){const n=+$("vacD").value;ask("Partir en permission ?",`Pendant ${n} jour${n>1?"s":""}, l'IA défendra ton pays sans attaquer. Tous les joueurs verront dans la Gazette que tu es en permission. Tu peux revenir plus tôt à tout moment.`,"Partir",()=>{act("vacation",n);showPanel("mgmt")})}
+  else{act("vacEnd");showPanel("mgmt")}});
+CMDS.ping=()=>true;
+CMDS.repSeen=()=>{const S=SL(myCode());if(S)delete S.rep;return true};
+CMDS.vacation=n=>{const me=myCode();n=+n;if(!isHum(me)||![1,2,3,5,7,10,14].includes(n)||vacOn(me))return false;if((GS.vacCD?.[me]||0)>Date.now()){toast("Tu dois attendre avant une nouvelle permission.");return false}
+  (GS.vac??={})[me]={from:Date.now(),to:Date.now()+n*864e5};news("dip",`${GS.P[me].who} part en permission pour ${n} jour${n>1?"s":""} : l'IA défend ${COUNTRY_NAME(me)} en son absence.`);if(!ENG.srv)toast("Bonne permission ! L'IA défend ton pays.");return true};
+function vacStop(c,why){if(!GS.vac?.[c])return;delete GS.vac[c];(GS.vacCD??={})[c]=Date.now()+VAC_CD;news("dip",why==="end"?`${GS.P[c]?.who||COUNTRY_NAME(c)} rentre de permission et reprend la tête de ${COUNTRY_NAME(c)}.`:`Fin de la permission de ${GS.P[c]?.who||COUNTRY_NAME(c)} : il reprend la tête de ${COUNTRY_NAME(c)}.`)}
+CMDS.vacEnd=()=>{const me=myCode();if(!GS.vac?.[me])return false;vacStop(me,"end");if(!ENG.srv)toast("Tu reprends la main.");return true};
 const idleOf=c=>{const d=+GS.idle||0;if(!d||!isHum(c))return false;const s=(GS.seen||{})[c]??GS.rt??Date.now();return Date.now()-s>d*864e5};
-const aiOn=c=>c&&c!==myCode()&&!(GS.aiOff||{})[c]&&aiLive()&&(isHum(c)?idleOf(c):!playerOf(c));
+const aiOn=c=>c&&c!==myCode()&&!(GS.aiOff||{})[c]&&aiLive()&&(isHum(c)?idleOf(c)||vacOn(c):!playerOf(c));
 const aiWhen=()=>{const d=new Date(aiFrom());return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};
 const ctrlTxt=c=>{const p=playerOf(c);return p?"Joueur : "+esc(p)+(idleOf(c)&&!(GS.aiOff||{})[c]?" · inactif, l'IA tient le pays en attendant son retour":""):(GS.aiOff||{})[c]?"Sans joueur · IA arrêtée par le MJ":aiLive()?"IA, en attendant qu'un joueur le rejoigne":"Sans joueur · l'IA prendra le relais le "+aiWhen()}
-function aiTick(){if(!GS.aiAnn&&aiLive()){GS.aiAnn=1;news("dip","Les pays sans joueur passent sous le contrôle de l'IA, en attendant qu'un joueur les rejoigne.");const me=myCode();if(me)toast("Les pays sans joueur sont maintenant dirigés par l'IA.")}
-  if(GS.idle){const IA=(GS.idleAnn??={});for(const c of humans())if(aiOn(c)){if(!IA[c]){IA[c]=1;news("dip",`${GS.P[c].who} est absent depuis plus de ${GS.idle} jour${GS.idle>1?"s":""} : l'IA dirige ${COUNTRY_NAME(c)} jusqu'à son retour.`)}}else delete IA[c]}
+function aiTick(){{const S=(GS.seen??={});for(const c of humans())S[c]??=Date.now();for(const c of Object.keys(GS.vac||{}))if(!vacOn(c))vacStop(c,"time")}
+  if(!GS.aiAnn&&aiLive()){GS.aiAnn=1;news("dip","Les pays sans joueur passent sous le contrôle de l'IA, en attendant qu'un joueur les rejoigne.");const me=myCode();if(me)toast("Les pays sans joueur sont maintenant dirigés par l'IA.")}
+  if(GS.idle){const IA=(GS.idleAnn??={});for(const c of humans())if(aiOn(c)&&!vacOn(c)){if(!IA[c]){IA[c]=1;news("dip",`${GS.P[c].who} est absent depuis plus de ${GS.idle} jour${GS.idle>1?"s":""} : l'IA dirige ${COUNTRY_NAME(c)} jusqu'à son retour.`)}}else delete IA[c]}
 const AI=(GS.ai??={}),land=GS.units.filter(u=>u.k.length&&umode(u)==="land");
   // an AI army standing in a country it may not be in (peace signed, land changing hands around it) goes home
   for(const u of land)if(u.p<NLAND&&aiOn(u.o)&&!u.fight&&!u.path.length&&!u.end&&!mayEnter(u.o,u.p)&&!allyOf(u.o,owner(u.p)))withdraw(u);
   GS.aiH=(GS.aiH||0)+1;const peaceTurn=GS.aiH%6===0;            // peacetime production is handled every 6 hours
   const own={};for(let i=0;i<NLAND;i++){const o=owner(i);if(!o)continue;const r=(own[o]??={prov:0,cities:[]});r.prov++;if(PV[i].f&4)r.cities.push(i)}
-  for(const[c,info]of Object.entries(own)){if(!aiOn(c))continue;const foes=warsOf(c),war=foes.length>0;if(!war&&!peaceTurn)continue;
+  for(const[c,info]of Object.entries(own)){if(!aiOn(c))continue;const def=vacOn(c),foes=warsOf(c),war=foes.length>0;if(!war&&!peaceTurn)continue;
     const A=(AI[c]??={pts:0,n:0}),E=war?land.filter(u=>foes.includes(u.o)):[],prov=info.prov;let cities=info.cities;
     A.pts+=(2+cities.length*.5+prov*.05)/24*(war?1:6*.5);
     cities=cities.filter(i=>!E.some(e=>e.p===i));
     const mine=land.filter(u=>u.o===c&&!u.k.every(x=>x.t==="gar")),cap=war?Math.min(24,4+Math.ceil(cities.length/2)):Math.min(10,2+Math.ceil(cities.length/3)),count=mine.reduce((n,u)=>n+u.k.length,0);
     // recruitment
-    if(cities.length&&count<cap){const armour=E.reduce((n,u)=>n+u.k.filter(x=>UT[x.t].c==="l"||UT[x.t].c==="h").length,0),all=E.reduce((n,u)=>n+u.k.length,0)||1;
+    if(!def&&cities.length&&count<cap){const armour=E.reduce((n,u)=>n+u.k.filter(x=>UT[x.t].c==="l"||UT[x.t].c==="h").length,0),all=E.reduce((n,u)=>n+u.k.length,0)||1;
       const order_=armour/all>.25?["at","inf","at","art"]:["inf","inf","art",cities.length>3?"lt":"inf"];const t=order_[A.n%order_.length];
       if(A.pts>=AIP[t]){A.pts-=AIP[t];A.n++;
         const front=i=>E.length?Math.min(...E.map(e=>Math.hypot(PV[i].x-e.x,PV[i].y-e.y))):mine.filter(u=>u.p===i).reduce((n,u)=>n+u.k.length,0);
@@ -3043,7 +3089,7 @@ const AI=(GS.ai??={}),land=GS.units.filter(u=>u.k.length&&umode(u)==="land");
     // orders, every 3 game hours per army
     for(const u of mine){if(u.fight||u.path.length||u.end||(u.aiT||0)>GS.t)continue;u.aiT=GS.t+3;const S=ustr(u);
       const near=E.map(e=>({e,d:km(u.x,u.y,e.x,e.y)})).filter(o=>o.d<450).sort((a,b)=>a.d-b.d);
-      const prey=near.find(o=>S>=ustr(o.e)*1.3&&!o.e.end&&umode(o.e)==="land");
+      const prey=near.find(o=>S>=ustr(o.e)*1.3&&!o.e.end&&umode(o.e)==="land"&&(!def||owner(o.e.p)===c));
       if(prey&&prey.e.p===u.p&&!prey.e.fight){u.fight=prey.e.id;prey.e.fight=u.id;u.att=true;battleNews(u,prey.e);continue}
       if(prey&&order(u,prey.e.p,[prey.e.x,prey.e.y],true)){u.target=prey.e.id;continue}
       const threat=near.length&&near[0].d<250;
@@ -3051,10 +3097,11 @@ const AI=(GS.ai??={}),land=GS.units.filter(u=>u.k.length&&umode(u)==="land");
       let best=null,bd=1e9;for(let i=0;i<NLAND;i++){if(PV[i].o!==c||owner(i)===c||!atWar(c,owner(i)))continue;if(GS.units.some(v=>v.p===i&&v.o===owner(i)))continue;const d=km(u.x,u.y,PV[i].x,PV[i].y);if(d<bd){bd=d;best=i}}
       if(best!=null&&bd<900&&!threat&&order(u,best,null,true))continue;
       // push into empty enemy territory next to us
-      if(!threat&&S>20){const n=MAP.adj[u.p].find(v=>v<NLAND&&foes.includes(owner(v))&&!GS.units.some(w=>w.p===v&&w.o===owner(v)));if(n!=null&&order(u,n,null,true))continue}
+      if(!def&&!threat&&S>20){const n=MAP.adj[u.p].find(v=>v<NLAND&&foes.includes(owner(v))&&!GS.units.some(w=>w.p===v&&w.o===owner(v)));if(n!=null&&order(u,n,null,true))continue}
       // otherwise gather on the most threatened own territory
       if(E.length){let tgt=null,td=1e9;for(let i=0;i<NLAND;i++){if(owner(i)!==c)continue;const d=Math.min(...E.map(e=>Math.hypot(PV[i].x-e.x,PV[i].y-e.y)));if(d<td){td=d;tgt=i}}
-        if(tgt!=null&&tgt!==u.p){const other=mine.find(w=>w!==u&&w.p===tgt&&!w.path.length&&!w.end&&!w.fight);order(u,tgt,null,true)||null;if(other)u.merge=other.id}}}}}
+        if(tgt!=null&&tgt!==u.p){const other=mine.find(w=>w!==u&&w.p===tgt&&!w.path.length&&!w.end&&!w.fight);order(u,tgt,null,true)||null;if(other)u.merge=other.id}}}
+    if(def)for(const u of mine)if(!u.fight&&(u.path.length||u.end)&&[...u.path,u.end?.a].some(i=>i!=null&&i<NLAND&&owner(i)!==c&&!allyOf(c,owner(i)))){halt(u);u.target=null;u.merge=null}}}
 /* ---------- Naval mines. A minelayer standing still in a sea zone lays a field (+15 % per ship per hour, up to 100 %).
    Each hour, every army of a country at war with the field's owner in that zone is hit (ships and embarked troops),
    and the field wears down. Destroyers sweep: they clear 20 % per ship per hour and take half damage.
@@ -4777,7 +4824,7 @@ function applyState(d){if(!d?.gs||state.game!==NET.game||d.v<NET.v)return;
     if(want!==MAPW){try{sessionStorage.setItem("ody-map",want)}catch(e){}save();$("loading")?.classList.remove("hide");location.reload();return}}}NET.v=d.v;NET.last=Date.now();
   const fresh=!GS;GS=installSlots(d.gs);installCustom();ENG.online=true;ACC=GS.spd||1;if(d.me)state.joined[state.game]=d.me;PRCM={};MODC.clear();
   if(SENDQ.length){ENG.mute=true;try{for(const[n,a]of SENDQ)try{CMDS[n](...a)}catch(e){}}finally{ENG.mute=false}}
-  showNtf(fresh);if(state.selU&&!GS.units.some(u=>u.id===state.selU))state.selU=null;
+  showNtf(fresh);setTimeout(awayDlg,400);if(state.selU&&!GS.units.some(u=>u.id===state.selU))state.selU=null;
   paintOwners();drawUnits();drawCap();drawRbar();computeVis();
   if(PANEL&&PANEL!=="pick"&&!$("panel").contains(document.activeElement)){const sc=$("panel").scrollTop;showPanel(PANEL);$("panel").scrollTop=sc}
   if(Date.now()-cardBusy>1500){const sc=$("card").scrollTop;renderCard();$("card").scrollTop=sc}}
@@ -4795,7 +4842,7 @@ async function sync(){if(!NET.game||NET.busy){NET.again=true;return}NET.busy=tru
 let sendT=0;function sendSoon(){clearTimeout(sendT);sendT=setTimeout(sync,150)}
 async function netOpen(id){netClose();NET.game=id;NET.v=0;GS=null;ENG.online=true;
   NET.chan=SB.channel("game-"+id).on("broadcast",{event:"v"},({payload})=>{if(payload?.v>NET.v)sendSoon()}).subscribe();
-  NET.timer=setInterval(()=>{if(NET.game&&Date.now()-NET.last>60e3)sync()},5e3);await sync();startLoop()}
+  NET.timer=setInterval(()=>{if(NET.game&&Date.now()-NET.last>60e3)sync();if(NET.game&&GS&&isHum(viewCode())&&state.mode!=="mj"&&Date.now()-(NET.ping||0)>6e5){NET.ping=Date.now();act("ping")}},5e3);await sync();if(GS&&isHum(viewCode())&&state.mode!=="mj"){NET.ping=Date.now();act("ping")}startLoop()}
 function netClose(){if(NET.chan){SB.removeChannel(NET.chan);NET.chan=null}clearInterval(NET.timer);if(SENDQ.length&&NET.game)sync();NET.game=null;ENG.online=false}
 /* between two server updates, the screen only moves the armies and fills the stock; battles and events come from the server */
 function onlineStep(gh){GS.t=(GS.t||0)+gh;GS.cacc=(GS.cacc||0)+gh;for(const u of GS.units)step(u,gh);if(GS.stock)produce(gh);
@@ -4826,10 +4873,11 @@ if(globalThis.ODY_SERVER){ENG.srv=true;
     leave(code){delete GS.P[code];delete curGame().pris[code];fix();return true},
     /* A player's order. Runs in his context; his own notifications are not stored (he already saw them on screen). */
     /* The player is here: note it (at most every 10 minutes when he only watches). Returns true if the game changed. */
-    touch(code,force){if(!code||!isHum(code))return false;const S=(GS.seen??={}),was=idleOf(code),now=Date.now();if(!force&&now-(S[code]||0)<6e5)return false;S[code]=now;delete (GS.idleAnn||{})[code];
+    touch(code,force){if(!code||!isHum(code))return false;const S=(GS.seen??={}),was=idleOf(code),now=Date.now();if(!force&&now-(S[code]||0)<6e5)return false;S[code]=now;asCtx(code,()=>awayCheck(code));delete (GS.idleAnn||{})[code];
       if(was&&!(GS.aiOff||{})[code])news("dip",`${GS.P[code].who} est de retour : il reprend la tête de ${COUNTRY_NAME(code)}.`);return true},
     cmd(code,name,args,o={}){const f=CMDS[name];if(!f)throw new Error("ORDRE_INCONNU");const mj=name.startsWith("mj");
       if(mj&&!o.mj)throw new Error("PAS_MJ");if(!mj&&!isHum(code))throw new Error("PAS_JOUEUR");
+      if(!mj){this.touch(code);if(!["ping","repSeen","vacation","vacEnd"].includes(name)&&vacOn(code))asCtx(code,()=>vacStop(code,"end"))}
       const pc=ENG.cmd;ENG.cmd=code||"MJ";ENG.admin=!!o.admin;try{return asCtx(code||null,()=>{if(mj)state.mode="mj";return f(...(args||[]))})}finally{ENG.cmd=pc;fix()}},
     /* What a player gets: everything, except other players' private data (stock, research, spies, history…). */
     view(code){const P={};for(const[c,S]of Object.entries(GS.P||{}))P[c]=c===code?S:{who:S.who,doc:S.doc,capital:S.capital,dip:pubDip(S.dip)};
