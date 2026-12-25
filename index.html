@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Odyssea — Le jeu</title>
 <link rel="icon" href="icon.png">
-<script data-boot="era">try{const e=localStorage.getItem("ody-era");if(e&&e!=="antique")document.documentElement.dataset.era=e}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Barlow+Condensed:wght@500;600;700&family=MedievalSharp&family=Playfair+Display+SC:wght@700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Stardos+Stencil:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a 1939 grand-strategy war game, sober and martial
    IDEA a general staff map table: field-grey steel, khaki campaign maps, red grease-pencil marks
@@ -3555,6 +3554,8 @@ const ERAS=[{k:"antique",n:"Antiquité",d:"Bleu nuit et or, le thème d'origine"
   {k:"medieval",n:"Médiéval",d:"Pourpre, bronze et parchemin",sw:["#24130f","#53261f","#b8893a","#eedcb4"]},
   {k:"indus",n:"Révolution industrielle",d:"Fonte, cuivre et papier sépia",sw:["#1c1916","#3d342c","#b87333","#ebdfc7"]},
   {k:"ww2",n:"Seconde Guerre mondiale",d:"Kaki, laiton et machine à écrire",sw:["#22261b","#444c36","#a8945a","#e6dec2"]}];
+const THEMES_ON=false; // themes ready, hidden until launch
+const eraPicker=()=>`<section class="sheet"><h3>Apparence</h3><p class="mut" style="margin:0">Choisis l'époque qui habille le jeu. Le réglage est gardé sur cet appareil.</p><div class="eras" role="radiogroup" aria-label="Thème">${ERAS.map(e=>`<button class="era ${eraNow()===e.k?"on":""}" role="radio" aria-checked="${eraNow()===e.k}" data-era="${e.k}"><span class="esw" aria-hidden="true">${e.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span><b>${esc(e.n)}</b><small>${esc(e.d)}</small></button>`).join("")}</div></section>`;
 const eraNow=()=>{try{return localStorage.getItem("ody-era")||"antique"}catch(e){return"antique"}};
 function setEra(k){if(!ERAS.some(e=>e.k===k))k="antique";try{localStorage.setItem("ody-era",k)}catch(e){}if(k==="antique")delete document.documentElement.dataset.era;else document.documentElement.dataset.era=k}
 document.addEventListener("click",e=>{const b=e.target.closest(".era[data-era]");if(!b)return;setEra(b.dataset.era);render()});
@@ -3568,7 +3569,7 @@ function profile(){const u=accOf(state.user.pseudo)||state.user;
   <section class="sheet"><h3>Changer mon code</h3>
     <form id="pcode" class="pform"><label for="pold">Code actuel<input id="pold" type="password" autocomplete="current-password" required></label><label for="pnew">Nouveau code<input id="pnew" type="password" autocomplete="new-password" minlength="6" required><small class="mut">6 caractères au moins</small></label><label for="pnew2">Confirme le nouveau code<input id="pnew2" type="password" autocomplete="new-password" required></label><p class="err" id="pcerr" role="alert"></p><button class="p" type="submit">Changer le code</button></form></section>
   </div>
-  <section class="sheet"><h3>Apparence</h3><p class="mut" style="margin:0">Choisis l'époque qui habille le jeu. Le réglage est gardé sur cet appareil.</p><div class="eras" role="radiogroup" aria-label="Thème">${ERAS.map(e=>`<button class="era ${eraNow()===e.k?"on":""}" role="radio" aria-checked="${eraNow()===e.k}" data-era="${e.k}"><span class="esw" aria-hidden="true">${e.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span><b>${esc(e.n)}</b><small>${esc(e.d)}</small></button>`).join("")}</div></section>
+  ${THEMES_ON?eraPicker():""}
   <div class="row"><button class="g" data-act="logout">Se déconnecter</button></div>
   <p class="note">Le jeu n'est pas encore en ligne : pour l'instant, les comptes sont enregistrés sur cet appareil.</p>`}
 /* ---------- Career by unit, level, ranking ---------- */
