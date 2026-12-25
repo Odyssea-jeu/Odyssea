@@ -3019,7 +3019,7 @@ const aiLive=()=>Date.now()>=aiFrom();
 /* A player away for longer than the game's setting (GS.idle days, 0 = never) is replaced by the AI until he comes back. */
 /* ---------- Absence: a report of what happened while the player was away (6 real hours or more), and declared leave ("permission"):
    the AI defends the country at once, never attacks for it, recruits nothing for free; production goes on. No protection from attack. ---------- */
-const AWAY_MS=6*36e5,VAC_MAX=14,VAC_CD=2*864e5;
+const AWAY_MS=12*36e5,VAC_MAX=14,VAC_CD=2*864e5;
 const vacOn=c=>{const v=GS?.vac?.[c];return!!v&&Date.now()<v.to};
 const unitN=c=>GS.units.reduce((n,u)=>n+(u.o===c?u.k.length:0),0);
 function awaySnap(c){const S=SL(c);if(!S)return;const prov=[];for(let i=0;i<NLAND;i++)if(owner(i)===c)prov.push(i);S.aw={t:GS.t||0,ms:Date.now(),prov,u:unitN(c),st:{...(S.stock||{})},h:(S.hist||[]).length}}
@@ -3078,7 +3078,8 @@ const AI=(GS.ai??={}),land=GS.units.filter(u=>u.k.length&&umode(u)==="land");
     // recruitment
     if(!def&&cities.length&&count<cap){const armour=E.reduce((n,u)=>n+u.k.filter(x=>UT[x.t].c==="l"||UT[x.t].c==="h").length,0),all=E.reduce((n,u)=>n+u.k.length,0)||1;
       const order_=armour/all>.25?["at","inf","at","art"]:["inf","inf","art",cities.length>3?"lt":"inf"];const t=order_[A.n%order_.length];
-      if(A.pts>=AIP[t]){A.pts-=AIP[t];A.n++;
+      const hum=isHum(c),lv0=Math.min(5,2+Math.floor(today()/10)),cost=hum?ULV(t,lv0).c:null,st=hum?SL(c).stock||{}:null,pay=hum?Object.entries(cost).every(([k,v])=>(st[k]||0)>=v):A.pts>=AIP[t];
+      if(pay){if(hum){for(const[k,v]of Object.entries(cost))st[k]-=v}else A.pts-=AIP[t];A.n++;
         const front=i=>E.length?Math.min(...E.map(e=>Math.hypot(PV[i].x-e.x,PV[i].y-e.y))):mine.filter(u=>u.p===i).reduce((n,u)=>n+u.k.length,0);
         const city=cities.reduce((b,i)=>front(i)<front(b)?i:b,cities[0]);
         const here=mine.find(u=>u.p===city&&!u.path.length&&!u.end&&!u.fight);
@@ -4103,9 +4104,9 @@ async function lobDo(op,a,ok){try{let ret=null;
 /* who is online: everyone connected joins one presence room; only administrators see the count */
 function lobStart(){lobLoad().catch(e=>{LOB.ok=false;LOB.err=String(e.message||e)}).then(()=>{if(["home","forum","archives"].includes(state.tab))keepRender()});
   if(!ONLINE||LOB.pres)return;
-  try{LOB.pres=SB.channel("ody-presence",{config:{presence:{key:myId()}}});
+  try{LOB.pres=SB.channel("ody-presence",{config:{presence:{key:(crypto.randomUUID?.()||String(Math.random()).slice(2))}}});
     LOB.pres.on("presence",{event:"sync"},()=>{LOB.online=Object.keys(LOB.pres.presenceState()).length;const el=$("onlineN");if(el)el.textContent=LOB.online})
-      .subscribe(st=>{if(st==="SUBSCRIBED")LOB.pres.track({at:Date.now()})})}catch(e){}
+      .subscribe(st=>{if(st==="SUBSCRIBED")LOB.pres.track({})})}catch(e){}
   try{LOB.chan=SB.channel("ody-chat").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},()=>{lobLoad().then(()=>{if(state.tab==="home")chatRefresh();if(FC.open&&FC.tab==="g")fcRender();else fcBadge()})}).subscribe()}catch(e){}}
 function lobStop(){if(ONLINE){if(LOB.pres){SB.removeChannel(LOB.pres);LOB.pres=null}if(LOB.chan){SB.removeChannel(LOB.chan);LOB.chan=null}}}
 /* re-render without losing what the player is typing */
@@ -4881,7 +4882,7 @@ if(globalThis.ODY_SERVER){ENG.srv=true;
       const pc=ENG.cmd;ENG.cmd=code||"MJ";ENG.admin=!!o.admin;try{return asCtx(code||null,()=>{if(mj)state.mode="mj";return f(...(args||[]))})}finally{ENG.cmd=pc;fix()}},
     /* What a player gets: everything, except other players' private data (stock, research, spies, history…). */
     view(code){const P={};for(const[c,S]of Object.entries(GS.P||{}))P[c]=c===code?S:{who:S.who,doc:S.doc,capital:S.capital,dip:pubDip(S.dip)};
-      return JSON.stringify({...GS,P})},
+      const seen={};if(code&&GS.seen?.[code])seen[code]=GS.seen[code];return JSON.stringify({...GS,P,seen})},
     humans,
   }}
 
