@@ -4545,38 +4545,30 @@ const fcGlobalNew=()=>LOB.ok?LOB.chat.filter(m=>m.id>fcSeen()&&m.author!==myId()
 function fcMarkGlobal(){const last=LOB.chat.at(-1)?.id||0;try{localStorage.setItem("ody-chatseen-"+state.user.pseudo,String(last))}catch(e){}}
 function fcBadge(){const b=$("fcBadge");if(!b||!state.user)return;const n=(SOC.ok?unreadAll():0)+(FC.open&&FC.tab==="g"?0:fcGlobalNew());b.textContent=n>99?"99+":String(n);b.classList.toggle("hide",!n);
   $("fcBtn").setAttribute("aria-label",n?`Discussions : ${n} nouveau${n>1?"x":""}`:"Discussions")}
-/* ---------- Music: radios (audio streams) or a YouTube playlist/video pasted by the player. One tap plays or pauses. ---------- */
-const RADIOS=[{k:"classic",n:"Musique classique",d:"Radio Swiss Classic",u:"https://stream.srg-ssr.ch/m/rsc_fr/mp3_128"},
-  {k:"jazz",n:"Jazz",d:"Radio Swiss Jazz",u:"https://stream.srg-ssr.ch/m/rsj/mp3_128"},
-  {k:"fmus",n:"Classique et musiques de films",d:"France Musique",u:"https://icecast.radiofrance.fr/francemusique-midfi.mp3"},
-  {k:"fip",n:"Éclectique",d:"FIP",u:"https://icecast.radiofrance.fr/fip-midfi.mp3"}];
+/* ---------- Music: a YouTube playlist/video pasted by the player (no built-in radios: nothing is broadcast by Odyssea itself). One tap plays or pauses. ---------- */
 const MUS={on:false,open:false,audio:null,err:"",...(()=>{try{return JSON.parse(localStorage.getItem("ody-music")||"{}")}catch(e){return{}}})()};
-MUS.src??="radio:classic";MUS.vol??=.5;MUS.yt??=[];
+MUS.vol??=.5;MUS.yt??=[];if(!String(MUS.src||"").startsWith("yt:")||!MUS.yt.some(y=>"yt:"+y.u===MUS.src))MUS.src=MUS.yt[0]?"yt:"+MUS.yt[0].u:"";
 const musSave=()=>{try{localStorage.setItem("ody-music",JSON.stringify({src:MUS.src,vol:MUS.vol,yt:MUS.yt}))}catch(e){}};
 /* a YouTube link → {list} for a playlist, {v} for a single video */
 function ytParse(u){u=String(u||"").trim();let m=u.match(/[?&]list=([A-Za-z0-9_-]{10,})/);const v=(u.match(/(?:[?&]v=|youtu\.be\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/)||[])[1];
   if(m)return{list:m[1],v};if(v)return{v};if(/^[A-Za-z0-9_-]{11}$/.test(u))return{v:u};if(/^(PL|OL|UU|RD)[A-Za-z0-9_-]{10,}$/.test(u))return{list:u};return null}
 const musYtCmd=(f,a=[])=>{const fr=$("musYt").querySelector("iframe");if(fr)fr.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:a}),"*")};
 function musStop(){if(MUS.audio){MUS.audio.pause();MUS.audio.src="";MUS.audio=null}const Y=$("musYt");Y.innerHTML="";Y.classList.add("hide");MUS.on=false}
-function musPlay(){MUS.err="";const[kind,id]=MUS.src.split(/:(.*)/s);
-  if(kind==="radio"){const R=RADIOS.find(r=>r.k===id)||RADIOS[0];const Y=$("musYt");Y.innerHTML="";Y.classList.add("hide");
-    if(!MUS.audio||MUS.audio.dataset.k!==R.k){if(MUS.audio)MUS.audio.pause();MUS.audio=new Audio(R.u);MUS.audio.dataset.k=R.k;MUS.audio.preload="none";MUS.audio.addEventListener("error",()=>{MUS.err="Cette radio ne répond pas pour le moment.";MUS.on=false;musRender()})}
-    MUS.audio.volume=MUS.vol;MUS.audio.play().then(()=>{MUS.on=true;musRender()}).catch(()=>{MUS.err="Le navigateur a bloqué la lecture : touche encore le bouton.";MUS.on=false;musRender()});return}
+function musPlay(){MUS.err="";if(!MUS.src){MUS.open=true;MUS.err="Ajoute d'abord une playlist ou une vidéo YouTube.";musRender();return}const[kind,id]=MUS.src.split(/:(.*)/s);
   if(kind==="yt"){const Y=$("musYt"),p=ytParse(id);if(!p){MUS.err="Ce lien YouTube n'est pas reconnu.";musRender();return}if(MUS.audio){MUS.audio.pause()}
     const cur=Y.querySelector("iframe");if(cur&&cur.dataset.id===id){musYtCmd("playVideo");Y.classList.remove("hide");MUS.on=true;musRender();return}
     const q=`autoplay=1&enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}`;
     const url=p.list?`https://www.youtube-nocookie.com/embed/${p.v||"videoseries"}?list=${p.list}&${q}`:`https://www.youtube-nocookie.com/embed/${p.v}?${q}&loop=1&playlist=${p.v}`;
     Y.innerHTML=`<iframe data-id="${esc(id)}" src="${url}" title="Musique YouTube" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;Y.classList.remove("hide");
     Y.querySelector("iframe").addEventListener("load",()=>setTimeout(()=>musYtCmd("setVolume",[Math.round(MUS.vol*100)]),600));MUS.on=true;musRender()}}
-function musPause(){if(MUS.audio)MUS.audio.pause();musYtCmd("pauseVideo");MUS.on=false;musRender()}
-function musLabel(){const[kind,id]=MUS.src.split(/:(.*)/s);if(kind==="radio")return(RADIOS.find(r=>r.k===id)||RADIOS[0]).n;const Y=MUS.yt.find(x=>x.u===id);return Y?Y.n:"Playlist YouTube"}
+function musPause(){musYtCmd("pauseVideo");MUS.on=false;musRender()}
+function musLabel(){if(!MUS.src)return"aucune playlist";const id=MUS.src.slice(3),Y=MUS.yt.find(x=>x.u===id);return Y?Y.n:"Playlist YouTube"}
 function musRender(){const W=$("mus"),B=$("musBtn"),P=$("musPanel");W.classList.toggle("on",MUS.on);W.classList.toggle("open",MUS.open);B.setAttribute("aria-pressed",MUS.on);
   B.setAttribute("aria-label",(MUS.on?"Mettre en pause : ":"Lancer la musique : ")+musLabel());B.title=(MUS.on?"Pause · ":"Lecture · ")+musLabel();$("musCfg").setAttribute("aria-expanded",MUS.open);P.classList.toggle("hide",!MUS.open);if(!MUS.open)return;
   const isYt=MUS.src.startsWith("yt:");
-  P.innerHTML=`<h3>Musique</h3><p class="mut" style="margin:0;font-size:14px">Le bouton rond lance ou met en pause la source choisie.</p>
+  P.innerHTML=`<h3>Musique</h3><p class="mut" style="margin:0;font-size:14px">Colle le lien d'une playlist ou d'une vidéo YouTube : le bouton rond la lance ou la met en pause.</p>
   ${MUS.err?`<p class="err" role="alert" style="margin:8px 0 0">${esc(MUS.err)}</p>`:""}
   <div class="mrow" style="margin-top:10px"><button class="p" data-mus="toggle">${MUS.on?"Pause":"Lecture"}</button>${isYt&&MUS.on?`<button data-mus="prev" aria-label="Morceau précédent">⏮</button><button data-mus="next" aria-label="Morceau suivant">⏭</button>`:""}<label class="mrow" style="flex:1">Volume<input type="range" id="musVol" min="0" max="100" value="${Math.round(MUS.vol*100)}"></label></div>
-  <p class="sect">Radios</p><ul class="mlist">${RADIOS.map(r=>`<li><button class="msrc ${MUS.src==="radio:"+r.k?"on":""}" data-msrc="radio:${r.k}"><b>${esc(r.n)}</b><small>${esc(r.d)}</small></button></li>`).join("")}</ul>
   <p class="sect">Mes playlists YouTube</p><ul class="mlist">${MUS.yt.map((y,i)=>`<li><button class="msrc ${MUS.src==="yt:"+y.u?"on":""}" data-msrc="yt:${esc(y.u)}"><b>${esc(y.n)}</b><small>YouTube</small></button><button class="g x" data-mdel="${i}" aria-label="Retirer ${esc(y.n)}">×</button></li>`).join("")||`<li class="mut" style="font-size:14px">Aucune pour le moment.</li>`}</ul>
   <form id="musAdd" class="pform" style="margin-top:8px"><label for="musUrl">Lien d'une playlist ou d'une vidéo YouTube<input id="musUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/playlist?list=…" required></label><label for="musNm">Nom (facultatif)<input id="musNm" maxlength="40" placeholder="Marches militaires"></label><button class="p" type="submit">Ajouter et écouter</button></form>`}
 $("musBtn").addEventListener("click",()=>{if(MUS.on)musPause();else musPlay()});
@@ -4584,8 +4576,8 @@ $("musCfg").addEventListener("click",()=>{MUS.open=!MUS.open;musRender()});
 $("musPanel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.mus==="toggle"){MUS.on?musPause():musPlay();return}if(b.dataset.mus==="next"){musYtCmd("nextVideo");return}if(b.dataset.mus==="prev"){musYtCmd("previousVideo");return}
   if(b.dataset.msrc){const was=MUS.on&&MUS.src===b.dataset.msrc;if(MUS.src!==b.dataset.msrc){musStop();MUS.src=b.dataset.msrc;musSave()}if(!was)musPlay();else musRender();return}
-  if(b.dataset.mdel!=null){const y=MUS.yt[+b.dataset.mdel];if(y&&MUS.src==="yt:"+y.u){musStop();MUS.src="radio:classic"}MUS.yt.splice(+b.dataset.mdel,1);musSave();musRender()}});
-$("musPanel").addEventListener("input",e=>{if(e.target.id!=="musVol")return;MUS.vol=(+e.target.value||0)/100;if(MUS.audio)MUS.audio.volume=MUS.vol;musYtCmd("setVolume",[Math.round(MUS.vol*100)]);musSave()});
+  if(b.dataset.mdel!=null){const y=MUS.yt[+b.dataset.mdel];MUS.yt.splice(+b.dataset.mdel,1);if(y&&MUS.src==="yt:"+y.u){musStop();MUS.src=MUS.yt[0]?"yt:"+MUS.yt[0].u:""}musSave();musRender()}});
+$("musPanel").addEventListener("input",e=>{if(e.target.id!=="musVol")return;MUS.vol=(+e.target.value||0)/100;musYtCmd("setVolume",[Math.round(MUS.vol*100)]);musSave()});
 $("musPanel").addEventListener("submit",e=>{e.preventDefault();const u=$("musUrl").value.trim(),p=ytParse(u);if(!p){MUS.err="Ce lien YouTube n'est pas reconnu : colle l'adresse d'une playlist ou d'une vidéo.";musRender();return}
   const n=$("musNm").value.trim()||(p.list?"Playlist YouTube":"Vidéo YouTube");if(!MUS.yt.some(y=>y.u===u))MUS.yt.push({n:n.slice(0,40),u});musStop();MUS.src="yt:"+u;musSave();musPlay()});
 document.addEventListener("click",e=>{if(MUS.open&&!e.target.closest("#mus")){MUS.open=false;musRender()}});
