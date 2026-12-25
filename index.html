@@ -939,6 +939,38 @@ svg.flag{overflow:hidden}
 @media(min-width:901px){:root[data-era=antique] .panel,:root[data-era=ww2] .panel{left:84px;width:min(460px,calc(100% - 150px))}:root[data-era=antique] .legend,:root[data-era=ww2] .legend{left:90px}}
 
 @media(min-width:901px) and (max-height:940px){:root[data-era=antique] .side,:root[data-era=ww2] .side{background-image:none;padding-bottom:16px}}
+
+/* map previews */
+.mprev{position:relative;padding:0;aspect-ratio:auto;height:auto;min-height:0;overflow:hidden;cursor:zoom-in;background:var(--navy2);display:block}
+.mprev img,.mthumb img{display:block;width:100%;aspect-ratio:2.15/1;object-fit:cover}
+.mprev span,.mthumb span{position:absolute;left:0;right:0;bottom:0;font-size:12px;padding:2px 4px;background:rgba(0,0,0,.6);color:#fff;text-align:center;opacity:0;transition:opacity .15s}
+.mprev:hover span,.mprev:focus-visible span,.mthumb:hover span,.mthumb:focus-visible span{opacity:1}
+.game{grid-template-columns:170px minmax(0,1fr) auto;align-items:start}
+@media(min-width:601px){.game .gact{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px}}
+@media(max-width:600px){.game{grid-template-columns:110px minmax(0,1fr)}}
+.mchoose{border:0;padding:0;margin:0}.mchoose legend{font-weight:600;margin-bottom:6px;padding:0}
+.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mcard{display:grid;gap:4px;padding:8px;border:1px solid var(--line);border-radius:3px;cursor:pointer;position:relative}
+.mcard:has(input:checked){border-color:var(--gold);box-shadow:0 0 0 2px rgba(var(--goldrgb),.5)}
+.mcard.soon{opacity:.75;cursor:default}
+.mcard input{position:absolute;top:14px;left:14px;z-index:1;width:20px;height:20px}
+.mthumb{position:relative;padding:0;min-height:0;overflow:hidden;cursor:zoom-in;border:1px solid var(--line);display:block}
+.mbig{width:100%;height:auto;display:block;border:1px solid var(--gold)}
+
+/* gazette */
+.gz{display:grid;gap:10px;border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:10px 0}
+.gzh{margin:0;font:800 clamp(20px,3.4vw,28px)/1.15 var(--fh);text-align:center;letter-spacing:.01em}
+.gzs{margin:0;text-align:center;font-style:italic}
+.gzmap{margin:0}.gzmap svg{width:100%;aspect-ratio:1.6;display:block;border:2px solid var(--ink);background:#c5d3d6}
+.gzmap path{stroke:rgba(0,0,0,.45);stroke-width:.6;vector-effect:non-scaling-stroke}.gzmap path.gzhit{stroke:#9e1f17;stroke-width:2.4;filter:brightness(.82)}
+.gzmap figcaption{font-size:13px;color:var(--mut);text-align:center;margin-top:3px}
+.gzcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;border-top:1px solid var(--line);padding-top:8px}
+.gzcols h3{margin:0 0 4px;font:700 16px/1.2 var(--fh)}.gzcols p{margin:0;font-size:14px}
+.gzfig{margin:0;text-align:center;font-size:14px}.gzact{justify-content:center}
+.gzall summary{cursor:pointer;font-weight:600;margin:6px 0}
+.tlc{width:100%;height:auto;display:block;border:1px solid var(--gold);background:#b7c9ce}
+.tlbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tlbar input[type=range]{flex:1;min-width:140px}
+:root[data-era] .panel .phead .mast b,:root[data-era] .panel .phead .mast small{color:var(--cream)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-boot="era">try{document.documentElement.dataset.era=localStorage.getItem("ody-era")||"antique"}catch(e){document.documentElement.dataset.era="antique"}</script>
@@ -1285,6 +1317,7 @@ document.addEventListener("input",e=>{if(e.target.id!=="admq")return;const q=e.t
 let CREATE=false,PWFOR=null;const UNLOCKED=new Set();
 function createHTML(){return`<form id="cform" class="sheet cform"><h3>Nouvelle partie</h3>
   <label for="cname">Nom de la partie<input id="cname" maxlength="40" required placeholder="Ex. : Monde 1939 #16"></label>
+  <fieldset class="mchoose"><legend>Carte</legend><div class="mcards">${["v2","v3"].map(k=>{const m=MAPS[k];return`<label class="mcard ${m.soon?"soon":""}"><input type="radio" name="cmap" value="${k}" ${k==="v2"?"checked":""} ${m.soon?"disabled":""}><button type="button" class="mthumb" data-mprev="${k}" aria-label="Voir la carte ${esc(m.n)} en grand"><img src="apercu/${k}.webp" alt="" loading="lazy"><span>Agrandir</span></button><b>${esc(m.n)}${m.soon?` <span class="tag">Bientôt</span>`:""}</b><small class="mut">${esc(m.d)}</small></label>`}).join("")}</div></fieldset>
   <div class="tgrid"><label for="cspeed">Vitesse<select id="cspeed"><option>x1</option><option>x2</option><option>x4</option></select></label><label for="cmax">Joueurs<select id="cmax"><option>30</option></select></label></div>
   <label for="cidle">Joueur inactif remplacé par l'IA après<select id="cidle"><option value="0">Jamais</option><option value="1">1 jour</option><option value="2">2 jours</option><option value="3" selected>3 jours</option><option value="4">4 jours</option><option value="5">5 jours</option></select></label>
   <label for="cpw">Mot de passe (facultatif)<input id="cpw" type="password" autocomplete="new-password" placeholder="Laisse vide pour une partie ouverte à tous"><small class="mut">Les joueurs devront le donner pour rejoindre ou regarder la partie. Les administrateurs et le MJ n'en ont pas besoin.</small></label>
@@ -1301,9 +1334,9 @@ function games(){const f=state.filtre;
     ${[["mine","Mes parties en cours"],["open","À rejoindre"],["done","Archives"]].map(([k,t])=>`<button data-f="${k}" class="${k===f?"on":""}">${t}</button>`).join("")}
   </div>
   ${f==="done"?archivesHTML(true):`<div class="games">${list.length?list.map(g=>{const me=state.joined[g.id];return`<article class="sheet game">
-    <div class="mini">${miniMap(g.seed,!!me)}</div>
+    ${mprevBtn(mapKey(g))}
     <div><h3>${esc(g.nom)}</h3>
-      <div class="mut">Carte ${esc(g.carte)} · ${g.statut==="wait"?"démarre à "+g.max+" joueurs":"jour "+g.jour}${me?(g.statut==="done"?" · tu jouais : ":" · tu joues : ")+esc(COUNTRY_NAME(me)):""}${g.closed?` · clôturée par ${esc(g.closed.by)} le ${new Date(g.closed.at).toLocaleDateString("fr-FR")}`:""}</div>
+      <div class="mut">Carte ${esc(MAPS[mapKey(g)].n)} · ${g.max} joueurs · ${g.statut==="wait"?"démarre à "+g.max+" joueurs":"jour "+g.jour}${me?(g.statut==="done"?" · tu jouais : ":" · tu joues : ")+esc(COUNTRY_NAME(me)):""}${g.closed?` · clôturée par ${esc(g.closed.by)} le ${new Date(g.closed.at).toLocaleDateString("fr-FR")}`:""}</div>
       <div class="tags"><span class="tag ${lab[g.statut][1]}">${lab[g.statut][0]}</span><span class="tag">${nb(g)}/${g.max} joueurs</span><span class="tag">Vitesse ${g.vitesse}</span>${g.pw?`<span class="tag">Privée · mot de passe</span>`:""}</div>
       ${PWFOR?.id===g.id?`<div class="pwrow"><label for="gpw">Mot de passe de la partie<input id="gpw" type="password" autocomplete="off"></label><button class="p" data-act="pwok" data-id="${g.id}">Valider</button><button class="g" data-act="pwno">Annuler</button></div>`:""}
     </div>
@@ -1694,8 +1727,8 @@ function reqDo(r){const{from,to,a}=r,F=SL(from),T=SL(to),fn=COUNTRY_NAME(from),t
     for(const t in a.give){F.stock[t]-=+a.give[t]||0;T.stock[t]+=+a.give[t]||0}for(const t in a.get){T.stock[t]-=+a.get[t]||0;F.stock[t]+=+a.get[t]||0}
     for(const i of a.gp)setOwner(i,to);for(const i of a.rp)setOwner(i,from);PRCM={};return null}
   if(r.k==="ally"){const bad=alliesOf(to).find(x=>atWar(from,x))||alliesOf(from).find(x=>atWar(to,x));if(bad)return"Vous êtes dans des camps opposés.";
-    const al=allyOf(from,to);setAlly(from,to,{t:a.t,since:al?.since??GS.t});news("dip",al?`L'alliance entre ${fn} et ${tn} devient ${ALT[a.t]}.`:`${fn} et ${tn} signent une alliance ${ALT[a.t]}.`);return null}
-  if(r.k==="peace"){if(!warOf(from,to))return"Vous n'êtes plus en guerre.";endWar(from,to);news("dip",`Paix signée entre ${fn} et ${tn}.`);return null}
+    const al=allyOf(from,to);setAlly(from,to,{t:a.t,since:al?.since??GS.t});news("dip",al?`L'alliance entre ${fn} et ${tn} devient ${ALT[a.t]}.`:`${fn} et ${tn} signent une alliance ${ALT[a.t]}.`,al?null:{t:"ally",a:from,b:to});return null}
+  if(r.k==="peace"){if(!warOf(from,to))return"Vous n'êtes plus en guerre.";endWar(from,to);news("dip",`Paix signée entre ${fn} et ${tn}.`,{t:"peace",a:from,b:to});return null}
   /* troops: taken from the armies at the moment of the agreement; the units travel to the buyer's capital */
   const idle=u=>!u.fight&&!u.path.length&&!u.end;
   const take=(c,ids)=>{const U=ids.map(id=>GS.units.find(u=>u.id===id&&u.o===c&&idle(u)));if(U.some(u=>!u))return null;GS.units=GS.units.filter(u=>!U.includes(u));return U.flatMap(u=>u.k)};
@@ -1741,9 +1774,9 @@ Object.assign(CMDS,{
   mjSpawn(i,c,t,n){const ps=MJ.spawn;MJ.spawn={c,t,n:Math.max(1,Math.min(20,+n||1))};try{mjSpawn(i)}finally{if(ENG.srv)MJ.spawn=ps}},
   mjAiNow(){GS.launch=Date.now()-AIDELAY;saveGS();toast("L'IA dirige maintenant les pays sans joueur.")},
   mjAi(c){if(!c)return;GS.aiOff??={};GS.aiOff[c]=!GS.aiOff[c];saveGS();toast(GS.aiOff[c]?`IA de ${COUNTRY_NAME(c)} arrêtée.`:`IA de ${COUNTRY_NAME(c)} réactivée.`)},
-  mjWar(a,b){if(!a||!b||a===b)return;setWar(a,b,{t:GS.t,s:false,a});if(allyOf(a,b))setAlly(a,b,null);news("war",`${COUNTRY_NAME(a)} déclare la guerre à ${COUNTRY_NAME(b)}.`);callAllies(a,b);saveGS()},
+  mjWar(a,b){if(!a||!b||a===b)return;setWar(a,b,{t:GS.t,s:false,a});if(allyOf(a,b))setAlly(a,b,null);news("war",`${COUNTRY_NAME(a)} déclare la guerre à ${COUNTRY_NAME(b)}.`,{t:"war",a,b});callAllies(a,b);saveGS()},
   mjSec(id,ok){if(state.mode!=="mj"&&!ENG.srv)return;const L=secReqs(),r=L.find(x=>x.id==id);if(!r)return;r.st=ok?"ok":"no";r.mj=state.user?.pseudo||"MJ";secSave(L);if(r.st==="ok")setAlly(r.a,r.b,{t:"sec",since:GS.t});saveGS();toast(r.st==="ok"?"Alliance secrète approuvée.":"Alliance secrète refusée.")},
-  mjPeace(a,c){if(state.mode!=="mj"&&!ENG.srv)return;setWar(a,c,null);news("dip",`Paix entre ${COUNTRY_NAME(a)} et ${COUNTRY_NAME(c)}.`);saveGS()},
+  mjPeace(a,c){if(state.mode!=="mj"&&!ENG.srv)return;setWar(a,c,null);news("dip",`Paix entre ${COUNTRY_NAME(a)} et ${COUNTRY_NAME(c)}.`,{t:"peace",a,b:c});saveGS()},
   reqOk(id){const me=myCode(),r=reqs().find(x=>x.id===id&&x.to===me);if(!r)return;GS.req=reqs().filter(x=>x!==r);
     if(ENG.online&&!ENG.srv){toast("Réponse envoyée.");return}   // the server checks both players' stocks
     const bad=reqDo(r);if(bad){toast(`Impossible : ${bad}`);toastFor(r.from,`${COUNTRY_NAME(me)} n'a pas pu accepter (${bad}).`);saveGS();return}
@@ -1961,7 +1994,7 @@ function mjNewCountry(n,col,cap,play,provs){provs=(Array.isArray(provs)?provs:[]
   const tech=JSON.parse(JSON.stringify(from&&isHum(from)?(GS.P[from].tech||{}):(SD.START[from]?.res||{mil:1,inf:1})));
   (GS.custom??={})[code]={n,c:col,cap,nat:[cap],prev:{},tech,from:from||null,p:play?1:0,t:GS.t||0};installCustom();
   mjSetOwner(cap,code);for(const i of new Set(provs))if(i!==cap){const was=owner(i);const X=GS.custom[code];if(!X.nat.includes(i))X.nat.push(i);if(!(i in X.prev))X.prev[i]=was;if(code===PV[i].o)delete GS.owners[i];else GS.owners[i]=code;PATHS[i]?.setAttribute("fill",fillOf(i,code))}
-  news("dip",`Un nouveau pays apparaît : ${n}, capitale ${PV[cap].n}${provs.length>1?` (${new Set([cap,...provs]).size} provinces)`:""}${from?` (territoire pris à ${COUNTRY_NAME(from)})`:""}.`);MODC.clear();PRCM={};saveGS();return code}
+  news("dip",`Un nouveau pays apparaît : ${n}, capitale ${PV[cap].n}${provs.length>1?` (${new Set([cap,...provs]).size} provinces)`:""}${from?` (territoire pris à ${COUNTRY_NAME(from)})`:""}.`,{t:"new",c:code});MODC.clear();PRCM={};saveGS();return code}
 function mjDelCountry(code){const X=GS.custom?.[code];if(!X)return;if(isHum(code)){toast("Un joueur dirige ce pays : déplace-le d'abord vers un autre pays.");return}
   const n=X.n;for(let i=0;i<NLAND;i++)if(owner(i)===code){let to=X.prev[i];if(!to||to===code||(!MAP.countries[to]&&!GS.custom?.[to]))to=PV[i].o;if(to===PV[i].o)delete GS.owners[i];else GS.owners[i]=to}
   GS.units=GS.units.filter(u=>u.o!==code);for(const T of["wars","allies"])for(const k of Object.keys(GS[T]||{}))if(k.split("|").includes(code))delete GS[T][k];
@@ -2001,7 +2034,7 @@ function capture(i,code){if(i>=NLAND||owner(i)===code)return;if(owner(i)&&!atWar
   if(code===PV[i].o)delete GS.owners[i];else GS.owners[i]=code;
   GS.occ??={};if(GS.col)delete GS.col[i];if(natOf(i,code))delete GS.occ[i];else GS.occ[i]=GS.t;PATHS[i].setAttribute("fill",fillOf(i,code));bordersSoon();
   for(const u of GS.units)if(u.p===i&&u.o!==code&&umode(u)==="land"&&!u.path.length&&!u.end&&!u.fight&&!atWar(u.o,code)&&!allyOf(u.o,code))withdraw(u);
-  if(was)news("war",`${COUNTRY_NAME(code)} prend ${PV[i].f&4?(/^[AEIOUYÂÉÈÊÎÔÛH]/i.test(PV[i].n)?"la ville d'":"la ville de "):""}${PV[i].n} à ${COUNTRY_NAME(was)}.`);
+  if(was)news("war",`${COUNTRY_NAME(code)} prend ${PV[i].f&4?(/^[AEIOUYÂÉÈÊÎÔÛH]/i.test(PV[i].n)?"la ville d'":"la ville de "):""}${PV[i].n} à ${COUNTRY_NAME(was)}.`,{t:"take",c:code,w:was,i});
   histFor(code,"war",`Tu prends ${PV[i].n}${was?" à "+COUNTRY_NAME(was):""}.`);histFor(was,"war",`Tu perds ${PV[i].n} au profit de ${COUNTRY_NAME(code)}.`);counterAttack(i,was)}
 /* pathfinding: land units may embark at sea; ships stay at sea (they may leave from / return to a coastal city).
    Canals (Suez, Panama) are land provinces that ships may cross, unless their owner is at war with them. */
@@ -2138,14 +2171,14 @@ function vpAll(){const V={};for(let i=0;i<NLAND;i++){const o=owner(i);if(o)V[o]=
 function checkWin(){if(GS.win)return;const V=vpAll(),goal=vpGoal(),top=Object.entries(V).sort((a,b)=>b[1]-a[1])[0];if(!top||top[1]<goal)return;
   const[c,v]=top;GS.win={c,v,d:today()};const g=state.game;
   for(const h of humans()){achFor(h,"veteran",1,g);if(c===h)achFor(h,"vainq",1,g);if(landCount(h))achFor(h,"surv",1,g);histFor(h,"war",c===h?`Victoire ! Tu remportes la partie avec ${v} points de victoire.`:`${COUNTRY_NAME(c)} remporte la partie.`)}
-  news("war",`Victoire de ${COUNTRY_NAME(c)} avec ${v} points de victoire (${goal} requis). La partie est terminée.`);saveGS();winDlg()}
+  news("war",`Victoire de ${COUNTRY_NAME(c)} avec ${v} points de victoire (${goal} requis). La partie est terminée.`,{t:"win",c});tlSnap(true);saveGS();winDlg()}
 function winDlg(){const w=GS.win;if(!w)return;const me=myCode();
   ask(w.c===me?"Victoire !":"Partie terminée",w.c===me?`Tu as réuni ${w.v} points de victoire, soit 60 % de ceux de la carte : la partie est gagnée. La carte reste visible, mais le temps est arrêté.`:`${COUNTRY_NAME(w.c)} a réuni ${w.v} points de victoire, soit 60 % de ceux de la carte, et remporte la partie (jour ${w.d}). La carte reste visible, mais le temps est arrêté.`,"Voir la carte",()=>{})}
 /* daily checks for record achievements: siege of the capital, money in stock, colonies */
 function achDay(){const me=myCode();if(!me||state.mode!=="play")return;const c=myCapital();
   if(c!=null&&owner(c)===me){const near=new Set([c,...MAP.adj[c]]);const sieged=GS.units.some(u=>u.o!==me&&atWar(me,u.o)&&near.has(u.p)&&umode(u)!=="air");GS.siege=sieged?(GS.siege||0)+1:0;if(GS.siege)ach("rempart",GS.siege)}else GS.siege=0;
   ach("magnat",GS.stock.d)}
-function newDay(){const d=today();if(GS.dayG==null)GS.dayG=d;else if(d>GS.dayG){GS.dayG=d;checkWin()}
+function newDay(){const d=today();if(GS.dayG==null)GS.dayG=d;else if(d>GS.dayG){GS.dayG=d;checkWin()}tlSnap();
   forHum(c=>{if(GS.dayseen==null){GS.dayseen=d;return}if(d>GS.dayseen){GS.dayseen=d;achDay();if(isViewer(c))$("bJournal").classList.add("new");toast(`La Gazette du jour ${d-1} est parue.`)}})}
 function refreshMarket(){const M=mkState(),h=Math.floor(GS.t);if(M.last===h)return;M.last=h;
   M.offers=M.offers.filter(o=>isHum(o.by));
@@ -2204,17 +2237,108 @@ const DAY0=new Date(1939,0,1);
 const NK={war:"Front",dip:"Diplomatie",eco:"Économie et commerce",mil:"Gouvernement"};
 let JDAY=null;
 const today=()=>Math.floor((GS?.t||0)/24)+1;
-function news(k,x){if(!GS)return;GS.news??={};const d=today(),L=(GS.news[d]??=[]);L.push({k,x,h:Math.floor((GS.t||0)%24)});if(L.length>80)L.shift();
-  const old=Object.keys(GS.news).map(Number).filter(n=>n<d-30);for(const n of old)delete GS.news[n];if(PANEL==="journal")showPanel("journal")}
-function journalHTML(){const d=JDAY??today(),L=(GS.news?.[d]||[]),date=new Date(DAY0.getTime()+(d-1)*864e5);
-  const head=L.find(n=>n.k==="war")||L[0];
+function news(k,x,m){if(!GS)return;GS.news??={};const d=today(),L=(GS.news[d]??=[]);const e={k,x,h:Math.floor((GS.t||0)%24)};if(m)e.m=m;L.push(e);if(L.length>80)L.shift();
+  const old=Object.keys(GS.news).map(Number).filter(n=>n<d-365);for(const n of old)delete GS.news[n];if(PANEL==="journal")showPanel("journal")}
+/* ---------- La Gazette : the day's events turned into a front page (headline, secondary stories, map of the day),
+   shareable as a picture. Timelapse : one snapshot of province owners per day, replayed on a canvas, recordable as a video. ---------- */
+const GZN=c=>COUNTRY_NAME(c),UP=x=>x.toLocaleUpperCase("fr-FR");
+const deDe=n=>/^[AEIOUYÂÉÈÊÎÔÛH]/i.test(n)?"d'":"de ";
+function gazette(d){const L=GS.news?.[d]||[],C=[],M=L.filter(n=>n.m),ch=new Set();
+  const add=(sc,t,s,ids)=>{C.push({sc,t,s});if(ids)for(const i of ids)ch.add(i)};
+  for(const n of M){const m=n.m;
+    if(m.t==="win")add(1000,`VICTOIRE ! ${UP(GZN(m.c))} REMPORTE LA PARTIE`,n.x);
+    else if(m.t==="war")add(m.s?520:480,m.s?`ATTAQUE SURPRISE ! ${UP(GZN(m.a))} FOND SUR ${UP(GZN(m.b))}`:`${UP(GZN(m.a))} DÉCLARE LA GUERRE À ${UP(GZN(m.b))}`,m.s?"Aucune déclaration de guerre n'a précédé l'offensive.":n.x);
+    else if(m.t==="join")add(300,`${GZN(m.a)} entre dans la guerre`,n.x);
+    else if(m.t==="peace")add(330,`La paix entre ${GZN(m.a)} et ${GZN(m.b)}`,"Les armes se taisent : un traité de paix vient d'être signé.");
+    else if(m.t==="ally")add(260,`${GZN(m.a)} et ${GZN(m.b)} s'allient`,n.x);
+    else if(m.t==="new")add(400,`NAISSANCE D'UNE NATION : ${UP(GZN(m.c))}`,n.x)}
+  /* conquests grouped by conqueror and victim */
+  const G={};for(const n of M)if(n.m.t==="take"){const k=n.m.c+">"+n.m.w;(G[k]??={c:n.m.c,w:n.m.w,p:[]}).p.push(n.m.i)}
+  for(const g of Object.values(G)){const cities=g.p.filter(i=>PV[i]?.f&4),cap=g.p.find(i=>typeof capOf==="function"&&i===capOf(g.w));
+    const list=g.p.slice(0,6).map(i=>PV[i]?.n).filter(Boolean).join(", ")+(g.p.length>6?"…":"");
+    if(cap!=null)add(700+g.p.length,`${UP(PV[cap].n)} EST TOMBÉE !`,`${GZN(g.c)} s'empare de la capitale ${deDe(GZN(g.w))}${GZN(g.w)}. Provinces prises ce jour : ${list}.`,g.p);
+    else if(g.p.length>=3)add(200+g.p.length*15+cities.length*20,`${GZN(g.c)} perce le front ${deDe(GZN(g.w))}${GZN(g.w)} : ${g.p.length} provinces tombent`,`Provinces prises : ${list}.`,g.p);
+    else if(cities.length)add(150+cities.length*20,`${PV[cities[0]].n} tombe aux mains ${deDe(GZN(g.c))}${GZN(g.c)}`,`Provinces prises : ${list}.`,g.p);
+    else add(60+g.p.length*10,`${GZN(g.c)} avance face à ${GZN(g.w)}`,`Provinces prises : ${list}.`,g.p)}
+  /* battles grouped by winner */
+  const B={};for(const n of M)if(n.m.t==="battle")(B[n.m.c]??=[]).push(n.m);
+  for(const[c,bs]of Object.entries(B))add(bs.length>1?140+bs.length*10:110,bs.length>1?`${bs.length} victoires pour ${GZN(c)}`:`Bataille de ${bs[0].p} : ${GZN(c)} l'emporte`,
+    bs.length>1?`Batailles de ${[...new Set(bs.map(b=>b.p))].slice(0,5).join(", ")}.`:`L'armée ${deDe(GZN(bs[0].w))}${GZN(bs[0].w)} est détruite.`);
+  C.sort((a,b)=>b.sc-a.sc);
+  const fig={take:M.filter(n=>n.m.t==="take").length,battle:M.filter(n=>n.m.t==="battle").length,war:M.filter(n=>n.m.t==="war"||n.m.t==="join").length};
+  return{une:C[0],sec:C.slice(1,4),fig,ch:[...ch],L}}
+/* mini map: the provinces that changed hands today, with the land around them */
+function gzBox(ids){if(!ids.length||!PATHS.length)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const i of ids){const p=PV[i];if(!p)continue;x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}
+  let w=Math.max(x1-x0,60),h=Math.max(y1-y0,40);const cx=(x0+x1)/2,cy=(y0+y1)/2;w*=1.9;h*=1.9;if(w/h<1.6)w=h*1.6;else h=w/1.6;w=Math.max(w,180);h=w/1.6;return{x:cx-w/2,y:cy-h/2,w,h}}
+function gzMapSVG(ids){const b=gzBox(ids);if(!b)return"";const hit=new Set(ids),inb=p=>p.x>b.x-80&&p.x<b.x+b.w+80&&p.y>b.y-80&&p.y<b.y+b.h+80;let g="";
+  for(let i=0;i<NLAND;i++){const p=PV[i];if(!inb(p))continue;const d=PATHS[i]?.getAttribute("d");if(!d)continue;const c=MAP.countries[owner(i)]?.c||"#999";
+    g+=`<path d="${d}" fill="${c}"${hit.has(i)?' class="gzhit"':""}/>`}
+  return`<figure class="gzmap"><svg viewBox="${b.x} ${b.y} ${b.w} ${b.h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="${b.x-500}" y="${b.y-500}" width="${b.w+1000}" height="${b.h+1000}" fill="#c5d3d6"/>${g}</svg><figcaption>Carte du jour : provinces ayant changé de mains (hachurées)</figcaption></figure>`}
+function journalHTML(){const d=JDAY??today(),date=new Date(DAY0.getTime()+(d-1)*864e5),Z=gazette(d),L=Z.L;
   const rank={};for(let i=0;i<NLAND;i++){const o=owner(i);rank[o]=(rank[o]||0)+(PV[i].f&4?3:1)}
   const top=Object.entries(rank).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  const sec=k=>{const it=L.filter(n=>n.k===k&&n!==head);return it.length?`<p class="sect">${NK[k]}</p><ul class="news">${it.slice(-12).reverse().map(n=>`<li><small class="mut">${String(n.h).padStart(2,"0")} h</small> ${esc(n.x)}</li>`).join("")}</ul>`:""};
+  const sec=k=>{const it=L.filter(n=>n.k===k);return it.length?`<p class="sect">${NK[k]}</p><ul class="news">${it.slice(-12).reverse().map(n=>`<li><small class="mut">${String(n.h).padStart(2,"0")} h</small> ${esc(n.x)}</li>`).join("")}</ul>`:""};
+  const old=L.length&&!L.some(n=>n.m);
   return`<div class="phead"><button class="g x" data-jd="-1" ${d>1?"":"disabled"} aria-label="Jour précédent">‹</button><div class="mast"><b>La Gazette d'Odyssea</b><small>Jour ${d} · ${date.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</small></div><button class="g x" data-jd="1" ${d<today()?"":"disabled"} aria-label="Jour suivant">›</button><button class="g x" data-pc="close" aria-label="Fermer">×</button></div>
-  ${head?`<div class="une"><small class="mut">À la une</small><p>${esc(head.x)}</p></div>`:`<div class="une"><p>Calme plat : rien à signaler ce jour-là.</p></div>`}
-  ${sec("war")}${sec("dip")}${sec("mil")}${sec("eco")}
+  <article class="gz">${Z.une?`<h2 class="gzh">${esc(Z.une.t)}</h2><p class="gzs">${esc(Z.une.s)}</p>`:old?`<h2 class="gzh">${esc(L.find(n=>n.k==="war")?.x||L[0].x)}</h2>`:`<h2 class="gzh">Calme plat sur tous les fronts</h2><p class="gzs">Rien à signaler ce jour-là.</p>`}
+  ${gzMapSVG(Z.ch)}
+  ${Z.sec.length?`<div class="gzcols">${Z.sec.map(c=>`<section><h3>${esc(c.t)}</h3><p>${esc(c.s)}</p></section>`).join("")}</div>`:""}
+  ${Z.fig.take||Z.fig.battle||Z.fig.war?`<p class="gzfig"><b>${Z.fig.take}</b> province${Z.fig.take>1?"s":""} conquise${Z.fig.take>1?"s":""} · <b>${Z.fig.battle}</b> bataille${Z.fig.battle>1?"s":""} · <b>${Z.fig.war}</b> entrée${Z.fig.war>1?"s":""} en guerre</p>`:""}
+  <div class="row gzact"><button class="g" data-gz="share">Partager la une</button><button class="g" data-gz="tl">Timelapse de la partie</button></div></article>
+  <details class="gzall"><summary>Toutes les dépêches du jour (${L.length})</summary>${sec("war")}${sec("dip")}${sec("mil")}${sec("eco")}</details>
   <p class="sect">Classement des nations (provinces, villes ×3)</p><ol class="rank">${top.map(([c,v])=>`<li>${flagH(c)}${esc(COUNTRY_NAME(c))}${c===myCode()?" (toi)":""}<b>${v}</b></li>`).join("")}</ol>`}
+/* front page as a picture (1080×1350) for Discord or social networks */
+function gzWrap(x,t,w){const W=t.split(" "),out=[];let l="";for(const m of W){const n=l?l+" "+m:m;if(x.measureText(n).width>w&&l){out.push(l);l=m}else l=n}if(l)out.push(l);return out}
+async function gzShare(){const d=JDAY??today(),Z=gazette(d),date=new Date(DAY0.getTime()+(d-1)*864e5),W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  x.fillStyle="#efe6cf";x.fillRect(0,0,W,H);x.fillStyle="#1d1a14";x.textAlign="center";
+  x.font="700 76px Georgia,serif";x.fillText("La Gazette d'Odyssea",W/2,110);x.fillRect(60,135,W-120,4);x.fillRect(60,145,W-120,1.5);
+  x.font="italic 28px Georgia,serif";x.fillText(`Jour ${d} · ${date.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})} · ${curGame()?.nom||""}`,W/2,190);
+  let y=270;const un=Z.une||{t:"Calme plat sur tous les fronts",s:"Rien à signaler ce jour-là."};x.font="900 64px Georgia,serif";for(const l of gzWrap(x,un.t,W-140).slice(0,4)){x.fillText(l,W/2,y);y+=74}
+  x.font="italic 30px Georgia,serif";for(const l of gzWrap(x,un.s,W-180).slice(0,3)){x.fillText(l,W/2,y);y+=40}y+=10;
+  const b=gzBox(Z.ch);if(b){const mh=Math.min(460,H-y-330),mw=mh*1.6,mx=(W-mw)/2,s=mw/b.w;x.save();x.beginPath();x.rect(mx,y,mw,mh);x.clip();x.fillStyle="#c5d3d6";x.fillRect(mx,y,mw,mh);
+    x.translate(mx-b.x*s,y-b.y*s);x.scale(s,s);const hit=new Set(Z.ch);
+    for(let i=0;i<NLAND;i++){const p=PV[i];if(p.x<b.x-80||p.x>b.x+b.w+80||p.y<b.y-80||p.y>b.y+b.h+80)continue;const dd=PATHS[i]?.getAttribute("d");if(!dd)continue;const P=new Path2D(dd);
+      x.fillStyle=MAP.countries[owner(i)]?.c||"#999";x.fill(P);x.lineWidth=.6/s*2;x.strokeStyle="rgba(0,0,0,.45)";x.stroke(P);if(hit.has(i)){x.lineWidth=2.4/s*2;x.strokeStyle="#9e1f17";x.stroke(P)}}
+    x.restore();x.strokeStyle="#1d1a14";x.lineWidth=3;x.strokeRect(mx,y,mw,mh);y+=mh+50}
+  x.fillRect(60,y-20,W-120,2);x.textAlign="left";const cw=(W-160)/Math.max(1,Math.min(3,Z.sec.length));
+  Z.sec.slice(0,3).forEach((c,k)=>{let yy=y+20;const cx=60+k*(cw+20);x.font="700 30px Georgia,serif";for(const l of gzWrap(x,c.t,cw).slice(0,3)){x.fillText(l,cx,yy);yy+=36}x.font="24px Georgia,serif";for(const l of gzWrap(x,c.s,cw).slice(0,5)){x.fillText(l,cx,yy);yy+=30}});
+  x.textAlign="center";x.font="italic 24px Georgia,serif";x.fillStyle="#5a4f3c";x.fillText("odyssea-jeu.github.io/Odyssea",W/2,H-40);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png")),f=new File([blob],`gazette-jour-${d}.png`,{type:"image/png"});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:"La Gazette d'Odyssea"});return}catch(e){if(e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Image de la une enregistrée.")}
+/* timelapse: GS.tl[day] = owners that changed since the previous snapshot (null = back to its 1939 owner) */
+function tlSnap(force){if(!GS)return;const d=today();GS.tl??={};GS.tlp??={};
+  if(!force&&GS.tl[d])return;const cur=GS.owners||{},prev=GS.tlp,ch={};
+  for(const k in cur)if(prev[k]!==cur[k])ch[k]=cur[k];for(const k in prev)if(!(k in cur))ch[k]=null;
+  GS.tl[d]=Object.assign(GS.tl[d]||{},ch);GS.tlp={...cur}}
+function tlOwners(d){const o={};for(const k of Object.keys(GS.tl||{}).map(Number).sort((a,b)=>a-b)){if(k>d)break;for(const[i,c]of Object.entries(GS.tl[k]))if(c==null)delete o[i];else o[i]=c}return o}
+let TL=null;
+function tlOpen(){tlSnap(true);const days=Object.keys(GS.tl||{}).map(Number).sort((a,b)=>a-b);const d0=days[0]||today(),d1=today(),dl=$("dlg"),b=$("dlgBox");b.style.width="min(1100px,100%)";
+  b.innerHTML=`<h3>Timelapse de la partie</h3><canvas id="tlc" class="tlc" width="1280" height="${Math.round(1280*MAP.H/MAP.W)}" aria-label="Carte de la partie jour par jour"></canvas>
+  <div class="tlbar"><button class="p" id="tlPlay">Lecture</button><input type="range" id="tlR" min="${d0}" max="${d1}" value="${d0}" aria-label="Jour"><b id="tlD"></b>
+  <label class="mut">Cadrage <select id="tlZ"><option value="a">Zone des combats</option><option value="w">Monde entier</option></select></label><label class="mut">Vitesse <select id="tlS"><option value="700">Lente</option><option value="350" selected>Normale</option><option value="150">Rapide</option></select></label></div>
+  ${d0>1?`<p class="mut" style="margin:0">L'historique commence au jour ${d0} : les jours précédents n'ont pas été enregistrés.</p>`:""}
+  <div class="row"><button class="g" id="tlRec">Enregistrer la vidéo</button><button class="p" id="dNo">Fermer</button></div>`;
+  dl.classList.remove("hide");const cv=$("tlc"),x=cv.getContext("2d"),P=[];
+  const chg=new Set();for(const k in GS.tl)for(const i in GS.tl[k])if(k!=d0)chg.add(+i);
+  const box=()=>{const A=cv.width/cv.height;if($("tlZ").value==="w"||!chg.size)return{x:0,y:0,w:MAP.W,h:MAP.H};let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const i of chg){const p=PV[i];if(!p)continue;x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}
+    let w=Math.max((x1-x0)*1.5,500),h=Math.max((y1-y0)*1.5,500/A);if(w/h<A)w=h*A;else h=w/A;w=Math.min(w,MAP.W);h=w/A;const cx=(x0+x1)/2,cy=(y0+y1)/2;return{x:Math.max(0,Math.min(MAP.W-w,cx-w/2)),y:Math.max(0,Math.min(MAP.H-h,cy-h/2)),w,h}};for(let i=0;i<NLAND;i++){const dd=PATHS[i]?.getAttribute("d");P[i]=dd?new Path2D(dd):null}
+  const draw=d=>{const o=tlOwners(d),B=box(),s=cv.width/B.w;x.fillStyle="#b7c9ce";x.fillRect(0,0,cv.width,cv.height);x.save();x.scale(s,s);x.translate(-B.x,-B.y);x.lineWidth=.5/s;x.strokeStyle="rgba(0,0,0,.35)";
+    for(let i=0;i<NLAND;i++){if(!P[i])continue;x.fillStyle=MAP.countries[o[i]??PV[i].o]?.c||"#999";x.fill(P[i]);x.stroke(P[i])}x.restore();
+    const date=new Date(DAY0.getTime()+(d-1)*864e5);x.fillStyle="rgba(20,20,20,.72)";x.fillRect(16,cv.height-70,430,54);x.fillStyle="#fff";x.font="600 26px Georgia,serif";
+    x.fillText(`Jour ${d} · ${date.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}`,30,cv.height-34);$("tlD").textContent=`Jour ${d}`};
+  TL={d:d0,t:null,draw,d0,d1};draw(d0);
+  const stop=()=>{clearInterval(TL?.t);if(TL)TL.t=null;$("tlPlay").textContent="Lecture"},play=(done)=>{if(TL.d>=d1)TL.d=d0;$("tlPlay").textContent="Pause";
+    TL.t=setInterval(()=>{TL.d++;$("tlR").value=TL.d;draw(TL.d);if(TL.d>=d1){stop();done?.()}},+$("tlS").value)};
+  $("tlPlay").onclick=()=>TL.t?stop():play();$("tlZ").onchange=()=>draw(TL.d);$("tlR").oninput=e=>{stop();TL.d=+e.target.value;draw(TL.d)};
+  $("tlRec").onclick=()=>{if(!cv.captureStream||typeof MediaRecorder==="undefined")return toast("Ton navigateur ne sait pas enregistrer de vidéo : essaie Chrome ou Firefox.");
+    stop();const ty=["video/mp4","video/webm;codecs=vp9","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"",rec=new MediaRecorder(cv.captureStream(30),ty?{mimeType:ty,videoBitsPerSecond:6e6}:{}),ch=[];
+    rec.ondataavailable=e=>e.data.size&&ch.push(e.data);rec.onstop=()=>{const bl=new Blob(ch,{type:rec.mimeType||"video/webm"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);
+      a.download=`timelapse-${curGame()?.nom?curGame().nom.replace(/[^\w-]+/g,"_"):"odyssea"}.${(rec.mimeType||"").includes("mp4")?"mp4":"webm"}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000);$("tlRec").disabled=false;$("tlRec").textContent="Enregistrer la vidéo";toast("Vidéo enregistrée.")};
+    $("tlRec").disabled=true;$("tlRec").textContent="Enregistrement…";TL.d=d0;draw(d0);rec.start();setTimeout(()=>play(()=>setTimeout(()=>rec.stop(),1200)),400)};
+  $("dNo").onclick=()=>{stop();TL=null;dl.classList.add("hide")};$("dNo").focus()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-gz]");if(!b)return;if(b.dataset.gz==="share")gzShare();else tlOpen()});
 /* ---------- Diplomacy: trades of resources and territories (no limit), shared information. ---------- */
 const TR={with:null,give:{},get:{},gp:new Set(),rp:new Set()};
 function dlog(x){dipState().log.push(x);hist("dip",x)}
@@ -2451,7 +2575,7 @@ function callAllies(att,def){const C=[];
     if(isHum(L)){const m=`${COUNTRY_NAME(friend)}, ton allié, ${friend===def?"est attaqué par":"attaque"} ${COUNTRY_NAME(foe)}. Tu peux entrer en guerre à ses côtés depuis Diplomatie, sans malus de déclaration de guerre.`;asCtx(L,()=>{toast(m);dlog(m)})}
     else if(aiOn(L))joinWar(L,foe,friend)}}
 function joinWar(c,enemy,friend){if(atWar(c,enemy))return;achFor(c,"allie");setWar(c,enemy,{t:GS.t,s:false,a:c,j:c,via:friend});if(allyOf(c,enemy))setAlly(c,enemy,null);
-  const msg=`${COUNTRY_NAME(c)} entre en guerre contre ${COUNTRY_NAME(enemy)} aux côtés de son allié ${COUNTRY_NAME(friend)}.`;news("war",msg);
+  const msg=`${COUNTRY_NAME(c)} entre en guerre contre ${COUNTRY_NAME(enemy)} aux côtés de son allié ${COUNTRY_NAME(friend)}.`;news("war",msg,{t:"join",a:c,b:enemy,f:friend});
   for(const[h,o]of[[c,enemy],[enemy,c]])if(isHum(h))asCtx(h,()=>{const D=dipState();delete D.plan[o];for(const[a,b]of Object.values(AG)){delete D[a][o];delete D[b][o]}dlog(msg);toast(msg);hist("war",msg)});
   callAllies(c,enemy);computeVis();drawUnits();saveGS();if(PANEL==="diplo")showPanel("diplo")}
 /* Embargo (as in Call of War): no trade, no troop sale or purchase and no mercenaries between the two countries.
@@ -2467,7 +2591,7 @@ function allyClick(c,t){const me=myCode(),cn=COUNTRY_NAME(c),al=allyOf(me,c);
   const bad=alliesOf(c).find(x=>atWar(me,x))||alliesOf(me).find(x=>atWar(c,x));
   if(bad){const m=`${cn} refuse l'alliance : ${atWar(me,bad)?`tu es en guerre contre ${COUNTRY_NAME(bad)}, son allié`:`il est en guerre contre ${COUNTRY_NAME(bad)}, ton allié`}.`;toast(m);dlog(m);return}
   setAlly(me,c,{t,since:al?.since??GS.t});
-  const m=al?`L'alliance entre ${COUNTRY_NAME(me)} et ${cn} devient ${ALT[t]}.`:`${COUNTRY_NAME(me)} et ${cn} signent une alliance ${ALT[t]}.`;news("dip",m);dlog(m);toast(m);hist("evt",m);saveGS()}
+  const m=al?`L'alliance entre ${COUNTRY_NAME(me)} et ${cn} devient ${ALT[t]}.`:`${COUNTRY_NAME(me)} et ${cn} signent une alliance ${ALT[t]}.`;news("dip",m,al?null:{t:"ally",a:me,b:c});dlog(m);toast(m);hist("evt",m);saveGS()}
 function mayEnter(o,i){if(i>=NLAND)return true;const w=owner(i);if(!w||w===o||atWar(o,w))return true;
   return !!SL(o)?.dip?.passIn?.[w]||!!SL(w)?.dip?.pass?.[o]}
 function mayLand(o,i){if(i>=NLAND)return true;const w=owner(i);if(!w||w===o||atWar(o,w))return true;
@@ -2480,7 +2604,7 @@ const AG={info:["share","recv","Partage d'informations","Partager mes infos","De
 function startWar(c,surprise){const D=dipState(),me=myCode(),cn=COUNTRY_NAME(c);if(surprise)ach("poignard");delete D.plan[c];setWar(me,c,{t:GS.t,s:!!surprise,a:me});if(allyOf(me,c))setAlly(me,c,null);hist("war",surprise?`Attaque surprise contre ${cn}.`:`Déclaration de guerre à ${cn}.`);
   for(const[a,b]of Object.values(AG)){delete D[a][c];delete D[b][c]}
   const msg=surprise?`Attaque surprise : ${COUNTRY_NAME(me)} attaque ${cn} sans déclaration de guerre !`:`${COUNTRY_NAME(me)} déclare la guerre à ${cn}.`;
-  news("war",msg);dlog(msg);toast(msg);
+  news("war",msg,{t:"war",a:me,b:c,s:!!surprise});dlog(msg);toast(msg);
   if(isHum(c))asCtx(c,()=>{const E=dipState();delete E.plan[me];for(const[a,b]of Object.values(AG)){delete E[a][me];delete E[b][me]}dlog(msg);toast(msg);hist("war",msg)});
   callAllies(me,c);computeVis();drawUnits();saveGS();if(PANEL==="diplo")showPanel("diplo")}
 /* ---------- Espionage (as in Call of War). Spies are recruited for 1 500 $ (then 100 $ a day each) and sent to a
@@ -2998,7 +3122,7 @@ function combat(){const oil=o=>oilOut(o)?.75:1,U=new Map(GS.units.map(u=>[u.id,u
   const dead=[...opp.keys()].filter(u=>!u.k.length);if(!dead.length)return;
   for(const lose of dead){const foes=[...opp.get(lose)].filter(v=>v.k.length);if(!foes.length)continue;
     const win=foes.reduce((a,b)=>ahp(b)>ahp(a)?b:a);if(lose.o!==win.o)achFor(win.o,"sang");
-    news("war",`Bataille de ${placeOf(lose)} : victoire de ${COUNTRY_NAME(win.o)}, l'armée de ${COUNTRY_NAME(lose.o)} est détruite.`);
+    news("war",`Bataille de ${placeOf(lose)} : victoire de ${COUNTRY_NAME(win.o)}, l'armée de ${COUNTRY_NAME(lose.o)} est détruite.`,{t:"battle",c:win.o,w:lose.o,p:placeOf(lose)});
     histFor(win.o,"war",`Bataille de ${placeOf(lose)} : victoire face à ${COUNTRY_NAME(lose.o)}.`);histFor(lose.o,"war",`Bataille de ${placeOf(lose)} : défaite face à ${COUNTRY_NAME(win.o)}.`);
     toastFor(lose.o,`Ton armée a été détruite à ${PV[lose.p].n}.`);toastFor(win.o,`Victoire à ${PV[win.p].n} : l'armée de ${COUNTRY_NAME(lose.o)} est détruite.`);
     if(state.selU===lose.id)state.selU=null}
@@ -3663,6 +3787,17 @@ $("setupdone").onclick=()=>ask("Terminer la préparation ?","Tu ne pourras plus 
 $("btnMine").onclick=()=>{const me=myCode();if(me)focus(me)};
 
 /* ---------- dialog / toast ---------- */
+/* map previews: one picture per map, shown in the game list and the creation form */
+const MAPS={v1:{n:"Monde 1939 (première version)",d:"2 741 provinces · la carte des premières parties"},
+  v2:{n:"Monde 1939",d:"2 752 provinces et villes · 2 384 zones de mer · détroits, lacs et montagnes"},
+  v3:{n:"Monde 1939 (nouvelle carte)",d:"3 183 provinces · 75 pays · en préparation",soon:true}};
+const mapKey=g=>MAPS[g?.mapv]?g.mapv:(ONLINE?"v1":"v2");
+const mprevBtn=k=>`<button type="button" class="mini mprev" data-mprev="${k}" aria-label="Aperçu de la carte ${esc(MAPS[k].n)}"><img src="apercu/${k}.webp" alt="" loading="lazy"><span>Aperçu</span></button>`;
+function mapPreview(k){const m=MAPS[k];if(!m)return;const d=$("dlg"),b=$("dlgBox");b.style.width="min(1100px,100%)";
+  b.innerHTML=`<h3>${esc(m.n)}</h3><img class="mbig" src="apercu/${k}.webp" alt="Carte ${esc(m.n)}"><p class="mut" style="margin:0">${esc(m.d)}</p><div class="row"><button class="p" id="dNo">Fermer</button></div>`;
+  d.classList.remove("hide");$("dNo").focus();$("dNo").onclick=()=>d.classList.add("hide")}
+new MutationObserver(()=>{if($("dlg").classList.contains("hide"))$("dlgBox").style.width=""}).observe($("dlg"),{attributes:true,attributeFilter:["class"]});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mprev]");if(!b)return;e.preventDefault();e.stopPropagation();mapPreview(b.dataset.mprev)},true);
 function ask(title,text,ok,fn,danger){const d=$("dlg");$("dlgBox").innerHTML=`<h3>${esc(title)}</h3><p style="margin:0">${esc(text)}</p><div class="row"><button class="g" id="dNo">Annuler</button><button class="p" id="dOk">${esc(ok)}</button></div>`;
   d.classList.remove("hide");$("dOk").focus();$("dNo").onclick=()=>d.classList.add("hide");$("dOk").onclick=()=>{d.classList.add("hide");fn()}}
 $("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("dlg").classList.add("hide")});
@@ -4599,7 +4734,7 @@ $("view").addEventListener("submit",async e=>{if(e.target.id!=="cform")return;e.
   if(nom.length<3)return err("Le nom doit faire 3 caractères au moins.");
   if(GAMES.some(g=>g.nom.toLowerCase()===nom.toLowerCase()))return err("Une partie porte déjà ce nom.");
   if(pw&&pw.length<4)return err("Le mot de passe doit faire 4 caractères au moins.");
-  const id=Math.max(...GAMES.map(g=>g.id))+1,g={id,nom,carte:"1939 · 30 joueurs",statut:"wait",jour:0,max:+$("cmax").value,vitesse:$("cspeed").value,idle:+$("cidle").value,seed:1+Math.floor(Math.random()*20),pris:{},by:state.user.pseudo,cree:Date.now(),pw:null};
+  const id=Math.max(...GAMES.map(g=>g.id))+1,g={id,nom,carte:"1939 · 30 joueurs",mapv:(document.querySelector("input[name=cmap]:checked")?.value||"v2"),statut:"wait",jour:0,max:+$("cmax").value,vitesse:$("cspeed").value,idle:+$("cidle").value,seed:1+Math.floor(Math.random()*20),pris:{},by:state.user.pseudo,cree:Date.now(),pw:null};
   if(pw){const salt=newSalt();g.pw={salt,hash:await hashCode(pw,salt)}}
   if(ONLINE){err("Création…");try{await call("create",{nom,config:{max:g.max,vitesse:g.vitesse,idle:g.idle,seed:g.seed,pw:g.pw}})}catch(x){return err(x.message)}await refreshGames();CREATE=false;state.filtre="open";render();toast(`Partie « ${nom} » créée${pw?" avec un mot de passe":""}.`);return}
   const L=myCreated();L.push(g);try{localStorage.setItem("ody-games",JSON.stringify(L))}catch(x){}
