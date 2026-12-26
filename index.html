@@ -169,6 +169,7 @@ dd{margin:0;font-weight:600;font-size:17px}
 #world text{pointer-events:none;font-family:"Barlow Condensed",sans-serif;font-weight:700;fill:#141510;paint-order:stroke;stroke:rgba(242,234,211,.85);stroke-linejoin:round;text-anchor:middle}
 #world .cl{font-weight:700;letter-spacing:.04em}
 #world .mtn{fill:url(#mtnp);stroke:rgba(50,42,34,.6);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
+#world[data-z="1"] .seab{display:none}
 #world .seab{fill:none;stroke:rgba(255,255,255,var(--sbo,.16));stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
 #world.no-bds .seab{display:none}
 #world .sea{fill:rgba(255,255,255,.04);stroke:none;stroke-width:.6;vector-effect:non-scaling-stroke}
@@ -975,7 +976,7 @@ svg.flag{overflow:hidden}
 .awgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}.awgrid .stile b.pos,.awres .pos{color:#2f7a35}.awgrid .stile b.neg,.awres .neg{color:#a5281f}
 .vac{border:1px solid var(--line);padding:10px 12px;margin:0 0 12px;display:grid;gap:6px}.vac p{margin:0;font-size:14px}.vac.on{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
 .awres{display:flex;flex-wrap:wrap;gap:4px 18px}
-:root[data-era=ww2] .shell{background:linear-gradient(180deg,rgba(20,19,16,.55) 0,rgba(20,19,16,.25) 30%,rgba(20,19,16,.45) 70%,rgba(20,19,16,.85) 100%) fixed,linear-gradient(90deg,rgba(20,19,16,.9) 0,rgba(20,19,16,.2) 28%,rgba(20,19,16,0) 60%) fixed,url(theme/ww2_bg.jpg) center 12%/cover no-repeat fixed}:root[data-era=antique] .shell{background:linear-gradient(180deg,rgba(13,20,34,.55) 0,rgba(13,20,34,.2) 30%,rgba(13,20,34,.4) 70%,rgba(13,20,34,.85) 100%) fixed,linear-gradient(90deg,rgba(13,20,34,.85) 0,rgba(13,20,34,.15) 28%,rgba(13,20,34,0) 60%) fixed,url(theme/ant_bg.jpg) center 30%/cover no-repeat fixed}</style>
+:root[data-era=ww2] .shell{isolation:isolate}:root[data-era=ww2] .shell::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(20,19,16,.55) 0,rgba(20,19,16,.25) 30%,rgba(20,19,16,.45) 70%,rgba(20,19,16,.85) 100%),linear-gradient(90deg,rgba(20,19,16,.9) 0,rgba(20,19,16,.2) 28%,rgba(20,19,16,0) 60%),url(theme/ww2_bg.webp) center 12%/cover no-repeat}:root[data-era=antique] .shell{isolation:isolate}:root[data-era=antique] .shell::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(13,20,34,.55) 0,rgba(13,20,34,.2) 30%,rgba(13,20,34,.4) 70%,rgba(13,20,34,.85) 100%),linear-gradient(90deg,rgba(13,20,34,.85) 0,rgba(13,20,34,.15) 28%,rgba(13,20,34,0) 60%),url(theme/ant_bg.webp) center 30%/cover no-repeat}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-boot="era">try{document.documentElement.dataset.era=localStorage.getItem("ody-era")||"antique"}catch(e){document.documentElement.dataset.era="antique"}</script>
 </head>
@@ -1555,10 +1556,10 @@ function syncGM(){return;const G=$("gmap");if(!G)return;const c=["gm",...[...svg
 function apply(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;
   $("ov").setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(MAP)wrapUses($("ov"),"ovw",vb.x,vb.x+vb.w,"wo");$("gun").style.setProperty("--us",(vb.w/r.width).toFixed(6));$("gx").style.setProperty("--us",(vb.w/r.width).toFixed(6));$("gun").style.setProperty("--sp",pileSp().toFixed(3));   // unit icons keep the same size on screen
   if(!vb0){commit();return}
-  const k=r.width/vb.w,k0=r.width/vb0.w,s=k/k0;if(s>2.5||s<.4){commit();return}
-  {const mx=vb0.w*OS*.6,my=vb0.h*OS*.6;if((vb.x<vb0.x-mx||vb.x+vb.w>vb0.x+vb0.w+mx||vb.y<vb0.y-my||vb.y+vb.h>vb0.y+vb0.h+my)&&Date.now()-(apply.lc||0)>120){apply.lc=Date.now();commit();return}}const tx=k*(vb0.x-vb0.w*OS-vb.x)+r.width*OS,ty=k*(vb0.y-vb0.h*OS-vb.y)+r.height*OS;
+  const k=r.width/vb.w,k0=r.width/vb0.w,s=k/k0;if(s>3.5||s<.3){commit();return}
+  {const mx=vb0.w*OS*.6,my=vb0.h*OS*.6;if((vb.x<vb0.x-mx||vb.x+vb.w>vb0.x+vb0.w+mx||vb.y<vb0.y-my||vb.y+vb.h>vb0.y+vb0.h+my)&&Date.now()-(apply.lc||0)>240){apply.lc=Date.now();commit();return}}const tx=k*(vb0.x-vb0.w*OS-vb.x)+r.width*OS,ty=k*(vb0.y-vb0.h*OS-vb.y)+r.height*OS;
   svg.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
-  clearTimeout(settleT);settleT=setTimeout(()=>{if(!ptrs.size)commit();else settleT=setTimeout(commit,150)},140)}
+  clearTimeout(settleT);settleT=setTimeout(()=>{if(!ptrs.size)commit();else settleT=setTimeout(commit,150)},260)}
 let raf=0;const schedule=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;apply()})};
 function labels(k,z){const g=$("gpl");if(!g)return;const fs=10/k;g.setAttribute("font-size",fs);g.setAttribute("stroke-width",fs/4);
   if(z<2){g.innerHTML="";return}
@@ -2116,7 +2117,12 @@ let last=0,acc=0,loopOn=false,cardBusy=0;
 function simWorld(gh){GS.t=(GS.t||0)+gh;GS.cacc=(GS.cacc||0)+gh;
   for(const u of GS.units)step(u,gh);crossCheck();joinFights();
   let n=0;while(GS.cacc>=1&&n++<50){GS.cacc-=1;combat();rangedFire();airTick();mineTick();aiTick();forHum(spyTick)}if(GS.cacc>=1)GS.cacc=0;
-  GS.macc=(GS.macc||0)+gh;heal(gh);forHum(()=>produce(gh))}
+  GS.macc=(GS.macc||0)+gh;healTick();forHum(()=>produce(gh))}
+/* Healing: once every 24 real hours, counted from the moment the game started (one day's worth of care each time). */
+function healTick(){const now=ENG.srv?(GS.rt??Date.now()):Date.now();
+  if(GS.h0==null)GS.h0=now-(GS.t||0)/G/(GS.spd||1)*3600e3;
+  if(GS.hn==null)GS.hn=GS.h0+Math.max(1,Math.ceil((now-GS.h0)/864e5))*864e5;
+  if(now>=GS.hn){heal(24);GS.hn+=864e5;if(now>=GS.hn)GS.hn=GS.h0+Math.ceil((now-GS.h0+1)/864e5)*864e5}}
 /* Slower bookkeeping (once per real second on screen, once per server step). Returns what changed for the viewer. */
 function simSlow(){const R={qd:false,rs:false,mor:false};if(GS.macc>0){const m=GS.macc;forHum(()=>updMorale(m));GS.macc=0;R.mor=true}
   processWar();processTransit();forHum(secApply);refreshMarket();newDay();pursue();
@@ -2124,9 +2130,10 @@ function simSlow(){const R={qd:false,rs:false,mor:false};if(GS.macc>0){const m=G
 function loop(t){if(!loopOn)return;const dt=Math.min(2,(t-(last||t))/1000);last=t;
   if(GS){const gh=GS.win?0:dt*ACC*G/3600;
     if(ENG.online)onlineStep(gh);else simWorld(gh);
-    acc+=dt;if(acc>=1){acc=0;const SR=ENG.online?{}:simSlow();if(SR.mor&&OPTS.lay==="mor"&&MKT%3===0)paintOwners();computeVis();if(PANEL==="market"&&(MKT=(MKT+1)%5)===0&&!$("panel").contains(document.activeElement))showPanel("market");const qd=SR.qd;if(SR.rs&&PANEL==="tech")showPanel("tech");if(PANEL==="tech"&&MKT%5===0)showPanel("tech");drawRbar();saveGS();
-      if(Date.now()-cardBusy>1500&&(state.selU||(state.selProv&&(qd||(GS.queue||[]).some(x=>x.c===state.selProv.i))))){const sc=$("card").scrollTop;renderCard();$("card").scrollTop=sc}}drawUnits()}
+    acc+=dt;if(acc>=1){acc=0;const SR=ENG.online?{}:simSlow();if(SR.mor&&OPTS.lay==="mor"&&MKT%3===0)paintOwners();computeVis();if(PANEL==="market"&&(MKT=(MKT+1)%5)===0&&!$("panel").contains(document.activeElement))showPanel("market");const qd=SR.qd;if(SR.rs&&PANEL==="tech")showPanel("tech");if(PANEL==="tech"&&MKT%5===0)showPanel("tech");drawRbar();saveGS();DUT=0;
+      if(Date.now()-cardBusy>1500&&(state.selU||(state.selProv&&(qd||(GS.queue||[]).some(x=>x.c===state.selProv.i))))){const sc=$("card").scrollTop;renderCard();$("card").scrollTop=sc}}{const dk=state.selU+"|"+(state.grp||[]).join(",")+"|"+GS.units.length+"|"+(GS.seq||0)+"|"+vb.w;if(dk!==DUK||t-DUT>=(GS.units.some(u=>u.path.length||u.end||u.fight!=null||u.shot&&GS.t-u.shot.t<.6)?33:500)){DUK=dk;DUT=t;drawUnits()}}}
   requestAnimationFrame(loop)}
+let DUT=0,DUK="";
 function merge(a,b){a.k.push(...b.k);GS.units=GS.units.filter(v=>v!==b);a.merge=null;PRCM={};saveGS();drawUnits();toastFor(a.o,`Armées rassemblées : ${comp(a)}.`);if(state.selU===b.id)state.selU=a.id;renderCard()}
 function pursue(){for(const u of [...GS.units]){
     if(u.wp?.length&&!u.path.length&&!u.end&&u.fight==null&&u.target==null&&u.merge==null){const w=u.wp.shift();   // next step of a route made point by point
@@ -3318,7 +3325,7 @@ const hasPort=(i,o)=>i<NLAND&&owner(i)===o&&((B(i).port||0)>0||(B(i).quai||0)>0)
 const inPort=u=>hasPort(u.p,u.o)||u.p>=NLAND&&MAP.adj[u.p].some(n=>hasPort(n,u.o));
 function heal(gh){for(const u of GS.units)if(!u.fight&&!u.path.length&&!u.end&&(umode(u)==="sea"?inPort(u):u.p<NLAND&&owner(u.p)===u.o)){const i=u.p<NLAND?u.p:null,hb=i==null?0:.15*BL(i,"hospc")+.2*Math.max(BL(i,"hosp"),...MAP.adj[i].filter(v=>v<NLAND&&owner(v)===u.o).map(v=>BL(v,"hosp")),0)+(umode(u)==="air"?.1*(BL(i,"aero")+BL(i,"piste")):0);
     for(const x of u.k){const m=UT[x.t].hp*lf(x.l);x.hp=Math.min(m,x.hp+m*.15*(1+hb)*(mine_(u)?1+.25*xl("x_med"):1)*gh/24)}}} // 15 %/day, as in Call of War
-const UN=new Map();let fxSig="",rtSig="";
+const UN=new Map();let fxSig="",rtSig="",WPC={};
 /* Links with the sea follow the water: MAP.via["a,b"] (a<b) lists the bend points of the link from a to b. Armies
    move along the straight link; on screen they are drawn on the bent line, at the same fraction of the way. */
 const VLC=new Map();
@@ -3371,9 +3378,9 @@ function drawUnits(){const gun=$("gun");
     fx+=`<g class="mine ${own?"own":"foe"}" transform="translate(${q.x} ${q.y})"><path d="M-3.4 0H3.4M0 -3.4V3.4M-2.4 -2.4L2.4 2.4M-2.4 2.4L2.4 -2.4"/><circle r="2"/></g>`;fsig+="m"+z+(own?"o":"f")+","}}
   if(fsig!==fxSig){$("gfx").innerHTML=fx;fxSig=fsig}
   const s=GS.units.find(u=>u.id===state.selU);let rs=s&&(s.path.length||s.end)?`<path class="route" d="${umode(s)==="air"?`M${s.x} ${s.y}L${s.x+wdx(s.x,s.end.x)} ${s.end.y}`:routeD(s)}"/>`:"";
-  if(s?.wp?.length){const e=s.end||(s.path.length?PV[s.path.at(-1)]:s),m=umode(s);let prev=s.path.length?s.path.at(-1):s.end?(s.end.b??s.end.a):s.p,d=`M${e.x} ${e.y}`;
+  if(s?.wp?.length){const e=s.end||(s.path.length?PV[s.path.at(-1)]:s),m=umode(s),wk=s.id+"|"+e.x+","+e.y+"|"+(s.path.at(-1)??"")+"|"+JSON.stringify(s.wp)+"|"+vb.w;if(WPC.k===wk)rs+=WPC.v;else{const r0=rs.length;let prev=s.path.length?s.path.at(-1):s.end?(s.end.b??s.end.a):s.p,d=`M${e.x} ${e.y}`;
     for(const w of s.wp){const r=route(prev,w.to,m,s.o)||[];let q=prev;for(const n of r.slice(0,-1)){d+=legRest(q,n)+`L${PV[n].x} ${PV[n].y}`;q=n}d+=legRest(q,w.to)+`L${w.pt[0]} ${w.pt[1]}`;prev=w.to}
-    rs+=`<path class="route2" d="${unwrapD(d)}"/>`+s.wp.map((w,k)=>`<circle class="wpt" cx="${w.pt[0]}" cy="${w.pt[1]}" r="${(9*vb.w/$("ov").getBoundingClientRect().width).toFixed(3)}"/>`).join("")}
+    rs+=`<path class="route2" d="${unwrapD(d)}"/>`+s.wp.map((w,k)=>`<circle class="wpt" cx="${w.pt[0]}" cy="${w.pt[1]}" r="${(9*vb.w/$("ov").getBoundingClientRect().width).toFixed(3)}"/>`).join("");WPC={k:wk,v:rs.slice(r0)}}}
   if(s&&umode(s)==="air"&&AR(s)<1e9){const b=PV[baseOf(s)];rs+=`<circle class="airz" cx="${b.x}" cy="${b.y}" r="${(AR(s)/kmU(b.x,b.y)).toFixed(2)}"/>`}
   if(s){const R=umode(s)==="air"?(s.mis?.k==="pat"?prOf(s):0):RG(s);if(R){const c=s.mis?.k==="pat"?s.mis:s,r=R/kmU(c.x,c.y);rs+=`<circle class="${umode(s)==="air"?"patz":"rgz"}" cx="${c.x}" cy="${c.y}" r="${r.toFixed(2)}"/>`}}
   if(rs!==rtSig){$("groute").innerHTML=rs;rtSig=rs}}
@@ -4371,7 +4378,7 @@ wTbl(["Facteur","Effet"],[
 `<h3>Le tir à distance</h3>
 <p>L'artillerie et les navires de guerre à l'arrêt tirent chaque heure sur l'armée ennemie la plus proche à portée. La cible ne riposte pas, sauf avec ses propres unités à longue portée.</p>
 <h3>Les soins</h3>
-<p>Une armée qui ne combat pas et ne bouge pas, sur ton territoire, récupère <b>15 % de ses points de vie par jour</b>. L'Hôpital (+20 % par niveau, aussi pour les provinces voisines) et l'Hôpital de campagne (+15 % par niveau) accélèrent les soins.</p>`+
+<p>Une armée qui ne combat pas et ne bouge pas, sur ton territoire, récupère <b>15 % de ses points de vie</b> une fois toutes les 24 heures réelles, à l'heure où la partie a démarré. L'Hôpital (+20 % par niveau, aussi pour les provinces voisines) et l'Hôpital de campagne (+15 % par niveau) accélèrent les soins.</p>`+
 wTip("Mélange les unités : l'infanterie encaisse, l'artillerie frappe de loin, les canons antichars arrêtent les blindés.")},
 
 {t:"Aviation",s:"Bases, missions et défense antiaérienne.",f:()=>
