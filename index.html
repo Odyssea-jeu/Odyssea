@@ -160,6 +160,7 @@ dd{margin:0;font-weight:600;font-size:17px}
 #ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #world.drag{cursor:grabbing}
 #world .pv{stroke:rgba(0,0,0,.28);stroke-width:.6;vector-effect:non-scaling-stroke}
+html:root[data-map=v3]{--sea:#1c3a55;--seagrid:rgba(255,255,255,.10)}
 #world .ol{fill:none;stroke:#141510;stroke-width:1.4;vector-effect:non-scaling-stroke;pointer-events:none}
 #world .olme{fill:none;stroke:#2563c9;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
 #world .olsel{fill:none;stroke:#fff;stroke-width:2.5;vector-effect:non-scaling-stroke;pointer-events:none} #world .pvsel{fill:rgba(255,255,255,.08);stroke:#fff;stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none;filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 5px rgba(255,255,255,.6))}
@@ -1358,7 +1359,17 @@ let MAP=null,loadP=null,PV=[],CN={};
 /* map of each game: "v1" for the games started before December 2026, "v2" (1939 borders, lakes, straits, mountains) for the new ones.
    The page holds one map: opening a game on the other map reloads the page on that map. */
 const MAPFILE={v1:"map1939.json",v2:"map1939b.json",v3:"map1939c.json"};
-let MAPW=(()=>{try{return sessionStorage.getItem("ody-map")}catch(e){return null}})()||"v2";
+let MAPW=(()=>{try{const u=new URLSearchParams(location.search).get("carte");if(MAPFILE[u])return u}catch(e){}try{return sessionStorage.getItem("ody-map")}catch(e){return null}})()||"v2";
+try{document.documentElement.dataset.map=MAPW}catch(e){}
+/* switch the page to another map. The choice travels in the address (?carte=) as well as in sessionStorage, because some phones
+   do not keep sessionStorage across a reload; and a loop guard stops after 3 switches in a minute instead of reloading forever. */
+function switchMap(want){
+  let r={n:0,t:0};try{r=JSON.parse(sessionStorage.getItem("ody-mapr")||"{}")||r}catch(e){}
+  const now=Date.now();if(!(now-(r.t||0)<60000))r={n:0,t:now};r.n=(r.n||0)+1;
+  try{sessionStorage.setItem("ody-mapr",JSON.stringify(r));sessionStorage.setItem("ody-map",want)}catch(e){}
+  if(r.n>3){try{sessionStorage.removeItem("ody-mapr")}catch(e){}$("loading")?.classList.add("hide");
+    alert("La partie utilise la carte « "+want+" » mais la page n'arrive pas à la charger (page chargée : "+MAPW+"). Recharge la page ; si ça recommence, envoie cette capture au staff.");return false}
+  const u=new URL(location.href);u.searchParams.set("carte",want);location.replace(u.toString());return true}
 const COUNTRY_NAME=c=>MAP?.countries[c]?.n||CN[c]||c;
 const svg=$("world");
 let vb={x:0,y:0,w:4000,h:1864};
@@ -1583,7 +1594,7 @@ function fillOf(i,code,f){if(typeof OPTS!=="undefined"&&OPTS.lay==="ter"&&i<NLAN
   /* land a country holds outside its homeland keeps its colour but is lighter for a colony and darker when occupied
      (plain colours: striped fills are far too slow to draw on thousands of provinces) */
   if(i<NLAND&&typeof tstat==="function"&&MAP.countries[code]){const st=tstat(i,code);if(st==="col")return shade(c,.3);if(st==="occ")return darken(c,.3)}
-  return(f??PV[i]?.f)&4?shade(c,.16):c}
+  return c}   // big cities keep their country colour (like on the designers' map); their dark outline still marks them
 /* east-west the map wraps (copies of the map on each side): the view can scroll for ever; its x is kept in [0, W) */
 function clamp(){const W=MAP?.W||4000,H=MAP?.H||1864;vb.w=Math.max(30,Math.min(W,vb.w));const h=vb.w*aspect().a;
   if(vb.x>=W||vb.x<-vb.w){vb.x=wrapX(vb.x);vb0=null}
@@ -3728,7 +3739,7 @@ function nearestNode(u){let b=u.p,bd=Math.hypot(PV[b].x-u.x,PV[b].y-u.y);for(con
 
 async function openMap(id,mode){
   {const want=ONLINE?(GAMES.find(x=>x.id===id)?.mapv||"v1"):(GAMES.find(x=>x.id===id)?.mapv||MAPW);
-   if(want!==MAPW&&!globalThis.ODY_SERVER){try{sessionStorage.setItem("ody-map",want)}catch(e){}state.tab="map";state.game=id;state.mode=mode;save();$("loading").classList.remove("hide");location.reload();return}}if(GAMES.find(x=>x.id===id)?.statut==="done"&&mode!=="view")mode="view";if((!isAdmin(state.user)||ONLINE)&&ACC!==1){ACC=1;$("acc").value="1";try{localStorage.setItem("ody-acc",1)}catch(e){}}$("accl").classList.toggle("hide",!isAdmin(state.user)||ONLINE);state.game=id;state.mode=mode;state.sel=null;state.selProv=null;state.selU=null;state.tab="map";save();render();
+   if(want!==MAPW&&!globalThis.ODY_SERVER){state.tab="map";state.game=id;state.mode=mode;save();$("loading").classList.remove("hide");if(switchMap(want))return;return}}if(GAMES.find(x=>x.id===id)?.statut==="done"&&mode!=="view")mode="view";if((!isAdmin(state.user)||ONLINE)&&ACC!==1){ACC=1;$("acc").value="1";try{localStorage.setItem("ody-acc",1)}catch(e){}}$("accl").classList.toggle("hide",!isAdmin(state.user)||ONLINE);state.game=id;state.mode=mode;state.sel=null;state.selProv=null;state.selU=null;state.tab="map";save();render();
   $("loading").classList.remove("hide");
   try{await loadMap()}catch(e){$("loading").innerHTML='<div>La carte n\'a pas pu être chargée. <button id="retry">Réessayer</button></div>';$("retry").onclick=()=>openMap(id,mode);return}
   $("loading").classList.add("hide");enterGameUI()}
@@ -4846,7 +4857,7 @@ async function netBoot(){const{data:{session}}=await SB.auth.getSession();if(!se
 function applyState(d){if(!d?.gs||state.game!==NET.game||d.v<NET.v)return;
   /* safety: the game was made on the other map than the one loaded here -> reload the page on the right map */
   {const mv=String(d.gs.mapv||"").split("|")[0];if(mv&&MAP&&mv!==MAP.v){const want=mv.startsWith("1939-v3")?"v3":mv.startsWith("1939-v2")?"v2":"v1";
-    if(want!==MAPW){try{sessionStorage.setItem("ody-map",want)}catch(e){}save();$("loading")?.classList.remove("hide");location.reload();return}}}NET.v=d.v;NET.last=Date.now();
+    if(want!==MAPW){save();$("loading")?.classList.remove("hide");switchMap(want);return}}}NET.v=d.v;NET.last=Date.now();
   const fresh=!GS;GS=installSlots(d.gs);installCustom();ENG.online=true;ACC=GS.spd||1;if(d.me)state.joined[state.game]=d.me;PRCM={};MODC.clear();
   if(SENDQ.length){ENG.mute=true;try{for(const[n,a]of SENDQ)try{CMDS[n](...a)}catch(e){}}finally{ENG.mute=false}}
   showNtf(fresh);setTimeout(awayDlg,400);if(state.selU&&!GS.units.some(u=>u.id===state.selU))state.selU=null;
