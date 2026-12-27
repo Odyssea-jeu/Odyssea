@@ -176,7 +176,9 @@ dd{margin:0;font-weight:600;font-size:17px}
 #world .lk-l{fill:none;stroke:rgba(20,21,16,.2);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
 #world .canal{fill:none;stroke:var(--sea);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #world .lk-s{fill:none;stroke:rgba(255,255,255,.22);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none;display:var(--lks,none)}   /* sea routes: shown only while a unit is selected */
-.hum{pointer-events:none}.humi{transform:scale(var(--us,1));opacity:.45}.humi circle,.humi path{fill:#fff;stroke:#111;stroke-width:1.6}#world.no-hu .hum{display:none}
+.hum{pointer-events:none}.humi{transform:scale(var(--us,1));opacity:.45}
+#world .clfg.held{display:none}#world[data-z] .clfg:not(.held) .clf{display:inline;pointer-events:auto;cursor:help}
+.capg{pointer-events:none}.capi{transform:scale(calc(var(--us,1) * var(--cz,1)))}.capu{fill:none;stroke:#f4ecd4;stroke-width:4.5;stroke-linejoin:round}.capi.me .capu{stroke:#2563c9;stroke-width:6}.caps{fill:none;stroke:#141510;stroke-width:2;stroke-linejoin:round}.capb{fill:#d9b14a;stroke:#141510;stroke-width:1}.humi circle,.humi path{fill:#fff;stroke:#111;stroke-width:1.6}#world.no-hu .hum{display:none}
 #world.no-bdl .pv,#world.no-bdl .pv.big{stroke:none} #world.no-bds .sea{stroke:none} #world.no-lk #glk,#world.no-lkl .lk-l,#world.no-lks .lk-s,#world.no-rs #gres{display:none}
 #world[data-z="1"] #glk,#world[data-z="1"] #gres,#world[data-z="2"] #gres{display:none}
 #world.join .pv.ai{fill-opacity:.35}
@@ -1478,7 +1480,7 @@ function buildMap(){
   g+='</g>';
   if(MAP.mtn)g+=`<defs><pattern id="mtnp" width="5" height="3.4" patternUnits="userSpaceOnUse"><rect width="5" height="3.4" fill="#a1978a"/><path d="M.6 2.9L1.9 .9L3.2 2.9" fill="none" stroke="#6a6154" stroke-width=".4"/></pattern></defs><g id="gmtn"><path class="mtn" d="${MAP.mtn}"></path></g>`;
   g+='<g id="ghl" fill="none"></g><g id="gpts" fill="none">';
-  for(const p of PV){if(p.f&2)g+=`<path class="cap" d="M${p.x} ${p.y}h0"/><path class="cap2" d="M${p.x} ${p.y}h0"/>`;else if(p.f&1&&!(p.f&4))g+=`<path class="city" d="M${p.x} ${p.y}h0"/>`}
+  for(const p of PV){if(p.f&2);else if(p.f&1&&!(p.f&4))g+=`<path class="city" d="M${p.x} ${p.y}h0"/>`}
   VLC.clear();
   {const L=[],S=[];const A=MAP.adj;for(let i=0;i<A.length;i++)for(const j of A[i]){if(j<=i)continue;const a=PV[i],b=PV[j];if(Math.abs(b.x-a.x)>W/2)continue;   // the joins across the east-west edge are not drawn (they made a zigzag at the seam)
       const seg=`M${a.x} ${a.y}${(MAP.via?.[i+","+j]||[]).map(q=>`L${q[0]} ${q[1]}`).join("")}L${b.x} ${b.y}`;(i<NLAND&&j<NLAND?L:S).push([a.x,a.y,seg])}
@@ -1496,8 +1498,10 @@ function buildMap(){
   UN.clear();$("gun").innerHTML="";
   let cl="";for(const k in countries){const home=PV.filter(p=>p.o===k&&p.r===countries[k].n),set=home.length?home:PV.filter(p=>p.o===k);
     if(!set.length)continue;const x=set.reduce((a,p)=>a+p.x,0)/set.length,y=set.reduce((a,p)=>a+p.y,0)/set.length,fs=Math.max(5,Math.min(30,Math.sqrt(set.length)*4.2));
-    flagSym(k);const fw=fs*1.3,fh=fs*.87,fy=y-fs*.8-fh;cl+=`<rect class="cl clf" x="${x-fw/2-fs*.06}" y="${fy-fs*.06}" width="${fw+fs*.12}" height="${fh+fs*.12}" fill="#141510"/><use class="cl clf" href="#fl-${k}" x="${x-fw/2}" y="${fy}" width="${fw}" height="${fh}"/><text class="cl" x="${x}" y="${y}" font-size="${fs}" stroke-width="${fs/5}">${esc(countries[k].n)}</text>`}
+    flagSym(k);const fw=fs*1.3,fh=fs*.87,fy=y-fs*.8-fh;cl+=`<g class="clfg" data-c="${k}"><title>Capitale perdue</title><rect class="cl clf" x="${x-fw/2-fs*.06}" y="${fy-fs*.06}" width="${fw+fs*.12}" height="${fh+fs*.12}" fill="#141510"/><use class="cl clf" href="#fl-${k}" x="${x-fw/2}" y="${fy}" width="${fw}" height="${fh}"/><path class="cl clf" d="M${x-fw/2} ${fy+fh*.55}L${x-fw/2+fh*.55} ${fy}" stroke="#141510" stroke-width="${fh*.2}" stroke-linecap="square"/></g><text class="cl" x="${x}" y="${y}" font-size="${fs}" stroke-width="${fs/5}">${esc(countries[k].n)}</text>`}
   $("gcl").innerHTML=cl;
+  $("gcl").onpointerover=e=>{const f=e.target.closest?.(".clfg");if(f&&GS){const t=f.querySelector("title");if(t)t.textContent=lostCap(f.dataset.c)}};
+  $("gcl").onclick=e=>{const f=e.target.closest?.(".clfg");if(f&&GS&&!f.classList.contains("held"))toast(lostCap(f.dataset.c))};
   $("nProv").textContent=NLAND.toLocaleString("fr-FR")+" provinces et villes · "+(PV.length-NLAND).toLocaleString("fr-FR")+" zones maritimes";
   applyOpts();fit()}
 /* Country borders follow the owners: the province shapes share their corners, so the edges between two provinces
@@ -1555,7 +1559,7 @@ function commit(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;vb0={...vb}
 /* the map's display classes are copied onto #gmap, so that the copies of the map at the east-west edges (<use>) follow them */
 function syncGM(){return;const G=$("gmap");if(!G)return;const c=["gm",...[...svg.classList].filter(c=>c!=="drag")].join(" ");if(G.getAttribute("class")!==c)G.setAttribute("class",c);if(svg.dataset.z&&G.dataset.z!==svg.dataset.z)G.dataset.z=svg.dataset.z}
 function apply(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;
-  $("ov").setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(MAP)wrapUses($("ov"),"ovw",vb.x,vb.x+vb.w,"wo");$("gun").style.setProperty("--us",(vb.w/r.width).toFixed(6));$("gx").style.setProperty("--us",(vb.w/r.width).toFixed(6));$("gun").style.setProperty("--sp",pileSp().toFixed(3));   // unit icons keep the same size on screen
+  $("ov").setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(MAP)wrapUses($("ov"),"ovw",vb.x,vb.x+vb.w,"wo");$("gun").style.setProperty("--us",(vb.w/r.width).toFixed(6));$("gx").style.setProperty("--us",(vb.w/r.width).toFixed(6));$("gx").style.setProperty("--cz",Math.min(1,Math.max(.55,1500/vb.w)).toFixed(3));$("gun").style.setProperty("--sp",pileSp().toFixed(3));   // unit icons keep the same size on screen
   if(!vb0){commit();return}
   const k=r.width/vb.w,k0=r.width/vb0.w,s=k/k0;if(s>3.5||s<.3){commit();return}
   {const mx=vb0.w*OS*.6,my=vb0.h*OS*.6;if((vb.x<vb0.x-mx||vb.x+vb.w>vb0.x+vb0.w+mx||vb.y<vb0.y-my||vb.y+vb.h>vb0.y+vb0.h+my)&&Date.now()-(apply.lc||0)>240){apply.lc=Date.now();commit();return}}const tx=k*(vb0.x-vb0.w*OS-vb.x)+r.width*OS,ty=k*(vb0.y-vb0.h*OS-vb.y)+r.height*OS;
@@ -1859,11 +1863,22 @@ Object.assign(CMDS,{
 });
 const capOf=c=>{if(GS?.custom?.[c])return GS.custom[c].cap;const ps=PV.filter(p=>p.o===c&&p.f&2);return ps.length?ps[0].i:PV.findIndex(p=>p.o===c)};
 function myCapital(){const me=myCode();return GS?.capital??capOf(me)}
+/* who took a country's capital, and how many days ago (shown on its mourning flag and on the city's card) */
+function lostCap(c){const d=SL(c)?.capital??capOf(c);if(d==null||d<0)return"Capitale perdue";const o=owner(d),s=GS?.occ?.[d],n=s==null?null:Math.floor((GS.t-s)/24);
+  return`${COUNTRY_NAME(c)} : capitale perdue (${PV[d].n}). Occupant : ${COUNTRY_NAME(o)}${n==null?"":n<1?", depuis aujourd'hui":`, depuis ${n} jour${n>1?"s":""}`}.`}
+const capWho=i=>{if(!GS)return null;for(const c in MAP.countries){const d=SL(c)?.capital??capOf(c);if(d===i)return c}return null};
 function drawCap(){const g=$("gx");if(!g)return;const me=myCode();let h="";
   if(GS&&OPTS.hu!==false)for(const c of humans()){if(c===me)continue;const i=capNow(c);if(i==null||i<0)continue;const p=PV[i],w=SL(c).who||"";
-    h+=`<g class="hum" transform="translate(${p.x} ${p.y})"><g class="humi"><title>${esc(w)} (joueur)</title><circle cx="0" cy="-27" r="5"/><path d="M-9 -12a9 8.5 0 0 1 18 0z"/></g></g>`}   // a small see-through "player" icon above his capital (same size at every zoom)
-  if(GS&&me&&GS.capital!=null){const p=PV[GS.capital];h+=`<path class="cap" d="M${p.x} ${p.y}h0" style="stroke:#2563c9;stroke-width:13"/><path class="cap2" d="M${p.x} ${p.y}h0"/>`}
-  g.innerHTML=h}
+    h+=`<g class="hum" transform="translate(${p.x} ${p.y})"><g class="humi"><title>${esc(w)} (joueur)</title><circle cx="0" cy="-32" r="5"/><path d="M-9 -17a9 8.5 0 0 1 18 0z"/></g></g>`}   // a small see-through "player" icon above his capital (same size at every zoom)
+  // every current capital carries a shield in its owner's colours (same size at every zoom); the player's own has a blue rim
+  const SH="M-8.5-9.5h17v8c0 6-4 9.5-8.5 11.5-4.5-2-8.5-5.5-8.5-11.5z",cs=[];
+  if(GS){for(const c in MAP.countries){const d=c===me&&GS.capital!=null?GS.capital:SL(c)?.capital??capOf(c);if(d!=null&&d>=0&&owner(d)===c)cs.push([c,d])}}
+  else for(const c in MAP.countries){const d=capOf(c);if(d>=0)cs.push([c,d])}
+  // the flag above a country's name shows only once its capital has fallen (a plain flag with a black mourning band, unlike the capital's shield)
+  {const held=new Set(cs.map(x=>x[0]));document.querySelectorAll("#gcl .clfg").forEach(e=>{const k=held.has(e.dataset.c);e.classList.toggle("held",k);if(!k&&GS){const t=e.querySelector("title");if(t)t.textContent=lostCap(e.dataset.c)}})}
+  let sh=`<defs><clipPath id="capsh"><path d="${SH}"/></clipPath></defs>`;
+  for(const [c,d] of cs){const p=PV[d];sh+=`<g class="capg" transform="translate(${p.x} ${p.y})"><g class="capi${c===me?" me":""}"><title>Capitale · ${esc(COUNTRY_NAME(c))}</title><path class="capu" d="${SH}"/><g clip-path="url(#capsh)"><svg x="-8.5" y="-9.5" width="17" height="21" viewBox="0 0 30 20" preserveAspectRatio="none"><use href="#fl-${c}"/></svg></g><path class="caps" d="${SH}"/><path class="capb" d="M-6.5-12h13l-1.5 2.4h-10z"/></g></g>`}
+  g.innerHTML=sh+h}
 function gsKey(){return"ody-gs-"+state.user.pseudo+"-"+state.game+(state.mode==="mj"?"-mj":"")}
 /* ---------- Units (Call of War-style roles). Armour classes: n = non blindé, l = blindage léger,
    h = blindage lourd, a = aérien, s = navire, u = sous-marin. Values are first-pass placeholders. ---------- */
@@ -3639,7 +3654,7 @@ function renderCard(){selOutline();if(!globalThis.ODY_SERVER)$("world")?.style.s
   if(p.sea){const mf=GS?.mines?.[p.i],mv=mf&&(mf.o===myCode()||GS.mseen?.[p.i]);c.innerHTML=`<div class="chead"><h3>${esc(p.n)}</h3>${xb}</div><dl class="kv"><dt>Type</dt><dd>Zone maritime</dd><dt>Passages</dt><dd>${MAP.adj[p.i].length} zones voisines</dd>${mv?`<dt>Champ de mines</dt><dd>${esc(COUNTRY_NAME(mf.o))}${mf.o===myCode()?" (toi)":""} · ${Math.round(mf.s)} %</dd>`:""}</dl><p class="mut" style="margin:0;font-size:14px">Tes unités terrestres peuvent traverser la mer : elles embarquent depuis une côte reliée par un tracé.</p>`;c.classList.remove("hide");return}
   const code=state.mode==="join"?p.o:owner(p.i),cn=COUNTRY_NAME(code),taker=g.pris[code];
   c.classList.add("big");
-  let body=`<div class="chead"><h3>${flagH(code)}${esc(p.n)}</h3>${xb}</div><dl class="kv"><dt>Pays</dt><dd>${esc(cn)}${me===code?" (toi)":""}</dd><dt>Territoire</dt><dd>${esc(p.r)}</dd><dt>Type</dt><dd>${kind(p)}</dd>`;
+  let body=`<div class="chead"><h3>${flagH(code)}${esc(p.n)}</h3>${xb}</div><dl class="kv"><dt>Pays</dt><dd>${esc(cn)}${me===code?" (toi)":""}</dd><dt>Territoire</dt><dd>${esc(p.r)}</dd><dt>Type</dt><dd>${kind(p)}</dd>${(()=>{const w=GS&&state.mode!=="join"?capWho(p.i):null;return w&&owner(p.i)!==w?`<dt>Capitale prise</dt><dd>${esc(lostCap(w))}</dd>`:""})()}`;
   if(state.mode==="join"){const nb=PV.filter(q=>q.o===code).length,cap=PV.find(q=>q.o===code&&q.f&2);
     body+=`<dt>Provinces</dt><dd>${nb}</dd><dt>Capitale</dt><dd>${esc(cap?.n||"—")}</dd><dt>Statut</dt><dd>${!MAP.countries[code].p?"Nation IA, non jouable":taker?"Pris par "+esc(taker):"Libre"}</dd></dl>
     <div class="row"><button class="g" data-c="plist">Liste des pays</button><button class="p" data-c="pick" ${taker||!MAP.countries[code].p?"disabled":""}>${!MAP.countries[code].p?"Non jouable":taker?"Déjà pris":"Jouer "+esc(cn)}</button></div>`}
