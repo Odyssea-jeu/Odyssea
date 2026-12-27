@@ -1325,7 +1325,7 @@ document.addEventListener("input",e=>{if(e.target.id!=="admq")return;const q=e.t
 let CREATE=false,PWFOR=null;const UNLOCKED=new Set();
 function createHTML(){return`<form id="cform" class="sheet cform"><h3>Nouvelle partie</h3>
   <label for="cname">Nom de la partie<input id="cname" maxlength="40" required placeholder="Ex. : Monde 1939 #16"></label>
-  <fieldset class="mchoose"><legend>Carte</legend><div class="mcards">${["v2","v3"].map(k=>{const m=MAPS[k];return`<label class="mcard ${m.soon?"soon":""}"><input type="radio" name="cmap" value="${k}" ${k==="v2"?"checked":""} ${m.soon?"disabled":""}><button type="button" class="mthumb" data-mprev="${k}" aria-label="Voir la carte ${esc(m.n)} en grand"><img src="apercu/${k}.webp" alt="" loading="lazy"><span>Agrandir</span></button><b>${esc(m.n)}${m.soon?` <span class="tag">Bientôt</span>`:""}</b><small class="mut">${esc(m.d)}</small></label>`}).join("")}</div></fieldset>
+  <fieldset class="mchoose"><legend>Carte</legend><div class="mcards">${["v2","v3"].map(k=>{const m=MAPS[k];return`<label class="mcard ${m.soon?"soon":""}"><input type="radio" name="cmap" value="${k}" ${k==="v3"?"checked":""} ${m.soon?"disabled":""}><button type="button" class="mthumb" data-mprev="${k}" aria-label="Voir la carte ${esc(m.n)} en grand"><img src="apercu/${k}.webp" alt="" loading="lazy"><span>Agrandir</span></button><b>${esc(m.n)}${m.soon?` <span class="tag">Bientôt</span>`:""}</b><small class="mut">${esc(m.d)}</small></label>`}).join("")}</div></fieldset>
   <div class="tgrid"><label for="cspeed">Vitesse<select id="cspeed"><option>x1</option><option>x2</option><option>x4</option></select></label><label for="cmax">Joueurs<select id="cmax"><option>30</option></select></label></div>
   <label for="cidle">Joueur inactif remplacé par l'IA après<select id="cidle"><option value="0">Jamais</option><option value="1">1 jour</option><option value="2">2 jours</option><option value="3" selected>3 jours</option><option value="4">4 jours</option><option value="5">5 jours</option></select></label>
   <label for="cpw">Mot de passe (facultatif)<input id="cpw" type="password" autocomplete="new-password" placeholder="Laisse vide pour une partie ouverte à tous"><small class="mut">Les joueurs devront le donner pour rejoindre ou regarder la partie. Les administrateurs et le MJ n'en ont pas besoin.</small></label>
@@ -1357,7 +1357,7 @@ function games(){const f=state.filtre;
 let MAP=null,loadP=null,PV=[],CN={};
 /* map of each game: "v1" for the games started before December 2026, "v2" (1939 borders, lakes, straits, mountains) for the new ones.
    The page holds one map: opening a game on the other map reloads the page on that map. */
-const MAPFILE={v1:"map1939.json",v2:"map1939b.json"};
+const MAPFILE={v1:"map1939.json",v2:"map1939b.json",v3:"map1939c.json"};
 let MAPW=(()=>{try{return sessionStorage.getItem("ody-map")}catch(e){return null}})()||"v2";
 const COUNTRY_NAME=c=>MAP?.countries[c]?.n||CN[c]||c;
 const svg=$("world");
@@ -1675,7 +1675,8 @@ const SPD={land:25,sea:27};      // km/h, Call of War infantry base speeds
 const FOREIGN=.5;                // speed factor in territory you do not own (Call of War: enemy territory 50 %)
 let ACC=1;try{ACC=+localStorage.getItem("ody-acc")||1}catch(e){}
 const RAD=Math.PI/180,MY=l=>1.25*Math.log(Math.tan(Math.PI/4+.4*l*RAD));
-function ll(x,y){const W=MAP.W,Y0=MY(80),SC=W/(2*Math.PI),m=Y0-y/SC;return[x/W*360-180,(Math.atan(Math.exp(m/1.25))-Math.PI/4)/.4/RAD]}
+function ll(x,y){if(MAP.proj){const pv=(c,v)=>c.reduce((a,k)=>a*v+k,0);let lo=pv(MAP.proj.lon,x);lo=((lo+540)%360)-180;return[lo,pv(MAP.proj.lat,y)]}   // the new map has its own projection (fitted on the cities)
+  const W=MAP.W,Y0=MY(80),SC=W/(2*Math.PI),m=Y0-y/SC;return[x/W*360-180,(Math.atan(Math.exp(m/1.25))-Math.PI/4)/.4/RAD]}
 function km(x1,y1,x2,y2){const[a,b]=ll(x1,y1),[c,d]=ll(x2,y2),h=Math.sin((d-b)*RAD/2)**2+Math.cos(b*RAD)*Math.cos(d*RAD)*Math.sin((c-a)*RAD/2)**2;return 12742*Math.asin(Math.min(1,Math.sqrt(h)))}
 const MOVEX=2; // base movement doubled (on top of the 2x game clock)
 /* An army (map counter) is a stack of units {t,hp}, as in Call of War. It moves at the pace of its slowest unit. */
@@ -3726,7 +3727,7 @@ function splitDialog(u){const c=counts(u),sel={};for(const t in c)sel[t]=0;   //
 function nearestNode(u){let b=u.p,bd=Math.hypot(PV[b].x-u.x,PV[b].y-u.y);for(const i of MAP.adj[u.p]){const d=Math.hypot(PV[i].x-u.x,PV[i].y-u.y);if(d<bd){bd=d;b=i}}return b}
 
 async function openMap(id,mode){
-  {const want=ONLINE?(GAMES.find(x=>x.id===id)?.mapv||"v1"):"v2";
+  {const want=ONLINE?(GAMES.find(x=>x.id===id)?.mapv||"v1"):(GAMES.find(x=>x.id===id)?.mapv||MAPW);
    if(want!==MAPW&&!globalThis.ODY_SERVER){try{sessionStorage.setItem("ody-map",want)}catch(e){}state.tab="map";state.game=id;state.mode=mode;save();$("loading").classList.remove("hide");location.reload();return}}if(GAMES.find(x=>x.id===id)?.statut==="done"&&mode!=="view")mode="view";if((!isAdmin(state.user)||ONLINE)&&ACC!==1){ACC=1;$("acc").value="1";try{localStorage.setItem("ody-acc",1)}catch(e){}}$("accl").classList.toggle("hide",!isAdmin(state.user)||ONLINE);state.game=id;state.mode=mode;state.sel=null;state.selProv=null;state.selU=null;state.tab="map";save();render();
   $("loading").classList.remove("hide");
   try{await loadMap()}catch(e){$("loading").innerHTML='<div>La carte n\'a pas pu être chargée. <button id="retry">Réessayer</button></div>';$("retry").onclick=()=>openMap(id,mode);return}
@@ -3861,7 +3862,7 @@ $("btnMine").onclick=()=>{const me=myCode();if(me)focus(me)};
 /* map previews: one picture per map, shown in the game list and the creation form */
 const MAPS={v1:{n:"Monde 1939 (première version)",d:"2 741 provinces · la carte des premières parties"},
   v2:{n:"Monde 1939",d:"2 752 provinces et villes · 2 384 zones de mer · détroits, lacs et montagnes"},
-  v3:{n:"Monde 1939 (nouvelle carte)",d:"3 183 provinces · 75 pays · en préparation",soon:true}};
+  v3:{n:"Monde 1939 (nouvelle carte)",d:"3 167 provinces et villes · 2 133 zones de mer · 75 pays · relief"}};
 const mapKey=g=>MAPS[g?.mapv]?g.mapv:(ONLINE?"v1":"v2");
 const mprevBtn=k=>`<button type="button" class="mini mprev" data-mprev="${k}" aria-label="Aperçu de la carte ${esc(MAPS[k].n)}"><img src="apercu/${k}.webp" alt="" loading="lazy"><span>Aperçu</span></button>`;
 function mapPreview(k){const m=MAPS[k];if(!m)return;const d=$("dlg"),b=$("dlgBox");b.style.width="min(1100px,100%)";
@@ -4797,9 +4798,9 @@ $("view").addEventListener("submit",async e=>{if(e.target.id!=="cform")return;e.
   if(nom.length<3)return err("Le nom doit faire 3 caractères au moins.");
   if(GAMES.some(g=>g.nom.toLowerCase()===nom.toLowerCase()))return err("Une partie porte déjà ce nom.");
   if(pw&&pw.length<4)return err("Le mot de passe doit faire 4 caractères au moins.");
-  const id=Math.max(...GAMES.map(g=>g.id))+1,g={id,nom,carte:"1939 · 30 joueurs",mapv:(document.querySelector("input[name=cmap]:checked")?.value||"v2"),statut:"wait",jour:0,max:+$("cmax").value,vitesse:$("cspeed").value,idle:+$("cidle").value,seed:1+Math.floor(Math.random()*20),pris:{},by:state.user.pseudo,cree:Date.now(),pw:null};
+  const id=Math.max(...GAMES.map(g=>g.id))+1,g={id,nom,carte:"1939 · 30 joueurs",mapv:(document.querySelector("input[name=cmap]:checked")?.value||"v3"),statut:"wait",jour:0,max:+$("cmax").value,vitesse:$("cspeed").value,idle:+$("cidle").value,seed:1+Math.floor(Math.random()*20),pris:{},by:state.user.pseudo,cree:Date.now(),pw:null};
   if(pw){const salt=newSalt();g.pw={salt,hash:await hashCode(pw,salt)}}
-  if(ONLINE){err("Création…");try{await call("create",{nom,config:{max:g.max,vitesse:g.vitesse,idle:g.idle,seed:g.seed,pw:g.pw}})}catch(x){return err(x.message)}await refreshGames();CREATE=false;state.filtre="open";render();toast(`Partie « ${nom} » créée${pw?" avec un mot de passe":""}.`);return}
+  if(ONLINE){err("Création…");try{await call("create",{nom,config:{carte:g.mapv,max:g.max,vitesse:g.vitesse,idle:g.idle,seed:g.seed,pw:g.pw}})}catch(x){return err(x.message)}await refreshGames();CREATE=false;state.filtre="open";render();toast(`Partie « ${nom} » créée${pw?" avec un mot de passe":""}.`);return}
   const L=myCreated();L.push(g);try{localStorage.setItem("ody-games",JSON.stringify(L))}catch(x){}
   GAMES.unshift(g);CREATE=false;state.filtre="open";render();toast(`Partie « ${nom} » créée${pw?" avec un mot de passe":""}.`)},true);
 
@@ -4838,13 +4839,13 @@ async function refreshGames(){const[{data:G},{data:P},{data:K}]=await Promise.al
     SB.from("game_players").select("game_id,user_id,pays,stats"),SB.from("game_kicks").select("game_id,user_id,pays")]);
   GROWS=G||[];KICKS=K||[];GPL=P||[];GAMES.length=0;
   for(const g of GROWS){const pris={};for(const x of(P||[]).filter(x=>x.game_id===g.id))pris[x.pays]=PROF.find(a=>a.id===x.user_id)?.pseudo||"?";const c=g.config||{};
-    GAMES.push({id:g.id,nom:g.nom,mapv:c.carte||"v1",carte:"1939"+(c.carte==="v2"?" (carte v2)":"")+" · "+(c.max||30)+" joueurs",statut:g.statut,jour:Math.max(1,Math.floor((Date.now()-Date.parse(g.created_at))/432e5)+1),max:c.max||30,vitesse:c.vitesse||"x1",seed:c.seed||1,pris,by:PROF.find(a=>a.id===g.created_by)?.pseudo,cree:Date.parse(g.created_at),pw:c.pw||null,closed:c.closed||null})}
+    GAMES.push({id:g.id,nom:g.nom,mapv:c.carte||"v1",carte:"1939"+(c.carte==="v3"?" (nouvelle carte)":c.carte==="v2"?" (carte v2)":"")+" · "+(c.max||30)+" joueurs",statut:g.statut,jour:Math.max(1,Math.floor((Date.now()-Date.parse(g.created_at))/432e5)+1),max:c.max||30,vitesse:c.vitesse||"x1",seed:c.seed||1,pris,by:PROF.find(a=>a.id===g.created_by)?.pseudo,cree:Date.parse(g.created_at),pw:c.pw||null,closed:c.closed||null})}
   const me=state.user&&PROF.find(a=>a.pseudo===state.user.pseudo);state.joined={};if(me)for(const x of P||[])if(x.user_id===me.id)state.joined[x.game_id]=x.pays}
 async function netBoot(){const{data:{session}}=await SB.auth.getSession();if(!session)return false;await loadProfiles();const u=PROF.find(a=>a.id===session.user.id);if(!u)return false;state.user=u;await refreshGames();return true}
 /* the game state from the server: replaces the one on screen, then the orders not yet sent are replayed on it */
 function applyState(d){if(!d?.gs||state.game!==NET.game||d.v<NET.v)return;
   /* safety: the game was made on the other map than the one loaded here -> reload the page on the right map */
-  {const mv=String(d.gs.mapv||"").split("|")[0];if(mv&&MAP&&mv!==MAP.v){const want=mv.startsWith("1939-v2")?"v2":"v1";
+  {const mv=String(d.gs.mapv||"").split("|")[0];if(mv&&MAP&&mv!==MAP.v){const want=mv.startsWith("1939-v3")?"v3":mv.startsWith("1939-v2")?"v2":"v1";
     if(want!==MAPW){try{sessionStorage.setItem("ody-map",want)}catch(e){}save();$("loading")?.classList.remove("hide");location.reload();return}}}NET.v=d.v;NET.last=Date.now();
   const fresh=!GS;GS=installSlots(d.gs);installCustom();ENG.online=true;ACC=GS.spd||1;if(d.me)state.joined[state.game]=d.me;PRCM={};MODC.clear();
   if(SENDQ.length){ENG.mute=true;try{for(const[n,a]of SENDQ)try{CMDS[n](...a)}catch(e){}}finally{ENG.mute=false}}
