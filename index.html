@@ -161,6 +161,7 @@ dd{margin:0;font-weight:600;font-size:17px}
 #world.drag{cursor:grabbing}
 #world .pv{stroke:rgba(0,0,0,.28);stroke-width:.6;vector-effect:non-scaling-stroke}
 html:root[data-map=v3]{--sea:#1c3a55;--seagrid:rgba(255,255,255,.10)}
+.mbg{pointer-events:none}
 #world .ol{fill:none;stroke:#141510;stroke-width:1.4;vector-effect:non-scaling-stroke;pointer-events:none}
 #world .olme{fill:none;stroke:#2563c9;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
 #world .olsel{fill:none;stroke:#fff;stroke-width:2.5;vector-effect:non-scaling-stroke;pointer-events:none} #world .pvsel{fill:rgba(255,255,255,.08);stroke:#fff;stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none;filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 5px rgba(255,255,255,.6))}
@@ -1474,6 +1475,8 @@ function buildMap(){
     const Lz=[],Rz=[];sea.forEach((z,j)=>{const r=rg(z[3]);if(r[0]<2)Lz.push([NLAND+j,r]);if(r[1]>W-2)Rz.push([NLAND+j,r])});
     for(const[a,ra]of Lz)for(const[b,rb]of Rz){if(a===b)continue;const ov=Math.min(ra[3],rb[3])-Math.max(ra[2],rb[2]);if(ov>4&&!MAP.adj[a].includes(b)){MAP.adj[a].push(b);MAP.adj[b].push(a)}}}
   g+='<g id="gmap" class="gm">';
+  // the designers' picture of the map, under the provinces (provinces still held by their 1939 owner are see-through)
+  if(MAP.bg){const b=MAP.bg;g+=`<image class="mbg" href="${b.dir}z0.webp" width="${b.W*b.k}" height="${b.H*b.k}" preserveAspectRatio="none"/><g id="gbg"></g>`;BGT={}}
   g+='<defs>'+RORD.map(t=>`<symbol id="ri-${t}" viewBox="0 0 20 20">${ICO[t]}</symbol>`).join("")+'</defs><g id="gsea">';
   sea.forEach((z,j)=>{g+=`<path class="sea" fill="rgba(255,255,255,.04)" data-i="${NLAND+j}" d="${z[3]}"/>`});
   g+=`<path class="seab" d="${seaNet(sea)}"/>`;
@@ -1564,7 +1567,21 @@ let vb0=null,settleT=0;const OS=.25; // overscan on each side, matches #world CS
    a <use> copy is rebuilt by the browser at every change of what it copies, so it is kept out the rest of the time */
 function wrapUses(el,ref,x0,x1,id){const W=MAP.W;for(const[side,on,dx]of[["l",x0<0,-W],["r",x1>W,W]]){const k=id+side;let u=document.getElementById(k);
     if(on&&!u){u=document.createElementNS(NS,"use");u.id=k;u.setAttribute("class","wrapc");u.setAttribute("href","#"+ref);u.setAttribute("x",dx);el.appendChild(u)}else if(!on&&u)u.remove()}}
-function commit(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;vb0={...vb};if(!globalThis.ODY_SERVER)svg.style.setProperty("--sbo",vb.w>1300?".07":".16");if(MAP&&$("gmap"))wrapUses(svg,"gmap",vb.x-vb.w*OS,vb.x+vb.w*(1+OS),"wm");
+/* the designers' picture is cut in tiles: sharper tiles are fetched only for the part of the map on screen, and dropped when it leaves */
+let BGT={};
+function updBg(){const b=MAP?.bg,G=$("gbg");if(!b||!G||globalThis.ODY_SERVER)return;
+  const px=vb.w/(svg.getBoundingClientRect().width||1);   // map units per screen pixel
+  const lv=b.lv.filter(([z,s])=>s*b.k>=px*.55).pop();      // the coarsest level that is still sharp enough
+  const want=new Set();
+  if(lv&&px<b.k*2.2){const[z,s,lw,lh]=lv,u=b.T*s*b.k,W=MAP.W,nx=Math.ceil(lw/b.T),ny=Math.ceil(lh/b.T);
+    const y0=Math.max(0,Math.floor(vb.y/u)),y1=Math.min(ny-1,Math.floor((vb.y+vb.w*aspect().a)/u));
+    for(let X=Math.floor(vb.x/u);X<=Math.floor((vb.x+vb.w)/u);X++){const tx=((X%nx)+nx)%nx;for(let ty=y0;ty<=y1;ty++)want.add(z+"_"+tx+"_"+ty)}
+    for(const key of want)if(!BGT[key]){const[,tx,ty]=key.split("_").map(Number),w=Math.min(b.T,lw-tx*b.T),h=Math.min(b.T,lh-ty*b.T);
+      const im=document.createElementNS("http://www.w3.org/2000/svg","image");im.setAttribute("href",b.dir+"z"+key+".webp");
+      im.setAttribute("x",tx*u);im.setAttribute("y",ty*u);im.setAttribute("width",w*s*b.k+.4);im.setAttribute("height",h*s*b.k+.4);im.setAttribute("preserveAspectRatio","none");
+      im.setAttribute("class","mbg");G.appendChild(im);BGT[key]=im}}
+  for(const key in BGT)if(!want.has(key)){BGT[key].remove();delete BGT[key]}}
+function commit(){const{r,a}=aspect();if(!r.width)return;vb.h=vb.w*a;vb0={...vb};try{updBg()}catch(e){}if(!globalThis.ODY_SERVER)svg.style.setProperty("--sbo",vb.w>1300?".07":".16");if(MAP&&$("gmap"))wrapUses(svg,"gmap",vb.x-vb.w*OS,vb.x+vb.w*(1+OS),"wm");
   svg.setAttribute("viewBox",`${vb.x-vb.w*OS} ${vb.y-vb.h*OS} ${vb.w*(1+2*OS)} ${vb.h*(1+2*OS)}`);svg.style.transform="";
   const k=r.width/vb.w,z=k<0.9?1:k<3.2?2:3;if(svg.dataset.z!=z){svg.dataset.z=z;syncGM()}labels(k,z)}
 /* the map's display classes are copied onto #gmap, so that the copies of the map at the east-west edges (<use>) follow them */
@@ -1590,6 +1607,7 @@ function shade(hex,t){const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255]
 function fillOf(i,code,f){if(typeof OPTS!=="undefined"&&OPTS.lay==="ter"&&i<NLAND)return TERC[terr(i)];
   if(typeof OPTS!=="undefined"&&OPTS.lay==="mor"&&GS&&i<NLAND)return owner(i)===myCode()?morCol(morOf(i)):"#d9d4c6";
   if(typeof OPTS!=="undefined"&&OPTS.lay==="ali"&&GS&&i<NLAND){const me=myCode(),o=code;return!o?"#77777a":o===me?"#2f6fc0":allyOf(me,o)?"#3f8f3f":atWar(me,o)?"#b23a32":"#8b8b8f"}
+  if(MAP.bg&&i<NLAND&&code===PV[i]?.o&&(typeof OPTS==="undefined"||!OPTS.lay||OPTS.lay==="pol"))return"rgba(0,0,0,0)";   // the picture already shows it in this country's colour
   const c=MAP.countries[code].c;
   /* land a country holds outside its homeland keeps its colour but is lighter for a colony and darker when occupied
      (plain colours: striped fills are far too slow to draw on thousands of provinces) */
