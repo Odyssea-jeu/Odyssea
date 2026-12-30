@@ -189,6 +189,7 @@ html:root[data-map=v3]{--sea:#1c3a55;--seagrid:rgba(255,255,255,.10)}
    Only what changes during a game stays drawn: country borders (thin, so they melt into the picture's line), selection, your own border. */
 html[data-map=v3] #world .pv[fill="rgba(0,0,0,0)"],html[data-map=v3] #world .pv.big[fill="rgba(0,0,0,0)"]{stroke:none}   /* a conquered province covers the picture with its new colour, so it keeps its own lines */html[data-map=v3] #olcoast{display:none}
 /* the borders of the designers' map, laid over it as sharp lines of its own colour and width (they sit on the middle of its lines and grow with the zoom like the picture) */
+#world #grel{pointer-events:none}#world #grel image{mix-blend-mode:hard-light;opacity:.7}
 #world .edgp,#world .edgc{fill:none;stroke:#10171d;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}#world .edgp{stroke-width:.45}#world .edgc{stroke-width:1.2}#world.no-bdl .edgp{display:none}html[data-map=v3] #olland .ol{stroke-width:.9;stroke-opacity:.75} #world.no-bds .sea{stroke:none} #world.no-lk #glk,#world.no-lkl .lk-l,#world.no-lks .lk-s,#world.no-rs #gres{display:none}
 #world[data-z="1"] #glk,#world[data-z="1"] #gres,#world[data-z="2"] #gres{display:none}
 #world.join .pv.ai{fill-opacity:.35}
@@ -1547,8 +1548,12 @@ function buildMap(){
   for(const q of PV){if(q.sea)continue;const t=(q.res.find(r=>r[0]!=="d")||[])[0],P=SD.PROD,city=q.f&4,oil=t==="p"&&!city;
     const b=city?P.city:oil?P.oil:P.prov,dv=homeOf(q.o).includes(q.r)?(city?1:INDP[q.o]||1)*(INDX[q.o]||1):DEV;q.res=t?[[t,b.r/G],["d",b.d/G*dv]]:[["d",b.d/G*dv]];q.man=b.e/G*dv}
   /* Germany and Japan had the most industrialised homelands for their size (INDX); the vast, thinly settled Soviet provinces (not its cities) give less (INDP). Lands outside a nation's 1939 homeland (colonies, protectorates) were little developed: a third of the money and manpower. */
-  provinces.forEach((p,i)=>{g+=`<path class="pv${p[5]&4?" big":""}${countries[p[0]].p?"":" ai"}" data-i="${i}" fill="${fillOf(i,p[0],p[5])}" d="${p[6]}"/>`});
-  g+='</g><g id="gcan" fill="none">'+(MAP.canals||[]).map(([i,d])=>`<path class="canal" d="${d}"/>`).join("")+'</g>'+(MAP.bg&&MAP.edges?`<g id="gedge"><path class="edgp" d="${MAP.edges.p}"/><path class="edgc" d="${MAP.edges.c}"/></g>`:'')+'<g id="gol" fill="none" stroke="#141510"><g id="olcoast"></g><g id="olland"></g>';
+  provinces.forEach((p,i)=>{g+=`<path class="pv${p[5]&4?" big":""}${countries[p[0]].p?"":" ai"}" data-i="${i}"${MAP.bg?` id="pv${i}"`:""} fill="${fillOf(i,p[0],p[5])}" d="${p[6]}"/>`});
+  g+='</g>';
+  /* on the designers' map a conquered province covers their picture with its new colour: their relief (mountains, hills) is laid back over it,
+     only there (clipped to the conquered provinces), so the land keeps its shape whoever holds it */
+  if(MAP.bg)g+='<clipPath id="relclip"></clipPath><g id="grel"><image class="relief" clip-path="url(#relclip)" x="0" y="0" width="'+MAP.W+'" height="'+MAP.H+'" preserveAspectRatio="none"/></g>';
+  g+='<g id="gcan" fill="none">'+(MAP.canals||[]).map(([i,d])=>`<path class="canal" d="${d}"/>`).join("")+'</g>'+(MAP.bg&&MAP.edges?`<g id="gedge"><path class="edgp" d="${MAP.edges.p}"/><path class="edgc" d="${MAP.edges.c}"/></g>`:'')+'<g id="gol" fill="none" stroke="#141510"><g id="olcoast"></g><g id="olland"></g>';
   g+='</g>';
   if(MAP.mtn)g+=`<defs><pattern id="mtnp" width="5" height="3.4" patternUnits="userSpaceOnUse"><rect width="5" height="3.4" fill="#a1978a"/><path d="M.6 2.9L1.9 .9L3.2 2.9" fill="none" stroke="#6a6154" stroke-width=".4"/></pattern></defs><g id="gmtn"><path class="mtn" d="${MAP.mtn}"></path></g>`;
   g+='<g id="ghl" fill="none"></g><g id="gpts" fill="none">';
@@ -1566,7 +1571,8 @@ function buildMap(){
   {let css="";for(const sh of document.styleSheets){let R;try{R=sh.cssRules}catch(e){continue}for(const r of R){const t=r.selectorText;if(!t)continue;const P=t.split(",").map(x=>x.trim());
       if(P.every(x=>x.startsWith("#world ")&&!x.includes("#world *")))css+=P.map(x=>"#gmap "+x.slice(7)).join(",")+"{"+r.style.cssText+"}"}}
     const st=document.createElementNS(NS,"style");st.textContent=css;$("gmap").prepend(st)}
-  PATHS=[...svg.querySelectorAll("#gp path")];buildEdges();drawBorders();PBB=null;
+  PATHS=[...svg.querySelectorAll("#gp path")];buildEdges();
+  if(MAP.bg){relClip();RELOBS?.disconnect();RELOBS=new MutationObserver(()=>{if(!RELQ){RELQ=1;requestAnimationFrame(()=>{RELQ=0;relClip()})}});RELOBS.observe($("gp"),{attributes:true,attributeFilter:["fill"],subtree:true})}drawBorders();PBB=null;
   UN.clear();$("gun").innerHTML="";
   let cl="";for(const k in countries){const home=PV.filter(p=>p.o===k&&p.r===countries[k].n),set=home.length?home:PV.filter(p=>p.o===k);
     if(!set.length)continue;const x=set.reduce((a,p)=>a+p.x,0)/set.length,y=set.reduce((a,p)=>a+p.y,0)/set.length,fs=Math.max(5,Math.min(30,Math.sqrt(set.length)*4.2));
@@ -2994,6 +3000,11 @@ function proposeTrade(){const c=TR.with,me=myCode(),D=dipState();
   const sum=`${TR.gp.size+TR.rp.size?(TR.gp.size+" territoire(s) donnés, "+TR.rp.size+" reçus · "):""}valeur ${Math.round(theyGive).toLocaleString("fr-FR")} $ contre ${Math.round(theyGet).toLocaleString("fr-FR")} $`;
   dlog(`Échange accepté avec ${cn} : ${sum}.`);toast(`${cn} accepte l'échange.`);
   Object.assign(TR,{with:null,give:{},get:{},gp:new Set(),rp:new Set()});PRCM={};computeVis();saveGS();drawRbar();showPanel("diplo")}
+/* which provinces get the relief laid back over them: those whose colour now covers the picture */
+let RELOBS=null,RELQ=0;
+function relClip(){const c=$("relclip");if(!c)return;let h="";
+  if(typeof OPTS==="undefined"||!OPTS.lay||OPTS.lay==="pol")for(const p of PATHS){const f=p.getAttribute("fill");if(f&&f!=="rgba(0,0,0,0)")h+=`<use href="#${p.id}"/>`}
+  c.innerHTML=h;const im=document.querySelector("#grel image");if(h&&im&&!im.getAttribute("href"))im.setAttribute("href",MAP.bg.dir+"relief.webp")}   // loaded only once something is conquered
 function setOwner(i,code){if(code===PV[i].o)delete GS.owners[i];else GS.owners[i]=code;PATHS[i].setAttribute("fill",fillOf(i,code));PRCM={}}
 function drawPick(){const g=$("ghl");g.querySelectorAll(".pk").forEach(n=>n.remove());if(!state.pick)return;
   for(const[set,col]of[[TR.gp,"#c8372d"],[TR.rp,"#2f9a4a"]])for(const i of set){const p=document.createElementNS(NS,"path");p.setAttribute("class","pk");p.setAttribute("d",PATHS[i].getAttribute("d"));p.setAttribute("style",`fill:${col};fill-opacity:.45;stroke:${col};stroke-width:2.5;vector-effect:non-scaling-stroke;pointer-events:none`);g.appendChild(p)}}
