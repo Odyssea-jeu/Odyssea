@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- what the page may load: only this site, the game server (Supabase), Google Fonts and YouTube (music) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://bwfixzpgdaqlptrhivql.supabase.co wss://bwfixzpgdaqlptrhivql.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Odyssea — Le jeu</title>
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -981,8 +984,30 @@ svg.flag{overflow:hidden}
 .awgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}.awgrid .stile b.pos,.awres .pos{color:#2f7a35}.awgrid .stile b.neg,.awres .neg{color:#a5281f}
 .vac{border:1px solid var(--line);padding:10px 12px;margin:0 0 12px;display:grid;gap:6px}.vac p{margin:0;font-size:14px}.vac.on{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
 .awres{display:flex;flex-wrap:wrap;gap:4px 18px}
-:root[data-era=ww2] .shell{isolation:isolate}:root[data-era=ww2] .shell::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(20,19,16,.55) 0,rgba(20,19,16,.25) 30%,rgba(20,19,16,.45) 70%,rgba(20,19,16,.85) 100%),linear-gradient(90deg,rgba(20,19,16,.9) 0,rgba(20,19,16,.2) 28%,rgba(20,19,16,0) 60%),url(theme/ww2_bg.webp) center 12%/cover no-repeat}:root[data-era=antique] .shell{isolation:isolate}:root[data-era=antique] .shell::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(13,20,34,.55) 0,rgba(13,20,34,.2) 30%,rgba(13,20,34,.4) 70%,rgba(13,20,34,.85) 100%),linear-gradient(90deg,rgba(13,20,34,.85) 0,rgba(13,20,34,.15) 28%,rgba(13,20,34,0) 60%),url(theme/ant_bg.webp) center 30%/cover no-repeat}</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+:root[data-era=ww2] .shell{isolation:isolate}:root[data-era=ww2] .shell::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(20,19,16,.55) 0,rgba(20,19,16,.25) 30%,rgba(20,19,16,.45) 70%,rgba(20,19,16,.85) 100%),linear-gradient(90deg,rgba(20,19,16,.9) 0,rgba(20,19,16,.2) 28%,rgba(20,19,16,0) 60%),url(theme/ww2_bg.webp) center 12%/cover no-repeat}:root[data-era=antique] .shell{isolation:isolate}:root[data-era=antique] .shell::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(13,20,34,.55) 0,rgba(13,20,34,.2) 30%,rgba(13,20,34,.4) 70%,rgba(13,20,34,.85) 100%),linear-gradient(90deg,rgba(13,20,34,.85) 0,rgba(13,20,34,.15) 28%,rgba(13,20,34,0) 60%),url(theme/ant_bg.webp) center 30%/cover no-repeat}
+/* HORS JEU (lobby, wiki, forum, classement…) — textures PBR : cuir, laiton brossé, parchemin et acier peint, éclairés d'en haut à gauche.
+   Les images sont grises : chaque thème les teinte avec ses propres couleurs (--navy2, --side, --sheet, --gold), donc elles vont à tous les thèmes.
+   Images fabriquées par odyssea-server/pbr_textures_gris.py */
+:root:not([data-tab=map]) .top,:root:not([data-tab=map]) .side{--pt:url(img/pbr/leather_g.webp) 0 0/320px;--pm:soft-light;--pb:var(--navy2);--pl:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.28))}
+:root:not([data-tab=map]) .side{--pb:var(--side)}
+:root:not([data-tab=map]) .sheet,:root:not([data-tab=map]) .record,:root:not([data-tab=map]) .rkbar button{--pt:url(img/pbr/parchment_g.webp) 0 0/420px;--pm:soft-light;--pb:var(--sheet);--pl:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.22),rgba(0,0,0,0) 60%)}
+:root:not([data-tab=map]) .stat,:root:not([data-tab=map]) button.p,:root:not([data-tab=map]) .rkbar button.on,:root:not([data-tab=map]) main .sheet>h3:first-child,:root:not([data-tab=map]) .tabs button.on{--pt:url(img/pbr/steel_g.webp) 0 0/300px;--pm:soft-light;--pb:var(--navy2);--pl:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%,rgba(0,0,0,.30))}
+:root:not([data-tab=map]) .top,:root:not([data-tab=map]) .side,:root:not([data-tab=map]) .sheet,:root:not([data-tab=map]) .record,:root:not([data-tab=map]) .rkbar button,:root:not([data-tab=map]) .stat,:root:not([data-tab=map]) button.p,:root:not([data-tab=map]) .rkbar button.on,:root:not([data-tab=map]) main .sheet>h3:first-child,:root:not([data-tab=map]) .tabs button.on{background:var(--pl) padding-box,var(--pt) padding-box,linear-gradient(var(--pb),var(--pb)) padding-box,url(img/pbr/brass_g.webp) 0 0/300px border-box,linear-gradient(var(--gold),var(--gold)) border-box!important;
+  background-blend-mode:normal,var(--pm),normal,overlay,normal!important;border-color:transparent!important;border-style:solid!important;border-image:none!important}
+:root:not([data-tab=map]) .top{border-width:0 0 5px 0!important;box-shadow:0 6px 10px -4px rgba(0,0,0,.55)}
+:root:not([data-tab=map]) .side{border-width:0 5px 0 0!important;box-shadow:6px 0 10px -6px rgba(0,0,0,.55)}
+@media (max-width:900px){:root:not([data-tab=map]) .side{border-width:0 0 5px 0!important}}
+:root:not([data-tab=map]) .sheet,:root:not([data-tab=map]) .record{border-width:4px!important;box-shadow:inset 0 0 26px rgba(90,60,20,.30),inset 0 0 3px rgba(60,40,10,.35),0 8px 16px -6px rgba(0,0,0,.6)!important}
+:root:not([data-tab=map]) .stat{border-width:4px!important;box-shadow:inset 1px 1px 0 rgba(255,255,255,.18),inset -2px -2px 0 rgba(0,0,0,.35),0 8px 14px -6px rgba(0,0,0,.6)!important}
+:root:not([data-tab=map]) button.p{border-width:3px!important;box-shadow:inset 1px 1px 0 rgba(255,255,255,.2),inset -2px -2px 0 rgba(0,0,0,.4),0 6px 12px -4px rgba(0,0,0,.6)!important;text-shadow:0 1px 0 #000}
+:root:not([data-tab=map]) .rkbar button{border-width:1.5px!important;box-shadow:inset 1px 1px 0 rgba(255,255,255,.5),inset -1px -1px 0 rgba(90,60,20,.3)}
+:root:not([data-tab=map]) .tabs button.on{border-width:0 0 3px 0!important}
+:root:not([data-tab=map]) main .sheet>h3:first-child{border-width:0!important;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+:root:not([data-tab=map]) .stat b,:root:not([data-tab=map]) .stat svg,:root:not([data-tab=map]) .tabs button.on,:root:not([data-tab=map]) .rkbar button.on{color:var(--gold2)!important}
+:root:not([data-tab=map]) .stat svg,:root:not([data-tab=map]) .tabs svg{filter:drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 rgba(255,240,200,.25))}
+:root:not([data-tab=map]) .banner2{text-shadow:0 1px 0 #000}
+</style>
+<script src="lib/supabase-2.121.0.js"></script>
 <script data-boot="era">try{document.documentElement.dataset.era=localStorage.getItem("ody-era")||"antique"}catch(e){document.documentElement.dataset.era="antique"}</script>
 </head>
 <body>
@@ -3924,6 +3949,7 @@ function render(){
   const inMap=state.tab==="map";
   $("view").classList.toggle("hide",inMap);$("mapView").classList.toggle("hide",!inMap);$("app").classList.toggle("full",inMap);
   for(const b of document.querySelectorAll(".side [data-side]"))b.classList.toggle("on",b.dataset.side===state.tab);
+  document.documentElement.dataset.tab=inMap?"map":state.tab;   // lets the CSS dress one page differently (the lobby has its own textures)
   for(const b of document.querySelectorAll(".tabs button,.side [data-tab]")){const a=b.dataset.tab===(inMap?"games":state.tab);b.classList.toggle("on",a);b.setAttribute("aria-selected",a)}
   if(!SOC.started){SOC.started=1;socStart()}if(!LOB.started){LOB.started=1;lobStart()}badges();
   if(!inMap){const T=state.tab;$("view").innerHTML=T==="home"?home():T==="wiki"?wiki():T==="profile"?profile():T==="rank"?rankHTML():T==="ally"?allyHTML():T==="msg"?msgHTML():T==="forum"?forumHTML():T==="archives"?archivesHTML():T==="reseau"?reseauHTML():T==="ppage"&&PPG.p?ppageHTML(PPG.p):T==="ppage"?home():games();
