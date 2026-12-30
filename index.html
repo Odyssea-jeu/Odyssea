@@ -6,6 +6,8 @@
 <!-- what the page may load: only this site, the game server (Supabase), Google Fonts and YouTube (music) -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://bwfixzpgdaqlptrhivql.supabase.co wss://bwfixzpgdaqlptrhivql.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="copyright" content="© 2026 Odyssea – tous droits réservés">
+<!-- © 2026 Odyssea. Tous droits réservés. Code, cartes, images et textes : reproduction, copie ou réutilisation interdites sans accord écrit. Voir LICENSE. -->
 <title>Odyssea — Le jeu</title>
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1155,6 +1157,9 @@ svg.flag{overflow:hidden}
 /* ---------- Online: the game runs on the server (Supabase). Without the library (or on the server itself) it runs on this device. */
 const SBURL="https://bwfixzpgdaqlptrhivql.supabase.co",SBKEY="sb_publishable_PlBqYhuM9cWXEfm54u3RyA_tWbn47M4";
 const ONLINE=!globalThis.ODY_SERVER&&!!globalThis.supabase?.createClient;
+/* on the real site the game is online only: if the server's library did not load (blocked, cut network), nobody gets the local test mode,
+   whose accounts live in the visitor's own browser and could be shown off as "someone else's account" */
+const PUBLIC_SITE=typeof location!=="undefined"&&/(^|\.)github\.io$/.test(location.hostname);
 const SB=ONLINE?globalThis.supabase.createClient(SBURL,SBKEY):null;
 let PROF=[],PROF0={},GROWS=[],KICKS=[],GPL=[];   // profiles of all players, games and their players, exclusions (from the server)
 /* ---------- Game data from the staff's spreadsheet (units, costs per level, research, buildings, terrain,
@@ -1164,8 +1169,7 @@ const SD={"U":{"mil":{"hp":60.0,"sp":20.0,"rg":null,"ar":null,"at":{"n":4.0,"l":
 /* ---------- Accounts. Until the online server exists they live on this device (localStorage). Codes are kept
    only as a salted SHA-256 hash, never in clear. Pseudos and e-mail addresses are unique (case ignored).
    New accounts are "Membre"; only the principal administrator names administrators and moderators. ---------- */
-const SEED=[{pseudo:"Xbattle",email:"",salt:"odyssea-seed-1",hash:"e70ff78ed3dde23b58c501917aebb7ae50af96aec256d0a57bd48cb4f3a2a112",role:"Administrateur principal",depuis:"2024"},
-  {pseudo:"Perls",email:"",salt:"odyssea-seed-2",hash:"93b4d6ed91cf154d6e78a48ebfce60f1e66d3a311c162faca75c88da3e85ac1b",role:"Membre",depuis:"2026",cree:Date.UTC(2026,11,11,21,40)}];
+const SEED=[];   // no built-in accounts: the public page must never carry a password or its fingerprint (offline mode: create an account)
 const ROLES=["Membre","Modérateur","Administrateur"];
 function accounts(){if(ONLINE)return PROF;let A=null;try{A=JSON.parse(localStorage.getItem("ody-accounts")||"null")}catch(e){}if(!Array.isArray(A)){A=SEED.map(a=>({...a}));saveAccounts(A)}
   else{const add=SEED.filter(x=>!A.some(a=>a.pseudo.toLowerCase()===x.pseudo.toLowerCase()));if(add.length){A.push(...add.map(a=>({...a})));saveAccounts(A)}}   // accounts added later by the principal administrator
@@ -1174,6 +1178,7 @@ function saveAccounts(A){if(ONLINE){profSync(A);return}try{localStorage.setItem(
 const accOf=p=>accounts().find(a=>a.pseudo===p)||null;
 const findAcc=k=>{k=k.trim().toLowerCase();return k?accounts().find(a=>a.pseudo.toLowerCase()===k||!!a.email&&a.email.toLowerCase()===k)||null:null};
 async function hashCode(code,salt){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+code));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const PWTYPED={};   // game id -> password typed for it (sent to the server when joining)
 const newSalt=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");
 async function checkCode(a,code){return a.hash?a.hash===await hashCode(code,a.salt):a.code===code}
 async function setCode(pseudo,code){const A=accounts(),a=A.find(x=>x.pseudo===pseudo);if(!a)return null;a.salt=newSalt();a.hash=await hashCode(code,a.salt);delete a.code;saveAccounts(A);return a}
@@ -2569,7 +2574,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d?.dataset?.pcont==nu
 function pickCountry(c){state.sel=c;state.selProv=null;highlight(c,"olsel");renderCard();showPanel("pick");$("panel").scrollTop=0;focus(c)}
 function confirmPick(code){const g=curGame();
   ask(`Jouer ${COUNTRY_NAME(code)} ?`,`Tu rejoins « ${g.nom} » à la tête de ${COUNTRY_NAME(code)}. Tu choisiras ensuite ta doctrine.`,"Confirmer",()=>setTimeout(()=>pickDoctrine(code,async doc=>{
-    if(ONLINE){toast("Inscription dans la partie…");try{await call("join",{game:g.id,pays:code,doc})}catch(e){toast(e.message);await refreshGames();showPanel("pick");return}
+    if(ONLINE){toast("Inscription dans la partie…");try{await call("join",{game:g.id,pays:code,doc,pw:PWTYPED[g.id]||""})}catch(e){if(/MOT_DE_PASSE/.test(e.message)){UNLOCKED.delete(g.id);delete PWTYPED[g.id];toast("Mot de passe incorrect.");await refreshGames();return}toast(e.message);await refreshGames();showPanel("pick");return}
       await refreshGames();state.joined[g.id]=code;state.mode="play";save();state.selProv=null;enterGameUI();toast(`Bienvenue au commandement de ${COUNTRY_NAME(code)} (${doc}) ! Place tes armées, puis termine la préparation.`);return}
     try{localStorage.removeItem("ody-gs-"+state.user.pseudo+"-"+g.id)}catch(e){}
     state.joined[g.id]=code;state.mode="play";save();ach("recrue",1,g.id);state.selProv=null;enterGameUI();toast(`Bienvenue au commandement de ${COUNTRY_NAME(code)} (${doc}) ! Place tes armées, puis termine la préparation.`)}),0))}
@@ -4651,11 +4656,13 @@ $("lform").addEventListener("submit",async e=>{e.preventDefault();
     $("lerr").textContent="Connexion…";const{error}=await SB.auth.signInWithPassword({email:em,password:c});
     if(error){$("lerr").textContent=/confirm/i.test(error.message)?"Confirme d'abord ton adresse e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.";$("code").value="";$("code").focus();return}
     $("lerr").textContent="";if(!(await netBoot())){$("lerr").textContent="Compte introuvable sur le serveur.";return}enter(state.user);return}
+  if(PUBLIC_SITE){$("lerr").textContent="Le serveur du jeu est injoignable. Vérifie ta connexion, désactive le bloqueur de pub pour ce site, puis recharge la page.";return}
   const u=findAcc($("pseudo").value),c=$("code").value;
   if(!u||!(await checkCode(u,c))){$("lerr").textContent="Pseudo, e-mail ou code incorrect.";$("code").value="";$("code").focus();return}
   if(!u.hash)await setCode(u.pseudo,c);   // old accounts: the code is hashed at first login
   enter(accOf(u.pseudo))});
 $("rform").addEventListener("submit",async e=>{e.preventDefault();const err=m=>{$("rerr").textContent=m};
+  if(PUBLIC_SITE&&!ONLINE)return err("Le serveur du jeu est injoignable. Vérifie ta connexion, désactive le bloqueur de pub pour ce site, puis recharge la page.");
   const em=$("remail").value.trim(),ps=$("rpseudo").value.trim(),c=$("rcode").value,c2=$("rcode2").value,A=accounts();
   if(!EMAILRE.test(em))return err("Adresse e-mail invalide.");
   if(!PSEUDORE.test(ps))return err("Pseudo invalide : 3 à 20 caractères, lettres, chiffres, - et _ seulement.");
@@ -4874,7 +4881,10 @@ $("view").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   if(a==="logout"){$("logout").click();return}
   if(a==="cancel"){CREATE=false;render();return}
   if(a==="pwno"){PWFOR=null;render();return}
-  if(a==="pwok"){const g=GAMES.find(x=>x.id===id),v=$("gpw")?.value||"";hashCode(v,g.pw.salt).then(h=>{if(h!==g.pw.hash){toast("Mot de passe incorrect.");$("gpw").value="";$("gpw").focus();return}
+  if(a==="pwok"){const g=GAMES.find(x=>x.id===id),v=$("gpw")?.value||"";
+    // online, the server keeps the password and checks it when you join: the page only remembers what you typed
+    if(ONLINE||!g.pw.hash){PWTYPED[id]=v;UNLOCKED.add(id);const m=PWFOR.mode;PWFOR=null;openMap(id,m);return}
+    hashCode(v,g.pw.salt).then(h=>{if(h!==g.pw.hash){toast("Mot de passe incorrect.");$("gpw").value="";$("gpw").focus();return}
       UNLOCKED.add(id);const m=PWFOR.mode;PWFOR=null;openMap(id,m)});return}
   if((a==="join"||a==="view")&&needPw(GAMES.find(x=>x.id===id))&&!(a==="view"&&state.joined[id])){if(a==="join"&&isKicked(id,state.user.pseudo)){toast("Tu as été exclu de cette partie par le MJ.");return}PWFOR={id,mode:a==="join"?"join":"view"};render();setTimeout(()=>$("gpw")?.focus(),0);return}
   if(a==="join"){if(isKicked(id,state.user.pseudo)){toast("Tu as été exclu de cette partie par le MJ.");return}return openMap(id,"join")}
