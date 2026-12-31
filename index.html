@@ -433,6 +433,9 @@ body.setupc #rlist{display:none}
 .card.big{width:min(560px,calc(100% - 24px))}
 .chead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.chead h3{margin:0}.chead .x{flex:none}
 .ctabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:4px}.ctabs button[data-t=""]{font-size:15px}.ctabs button{min-height:48px;font-size:17px;font-weight:700}.ctabs button.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.clm{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:8px;border-radius:8px;background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.12)}
+.clm b{font-size:16px}.clm .ctag{margin-left:auto;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.ctag.cur{background:#2e6f3f;color:#eafff0}.ctag.core{background:#9a7b2a;color:#fff4d6}.ctag.occ{background:#8a3a32;color:#ffe6e2}
 .card{position:absolute;z-index:3;left:66px;bottom:12px;width:min(360px,calc(100% - 24px));background:var(--sheet);border:2px solid var(--ink);border-radius:4px;padding:16px;box-shadow:6px 6px 0 rgba(0,0,0,.25);display:grid;gap:10px}
 .card h3{font-size:26px}
 .card .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -522,6 +525,9 @@ main>.note,main>p.mut,.head .mut{color:#cdbd98}
 .gtog:hover,.lbtns button:hover,.zoom button:hover{background:var(--navy3);border-color:var(--gold2)}
 .gtog[aria-expanded="true"],.lbtns button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
 .card,.panel,.menu,.pickbar,.dlg,.chooser{border:1px solid var(--gold);border-radius:2px;outline:1px solid rgba(var(--goldrgb),.45);outline-offset:-5px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+/* in-game province/army card: same PBR dressing as the lobby (parchment texture + brass frame), tinted by the theme so text stays readable */
+:root[data-tab=map] .card{background:radial-gradient(ellipse at 30% 18%,rgba(255,255,255,.18),rgba(0,0,0,0) 60%) padding-box,url(img/pbr/parchment_g.webp) 0 0/420px padding-box,linear-gradient(var(--sheet),var(--sheet)) padding-box,url(img/pbr/brass_g.webp) 0 0/300px border-box,linear-gradient(var(--gold),var(--gold)) border-box!important;background-blend-mode:normal,soft-light,normal,overlay,normal!important;border:4px solid transparent!important;outline:none!important;box-shadow:inset 0 0 26px rgba(90,60,20,.22),0 12px 26px -6px rgba(0,0,0,.6)!important}
+:root[data-tab=map] .card .ctabs button.on,:root[data-tab=map] .card .cbig button{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%,rgba(0,0,0,.3)) padding-box,url(img/pbr/steel_g.webp) 0 0/300px padding-box,linear-gradient(var(--navy2),var(--navy2)) padding-box,url(img/pbr/brass_g.webp) 0 0/300px border-box,linear-gradient(var(--gold),var(--gold)) border-box!important;background-blend-mode:normal,soft-light,normal,overlay,normal!important;border:2px solid transparent!important;color:var(--hi)!important}
 .card{left:auto;right:12px;bottom:12px;max-height:max(calc(100% - 232px),45%)}
 @media(max-width:700px){.card{right:12px;left:12px;width:auto;max-height:52%}}
 .legend{right:auto;left:66px;border-color:var(--gold);border-radius:2px}
@@ -3341,6 +3347,12 @@ const natOf0=(i,c)=>i<NLAND&&(GS?.custom?.[c]?(GS.custom[c].nat||[]).includes(i)
 const tstat=(i,c)=>natOf(i,c)?"nat":GS?.col?.[i]===c||PV[i].o===c&&!GS?.natb?.[i]?.includes(c)?"col":"occ";
 const tmult=(i,c)=>({nat:CORE,col:COL,occ:MODS(c).occ?1+MODS(c).occ:OCC})[tstat(i,c)];
 const TSN={nat:"National",col:"Colonie (−25 % de ressources)",occ:"Occupé (−50 % de ressources)"};
+// which countries can hold this land as national territory: their own 1939 home, a national group (Spain, China) or an MJ-added core
+function natClaimants(i){if(i>=NLAND)return[];const out=[];for(const c in MAP.countries)if(natOf0(i,c))out.push(c);const o=owner(i);out.sort((a,b)=>(b===o)-(a===o)||COUNTRY_NAME(a).localeCompare(COUNTRY_NAME(b)));return out}
+function natView(p,xb){const o=owner(p.i),L=natClaimants(p.i);
+  const rows=L.length?L.map(c=>`<div class="clm">${flagH(c)}<b>${esc(COUNTRY_NAME(c))}</b><span class="ctag ${c===o?"cur":"core"}">${c===o?"Propriétaire":"Revendique"}</span></div>`).join(""):`<p class="mut" style="margin:0">Aucun pays ne considère ce territoire comme national. C'est une terre coloniale : qui le prend le tient en territoire occupé.</p>`;
+  const occ=o&&L.length&&!L.includes(o)?`<div class="clm">${flagH(o)}<b>${esc(COUNTRY_NAME(o))}</b><span class="ctag occ">Occupant</span></div>`:"";
+  return `<div class="chead"><h3>${flagH(o)}${esc(p.n)}</h3>${xb}</div><div class="ctabs" role="tablist"><button data-c="ctab" data-t="" aria-label="Retour aux informations">← Infos</button><button class="on" role="tab" aria-selected="true">National</button></div><p class="sect">Pays pouvant le revendiquer</p>${rows}${occ}<p class="mut" style="margin:10px 0 0;font-size:13px">Ces pays développent ce territoire à 100 % quand ils le tiennent (territoire national). Les autres le tiennent en colonie (−25 %) ou en territoire occupé (−50 %).</p>`}
 /* Economy: industries add 25 % per level and burn coal; without coal they lose 10 % of base output.
    Oil is only used for unit upkeep. */
 const MAN=i=>PV[i].man||0;     // manpower per game day
@@ -3779,10 +3791,11 @@ function renderCard(){selOutline();if(!globalThis.ODY_SERVER)$("world")?.style.s
     let mor="";if(GS&&code===me){const m=morOf(p.i),{t,why}=morTarget(p.i),dm=dmgOf(p.i);
       body+=`<dt>Moral</dt><dd>${Math.round(m*100)} %${Math.abs(t-m)>.01?` · tend vers ${Math.round(t*100)} %`:""} · production ×${MOR_P(m).toFixed(2).replace(".",",")}</dd><dt>Bâtiments</dt><dd>${dm>.005?`endommagés à ${Math.round(dm*100)} % · effets réduits d'autant`:"en bon état"}</dd>`;
       mor=`<details class="brd" data-dk="mor"${dOpen("mor",false)?" open":""}><summary>Pourquoi ce moral ?</summary><ul class="blds">${why.length?why.map(([n,v])=>`<li><span>${n}</span><span>${Math.round(v*100)} %</span></li>`).join(""):`<li><span>Rien ne pèse sur le moral.</span></li>`}</ul><p class="mut" style="margin:4px 0;font-size:13px">Le moral se rapproche de sa cible de 10 points par jour. Sous 35 %, les bâtiments se dégradent ; au-dessus de 50 %, ils sont réparés. Les combats abîment les bâtiments, d'autant plus que le moral est bas. Un territoire ne change jamais de camp à cause du moral.</p></details>`}
-    body+=`</dl>${mor}<p class="sect">Production par jour réel (24 h)${tstat(p.i,code)!=="nat"?` (${tstat(p.i,code)==="col"?"colonie : −25 %":"territoire occupé : −50 %"})`:""}</p>${resList(p,tmult(p.i,code)*(GS&&code===me?MOR_P(morOf(p.i)):1),code===me?indMult(p.i):1,code===me?manMult(p.i):1)}${GS&&code===me&&state.mode==="play"?`<div class="cbig"><button data-c="ctab" data-t="bld">Bâtiments</button>${p.f&4?`<button data-c="ctab" data-t="unit">Recrutement</button>`:`<button disabled title="Seules les villes recrutent">Recrutement</button>`}</div>`:""}`}
+    body+=`</dl>${mor}<p class="sect">Production par jour réel (24 h)${tstat(p.i,code)!=="nat"?` (${tstat(p.i,code)==="col"?"colonie : −25 %":"territoire occupé : −50 %"})`:""}</p>${resList(p,tmult(p.i,code)*(GS&&code===me?MOR_P(morOf(p.i)):1),code===me?indMult(p.i):1,code===me?manMult(p.i):1)}<div class="cbig">${GS&&code===me&&state.mode==="play"?`<button data-c="ctab" data-t="bld">Bâtiments</button>${p.f&4?`<button data-c="ctab" data-t="unit">Recrutement</button>`:`<button disabled title="Seules les villes recrutent">Recrutement</button>`}`:""}<button data-c="ctab" data-t="nat">National</button></div>`}
   if(GS&&code&&(state.mode==="mj"||state.mode==="play"&&code!==me&&(VIS.has(p.i)||shares(code))))body+=bldView(p);
   else if(GS&&code&&state.mode==="play"&&code!==me)body+=`<p class="sect">Bâtiments</p><p class="mut" style="margin:0;font-size:14px">Inconnus : approche une unité de cette province, ou obtiens l'accès à la carte de ${esc(COUNTRY_NAME(code))}.</p>`;
-  if(GS&&code===me&&state.mode==="play"&&state.ctab){const t=state.ctab==="unit"&&p.f&4?"unit":"bld";
+  if(state.ctab==="nat"&&p.i<NLAND&&state.mode!=="join"){body=natView(p,xb);}
+  else if(GS&&code===me&&state.mode==="play"&&state.ctab){const t=state.ctab==="unit"&&p.f&4?"unit":"bld";
     body=`<div class="chead"><h3>${flagH(code)}${esc(p.n)}</h3>${xb}</div><div class="ctabs" role="tablist"><button data-c="ctab" data-t="" aria-label="Retour aux informations">← Infos</button><button role="tab" aria-selected="${t==="bld"}" data-c="ctab" data-t="bld" class="${t==="bld"?"on":""}">Bâtiments</button>${p.f&4?`<button role="tab" aria-selected="${t==="unit"}" data-c="ctab" data-t="unit" class="${t==="unit"?"on":""}">Recrutement</button>`:""}</div>${t==="unit"?recruitList(p):buildList(p)}`}
   c.innerHTML=body;c.classList.remove("hide")}
 $("card").addEventListener("pointerdown",()=>{cardBusy=Date.now()});
