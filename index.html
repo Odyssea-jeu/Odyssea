@@ -295,6 +295,15 @@ table.st td{padding:5px 4px;border-bottom:1px dashed var(--line,#bbb)}table.st t
 .acc select{font:600 14px var(--fb);min-height:32px;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink);padding:0 6px}
 .rbar{align-items:center;display:flex;gap:6px 14px;flex-wrap:wrap;padding:6px max(2vw,12px);background:var(--bg2);border-bottom:1.5px solid var(--line);font-variant-numeric:tabular-nums}
 .ri{display:inline-flex;align-items:center;gap:5px;font-weight:700;white-space:nowrap}
+.rid{display:inline-flex;align-items:center;gap:8px;padding-right:14px;margin-right:2px;border-right:1px solid rgba(var(--goldrgb),.5)}
+.rid .ridav{width:34px;height:34px;flex:0 0 auto;border:1px solid var(--gold);border-radius:4px;overflow:hidden;display:inline-flex;background:var(--navy4)}
+.rid .ridav svg,.rid .ridav img{width:100%;height:100%;object-fit:cover;display:block}
+.ridtxt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.ridp{font-weight:700;font-size:13px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ridc{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:12px;color:#d7c7a0;white-space:nowrap}
+.ridc .flag{width:20px;height:13px;border-width:1px;flex:none}
+#clock{font-size:15px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+@media(max-width:600px){#rbar{position:relative}#clock{position:absolute;top:10px;right:12px;font-size:13px}.rid{padding-right:10px}.rid .ridav{width:28px;height:28px}.ridp{max-width:92px;font-size:12px}.ridc{font-size:11px}.ridc .flag{width:17px;height:11px}}
 .ri small{font-weight:600;color:var(--ok);font-size:13px}
 .ri small.neg,.ri.low{color:var(--red)}
 .ri svg,.rl svg{width:18px;height:18px;flex:none}
@@ -932,7 +941,7 @@ svg.flag{overflow:hidden}
 :root[data-era=antique] .rbar .rbtn+.rbtn,:root[data-era=ww2] .rbar .rbtn+.rbtn{margin-left:8px}
 :root[data-era=antique] .rbar .rbtn+.rbtn::before,:root[data-era=ww2] .rbar .rbtn+.rbtn::before{display:none}
 :root[data-era=antique] .rbar .rbtn svg,:root[data-era=ww2] .rbar .rbtn svg{width:22px;height:22px;color:var(--gold2)}
-:root[data-era=antique] #clock,:root[data-era=ww2] #clock{font:600 19px var(--fh);color:var(--hi)}
+:root[data-era=antique] #clock,:root[data-era=ww2] #clock{font:600 14px var(--fh);color:var(--hi);letter-spacing:.3px}
 :root[data-era=antique] .lbtns,:root[data-era=ww2] .lbtns{gap:6px;padding:6px;border:1px solid rgba(var(--goldrgb),.5);box-shadow:0 6px 18px rgba(0,0,0,.45)}
 :root[data-era=antique] .lbtns button,:root[data-era=antique] .zoom button,:root[data-era=ww2] .lbtns button,:root[data-era=ww2] .zoom button{width:46px;height:46px;min-height:46px;border:1px solid rgba(var(--goldrgb),.7);box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 14px rgba(0,0,0,.4)}
 :root[data-era=antique] .lbtns svg,:root[data-era=ww2] .lbtns svg{width:24px;height:24px}
@@ -1122,8 +1131,8 @@ svg.flag{overflow:hidden}
       <button class="g" id="btnBack">Retour au Lobby</button>
       <button id="btnMine" class="hide">Mon pays</button>
     </div>
-    <svg id="flagdefs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"></svg><div class="rbar rs2 hide" id="rbar"><span id="rlist" class="rl" style="gap:6px 14px"></span><span style="flex:1"></span><span class="ri" id="clock"></span>
-      <label class="acc" for="acc" id="accl">Vitesse de test<select id="acc"><option value="1">×1 (normal)</option><option value="10">×10</option><option value="100">×100</option><option value="1000">×1000</option></select></label></div>
+    <svg id="flagdefs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"></svg><div class="rbar rs2 hide" id="rbar"><span id="rid" class="rid"></span><span id="rlist" class="rl" style="gap:6px 14px"></span><span style="flex:1"></span><span class="ri" id="clock"></span>
+      </div>
     <div class="stage" id="stage">
       <svg id="world" data-z="1" aria-label="Carte du monde au 1er janvier 1939"></svg>
       <svg id="ov" aria-hidden="true"><g id="ovw"><g id="groute"></g><g id="gfx"></g><g id="gx"></g><g id="gun"></g></g></svg>
@@ -3456,6 +3465,7 @@ function reqBadge(){const me=myCode(),n=GS&&me&&state.mode==="play"?(GS.req||[])
 function drawRbar(){setupBar();reqBadge();const me=myCode();if(!me||!GS||state.mode==="mj"){$("rbar").classList.add("hide");return}const P=production(me),t=GS.t||0;
   $("rlist").innerHTML=RORD.map(k=>{const u=P.use[k]||0,net=P.pr[k]-u,empty=GS.stock[k]<=0&&u>0;
     return`<button type="button" class="ri rbtn${empty?" low":""}${RPOP.k===k?" on":""}" data-res="${k}" aria-expanded="${RPOP.k===k}" aria-label="${RES[k].n==="$"?"Argent":RES[k].n} : ${Math.floor(GS.stock[k]).toLocaleString("fr-FR")}, ${net<0?"moins":"plus"} ${phk(Math.abs(net))} par jour. Voir le détail" title="${RES[k].n==="$"?"Argent":RES[k].n} : clique pour le détail">${ico(k)}${Math.floor(GS.stock[k]).toLocaleString("fr-FR")}<small class="${net<0?"neg":""}">${net<0?"−"+phk(-net):"+"+phk(net)}/j</small></button>`}).join("");if(RPOP.k)resPop(RPOP.k,true);
+  $("rid").innerHTML=`<span class="ridav">${avatarHTML(accOf(state.user?.pseudo)?.avatar)}</span><span class="ridtxt"><b class="ridp">${esc(state.user?.pseudo||"")}</b><span class="ridc">${flagH(me)}${esc(COUNTRY_NAME(me))}</span></span>`;
   $("clock").textContent=`Jour ${Math.floor(t/24)+1} · ${String(Math.floor(t%24)).padStart(2,"0")} h`;
   $("rbar").classList.remove("hide")}
 /* Ships are repaired only in a port of their country (a city with a naval yard or a province with a port) or in a sea
@@ -3851,7 +3861,7 @@ function nearestNode(u){let b=u.p,bd=Math.hypot(PV[b].x-u.x,PV[b].y-u.y);for(con
 
 async function openMap(id,mode){
   {const want=ONLINE?(GAMES.find(x=>x.id===id)?.mapv||"v1"):(GAMES.find(x=>x.id===id)?.mapv||MAPW);
-   if(want!==MAPW&&!globalThis.ODY_SERVER){state.tab="map";state.game=id;state.mode=mode;save();$("loading").classList.remove("hide");if(switchMap(want))return;return}}if(GAMES.find(x=>x.id===id)?.statut==="done"&&mode!=="view")mode="view";if((!isAdmin(state.user)||ONLINE)&&ACC!==1){ACC=1;$("acc").value="1";try{localStorage.setItem("ody-acc",1)}catch(e){}}$("accl").classList.toggle("hide",!isAdmin(state.user)||ONLINE);state.game=id;state.mode=mode;state.sel=null;state.selProv=null;state.selU=null;state.tab="map";save();render();
+   if(want!==MAPW&&!globalThis.ODY_SERVER){state.tab="map";state.game=id;state.mode=mode;save();$("loading").classList.remove("hide");if(switchMap(want))return;return}}if(GAMES.find(x=>x.id===id)?.statut==="done"&&mode!=="view")mode="view";if((!isAdmin(state.user)||ONLINE)&&ACC!==1){ACC=1;$("acc")&&($("acc").value="1");try{localStorage.setItem("ody-acc",1)}catch(e){}}$("accl")?.classList.toggle("hide",!isAdmin(state.user)||ONLINE);state.game=id;state.mode=mode;state.sel=null;state.selProv=null;state.selU=null;state.tab="map";save();render();
   $("loading").classList.remove("hide");
   try{await loadMap()}catch(e){$("loading").innerHTML='<div>La carte n\'a pas pu être chargée. <button id="retry">Réessayer</button></div>';$("retry").onclick=()=>openMap(id,mode);return}
   $("loading").classList.add("hide");enterGameUI()}
@@ -3971,7 +3981,7 @@ $("panel").addEventListener("click",e=>{
     if(at<=GS.t){toast("Cette heure est déjà passée : choisis un moment à venir.");return}
     WP.with=null;act("plan",c,at);return keepOpen(c)}});
 $("btnBack").onclick=()=>{if(ONLINE)netClose();stopLoop();saveGS();GS=null;installCustom();state.tab="games";state.game=null;state.mode=null;save();render();if(ONLINE)refreshGames().then(render)};
-$("acc").value=String(ACC);$("acc").onchange=e=>{if(!isAdmin(state.user)){e.target.value="1";ACC=1;return}ACC=+e.target.value;try{localStorage.setItem("ody-acc",ACC)}catch(err){}if(state.selU)renderCard();toast(ACC>1?`Temps accéléré ×${ACC} pour tester.`:"Vitesse normale : 1 heure de jeu = 30 minutes.")};
+const _ac=$("acc");if(_ac)_ac.value=String(ACC);if(_ac)_ac.onchange=e=>{if(!isAdmin(state.user)){e.target.value="1";ACC=1;return}ACC=+e.target.value;try{localStorage.setItem("ody-acc",ACC)}catch(err){}if(state.selU)renderCard();toast(ACC>1?`Temps accéléré ×${ACC} pour tester.`:"Vitesse normale : 1 heure de jeu = 30 minutes.")};
 $("setupdem").onclick=()=>{if(SPL.t){const t=SPL.t,n=SPL.n;return ask("Démobiliser ?",`${n} × ${UT[t].n} sont dissoutes. Tu récupères la moitié de leur coût.`,"Démobiliser",()=>act("demobT",t,n),true)}const b=document.createElement("button");b.dataset.c="demob";$("card").appendChild(b);b.click();b.remove()};
 $("setuphelp").onclick=()=>{const b=$("setupbar");b.classList.toggle("help");$("setuphelp").setAttribute("aria-expanded",b.classList.contains("help"))};
 addEventListener("resize",()=>{if(GS)setupBar()});
