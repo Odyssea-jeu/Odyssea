@@ -524,7 +524,7 @@ main>.note,main>p.mut,.head .mut{color:#cdbd98}
 .fbox{border-color:var(--gold)}
 /* game chrome */
 #app.full:not(.hdr) .top{display:none}
-.rbar{background:var(--mtex) 0 0/340px padding-box,linear-gradient(var(--navy2),var(--navy2)) padding-box;background-blend-mode:soft-light,normal;border-bottom:1px solid var(--gold);color:var(--cream)}
+.rbar{background:var(--navy2);border-bottom:1px solid var(--gold);color:var(--cream)}
 .rbar .ri small{color:#9fd07f}.rbar .ri small.neg,.rbar .ri.low{color:#ff9b85}
 .rbar .acc{color:#cdbd98}
 .gbar{background:var(--navy2);border-bottom:1px solid var(--gold);color:var(--cream)}
@@ -535,10 +535,10 @@ main>.note,main>p.mut,.head .mut{color:#cdbd98}
 .gtog[aria-expanded="true"],.lbtns button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
 .card,.panel,.menu,.pickbar,.dlg,.chooser{border:1px solid var(--gold);border-radius:2px;outline:1px solid rgba(var(--goldrgb),.45);outline-offset:-5px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 /* in-game province/army card: same PBR dressing as the lobby (parchment texture + brass frame), tinted by the theme so text stays readable */
-:root[data-tab=map] .card{background:radial-gradient(ellipse at 30% 18%,rgba(255,255,255,.18),rgba(0,0,0,0) 60%) padding-box,var(--mtex) 0 0/420px padding-box,linear-gradient(var(--sheet),var(--sheet)) padding-box,url(img/pbr/brass_g.webp) 0 0/300px border-box,linear-gradient(var(--gold),var(--gold)) border-box!important;background-blend-mode:normal,overlay,normal,overlay,normal!important;border:4px solid transparent!important;outline:none!important;box-shadow:inset 0 0 26px rgba(90,60,20,.22),0 12px 26px -6px rgba(0,0,0,.6)!important}
+:root[data-tab=map] .card{background:radial-gradient(ellipse at 30% 18%,rgba(255,255,255,.18),rgba(0,0,0,0) 60%) padding-box,url(img/pbr/parchment_g.webp) 0 0/420px padding-box,linear-gradient(var(--sheet),var(--sheet)) padding-box,url(img/pbr/brass_g.webp) 0 0/300px border-box,linear-gradient(var(--gold),var(--gold)) border-box!important;background-blend-mode:normal,soft-light,normal,overlay,normal!important;border:4px solid transparent!important;outline:none!important;box-shadow:inset 0 0 26px rgba(90,60,20,.22),0 12px 26px -6px rgba(0,0,0,.6)!important}
 :root[data-tab=map] .card .ctabs button.on,:root[data-tab=map] .card .cbig button{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%,rgba(0,0,0,.3)) padding-box,url(img/pbr/steel_g.webp) 0 0/300px padding-box,linear-gradient(var(--navy2),var(--navy2)) padding-box,url(img/pbr/brass_g.webp) 0 0/300px border-box,linear-gradient(var(--gold),var(--gold)) border-box!important;background-blend-mode:normal,soft-light,normal,overlay,normal!important;border:2px solid transparent!important;color:var(--hi)!important}
 /* in-game menus (Marché, Tech, Stats, Journal, Gestion…): same theme-4 parchment+brass dressing, geometry unchanged */
-:root[data-tab=map] .panel{background:radial-gradient(ellipse at 28% 12%,rgba(255,255,255,.16),rgba(0,0,0,0) 56%) padding-box,var(--mtex) 0 0/440px padding-box,linear-gradient(var(--sheet),var(--sheet)) padding-box,url(img/pbr/brass_g.webp) 0 0/320px border-box,linear-gradient(var(--gold),var(--gold)) border-box!important;background-blend-mode:normal,overlay,normal,overlay,normal!important;border:5px solid transparent!important;outline:none!important;box-shadow:inset 0 0 34px rgba(90,60,20,.20),0 12px 30px -6px rgba(0,0,0,.55)!important}
+:root[data-tab=map] .panel{background:radial-gradient(ellipse at 28% 12%,rgba(255,255,255,.16),rgba(0,0,0,0) 56%) padding-box,url(img/pbr/parchment_g.webp) 0 0/440px padding-box,linear-gradient(var(--sheet),var(--sheet)) padding-box,url(img/pbr/brass_g.webp) 0 0/320px border-box,linear-gradient(var(--gold),var(--gold)) border-box!important;background-blend-mode:normal,soft-light,normal,overlay,normal!important;border:5px solid transparent!important;outline:none!important;box-shadow:inset 0 0 34px rgba(90,60,20,.20),0 12px 30px -6px rgba(0,0,0,.55)!important}
 :root[data-tab=map] .panel.wide,:root[data-tab=map] .panel.win{box-shadow:0 0 0 100vmax rgba(14,12,8,.5),inset 0 0 34px rgba(90,60,20,.20),0 18px 50px -8px rgba(0,0,0,.7)!important}
 .card{left:auto;right:12px;bottom:12px;max-height:max(calc(100% - 232px),45%)}
 @media(max-width:700px){.card{right:12px;left:12px;width:auto;max-height:52%}}
@@ -561,7 +561,6 @@ main>.note,main>p.mut,.head .mut{color:#cdbd98}
 .netb{flex:1 1 240px;min-width:0}.netb h3{margin:0 0 2px}.netb p{margin:0;color:var(--mut)}
 .netgo{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;background:var(--navy2);color:var(--hi);text-decoration:none;font-weight:600;border:1px solid var(--gold);outline:1px solid rgba(var(--goldrgb),.45);outline-offset:2px}.netgo:hover{background:var(--navy3)}
 /* ===== Eras: the same layout dressed for another period (chosen in Profil, saved on this device) ===== */
-:root{--mtex:url(img/pbr/parchment_g.webp)}:root[data-era=antique]{--mtex:url(img/pbr/wood_g.webp)}:root[data-era=medieval]{--mtex:url(img/pbr/stone_g.webp)}:root[data-era=indus]{--mtex:url(img/pbr/steel_g.webp)}:root[data-era=ww2]{--mtex:url(img/pbr/steel_g.webp)}
 :root[data-era=medieval]{--navy:#24130f;--navy2:#3a1c17;--navy3:#53261f;--navy4:#4a221c;--side:#2e1712;--hi:#fbe9c6;--gold:#b8893a;--goldrgb:184,137,58;--gold2:#e9cf96;--cream:#f2e2bd;
   --sheet:#eedcb4;--sheet2:#e2cb98;--ink:#2b1a12;--mut:#6a5038;--line:#b8893a;--map:#24130f;--paper:#eedcb4;--bg2:#3a1c17;--fh:"MedievalSharp","Cormorant Garamond",Georgia,serif;--fb:"EB Garamond",Georgia,serif}
 :root[data-era=indus]{--navy:#1c1916;--navy2:#2b2520;--navy3:#3d342c;--navy4:#352d26;--side:#24201b;--hi:#f6e6cc;--gold:#b87333;--goldrgb:184,115,51;--gold2:#e6bf91;--cream:#efe1c9;
@@ -1015,9 +1014,9 @@ svg.flag{overflow:hidden}
 /* HORS JEU (lobby, wiki, forum, classement…) — textures PBR : cuir, laiton brossé, parchemin et acier peint, éclairés d'en haut à gauche.
    Les images sont grises : chaque thème les teinte avec ses propres couleurs (--navy2, --side, --sheet, --gold), donc elles vont à tous les thèmes.
    Images fabriquées par odyssea-server/pbr_textures_gris.py */
-:root:not([data-tab=map]) .top,:root:not([data-tab=map]) .side{--pt:var(--mtex) 0 0/320px;--pm:soft-light;--pb:var(--navy2);--pl:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.28))}
+:root:not([data-tab=map]) .top,:root:not([data-tab=map]) .side{--pt:url(img/pbr/leather_g.webp) 0 0/320px;--pm:soft-light;--pb:var(--navy2);--pl:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.28))}
 :root:not([data-tab=map]) .side{--pb:var(--side)}
-:root:not([data-tab=map]) .sheet,:root:not([data-tab=map]) .record,:root:not([data-tab=map]) .rkbar button{--pt:var(--mtex) 0 0/420px;--pm:overlay;--pb:var(--sheet);--pl:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.22),rgba(0,0,0,0) 60%)}
+:root:not([data-tab=map]) .sheet,:root:not([data-tab=map]) .record,:root:not([data-tab=map]) .rkbar button{--pt:url(img/pbr/parchment_g.webp) 0 0/420px;--pm:soft-light;--pb:var(--sheet);--pl:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.22),rgba(0,0,0,0) 60%)}
 :root:not([data-tab=map]) .stat,:root:not([data-tab=map]) button.p,:root:not([data-tab=map]) .rkbar button.on,:root:not([data-tab=map]) main .sheet>h3:first-child,:root:not([data-tab=map]) .tabs button.on{--pt:url(img/pbr/steel_g.webp) 0 0/300px;--pm:soft-light;--pb:var(--navy2);--pl:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%,rgba(0,0,0,.30))}
 :root:not([data-tab=map]) .top,:root:not([data-tab=map]) .side,:root:not([data-tab=map]) .sheet,:root:not([data-tab=map]) .record,:root:not([data-tab=map]) .rkbar button,:root:not([data-tab=map]) .stat,:root:not([data-tab=map]) button.p,:root:not([data-tab=map]) .rkbar button.on,:root:not([data-tab=map]) main .sheet>h3:first-child,:root:not([data-tab=map]) .tabs button.on{background:var(--pl) padding-box,var(--pt) padding-box,linear-gradient(var(--pb),var(--pb)) padding-box,url(img/pbr/brass_g.webp) 0 0/300px border-box,linear-gradient(var(--gold),var(--gold)) border-box!important;
   background-blend-mode:normal,var(--pm),normal,overlay,normal!important;border-color:transparent!important;border-style:solid!important;border-image:none!important}
