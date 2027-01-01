@@ -1459,7 +1459,7 @@ let vb={x:0,y:0,w:4000,h:1864};
 function loadMap(){
   if(loadP)return loadP;
   loadP=(async()=>{
-    const res=await fetch(MAPFILE[MAPW]||MAPFILE.v1);if(!res.ok)throw new Error("carte introuvable");
+    const res=await fetch((MAPFILE[MAPW]||MAPFILE.v1)+"?t="+Math.floor(Date.now()/3e5));if(!res.ok)throw new Error("carte introuvable");
     const tot=+res.headers.get("Content-Length")||0,rd=res.body?.getReader?.();let txt;
     if(rd){const parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
         $("lbytes").textContent=(got/1e6).toFixed(1)+" Mo reçus";$("lbar").style.width=(tot?Math.min(100,got/tot*100):Math.min(95,got/12500))+"%"}
