@@ -1071,7 +1071,10 @@ svg.flag{overflow:hidden}
 .mlu.en{opacity:.85;border-style:dashed}
 .mlu.sel{border-color:#ffd24a;border-width:2.5px;box-shadow:0 0 0 2px rgba(255,210,74,.5),0 1px 4px rgba(0,0,0,.6);z-index:4}
 .mlcap{position:absolute;top:0;left:0;font-size:12px;line-height:1;text-shadow:0 0 2px #000,0 1px 1px #000;pointer-events:none;opacity:.9;transform-origin:center}
-.mlcap.me{font-size:15px;filter:drop-shadow(0 0 3px rgba(255,210,74,.9))}</style>
+.mlcap.me{font-size:15px;filter:drop-shadow(0 0 3px rgba(255,210,74,.9))}
+.mllbl{position:absolute;font:600 11px/1 system-ui,Arial;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 6px #000;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);letter-spacing:.2px}
+.mllbl.cap{font-size:12.5px;font-weight:700}
+.mllbl.city::before{content:"◦ ";opacity:.85}</style>
 </head>
 <body>
 
@@ -4981,15 +4984,19 @@ function mlInit(){
     try{
       const prov=await (await fetch("world2.geojson")).json();
       ML.addSource("prov",{type:"geojson",data:prov,promoteId:"id"});
-      ML.addLayer({id:"pfill",type:"fill",source:"prov",paint:{"fill-color":["coalesce",["feature-state","oc"],["get","col"]],"fill-opacity":0.45}});
-      ML.addLayer({id:"pline",type:"line",source:"prov",paint:{"line-color":"#14120a","line-width":0.5,"line-opacity":0.5}});
+      ML.addLayer({id:"pfill",type:"fill",source:"prov",paint:{"fill-color":["coalesce",["feature-state","oc"],["get","col"]],"fill-opacity":["case",["boolean",["feature-state","move"],false],0.6,["boolean",["feature-state","atk"],false],0.6,["boolean",["feature-state","cq"],false],0.72,0]}});
+      ML.addLayer({id:"pline",type:"line",source:"prov",paint:{"line-color":"#14120a","line-width":0.5,"line-opacity":0}});
+      // provinces absentes des tuiles cuites (ex. Belize) : on les dessine en vecteur (bordure visible)
+      ML.addLayer({id:"newbord",type:"line",source:"prov",filter:["in",["id"],["literal",[3167]]],paint:{"line-color":"#14120a","line-width":1.1,"line-opacity":0.8}});
       // zones maritimes (cliquables pour le naval)
       try{const seaData=await (await fetch("sea.geojson")).json();ML.addSource("sea",{type:"geojson",data:seaData,promoteId:"id"});
         ML.addLayer({id:"seafill",type:"fill",source:"sea",paint:{"fill-color":"#2aa0d8","fill-opacity":0.001}});}catch(e){console.log("sea load",e&&e.message);}
       // tracé de route de l'unité sélectionnée
       ML.addSource("route",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
-      ML.addLayer({id:"routeln",type:"line",source:"route",paint:{"line-color":"#ffd24a","line-width":2.5,"line-opacity":0.9,"line-dasharray":[2,1]}});
+      ML.addLayer({id:"routeln",type:"line",source:"route",paint:{"line-color":["case",["==",["get","sel"],1],"#ffd24a","#e6a828"],"line-width":["case",["==",["get","sel"],1],2.8,1.8],"line-opacity":0.9,"line-dasharray":[2,1]}});
       MLready=true;mlPaintOwners();window.__ML=ML;
+      try{mlBuildLabels();}catch(e){console.log("labels",e&&e.message);}
+      ML.on("zoom",mlLabelZoom);
       setTimeout(()=>{try{const me=(typeof myCode==="function")&&myCode();if(me)focus(me);else fit();}catch(e){}},120);
       ML.on("click",ev=>{const cx=ev.originalEvent.clientX,cy=ev.originalEvent.clientY;
         let fs=ML.queryRenderedFeatures(ev.point,{layers:["pfill"]});
@@ -5000,15 +5007,24 @@ function mlInit(){
     }catch(e){console.log("ML load err",e&&e.message);}
   });
 }
-function mlPaintOwners(){if(!MLready||typeof NLAND==="undefined")return;for(let i=0;i<NLAND;i++){const cc=owner(i);if(cc)ML.setFeatureState({source:"prov",id:i},{oc:mlColor(cc)});}mlDrawCaps();}
+function mlPaintOwners(){if(!MLready||typeof NLAND==="undefined")return;const useFill=typeof fillOf==="function";
+  for(let i=0;i<NLAND;i++){const o=owner(i);let col=useFill?fillOf(i,o):((o&&o!==(PV[i]&&PV[i].o))?mlColor(o):null);
+    if(col&&col!=="rgba(0,0,0,0)")ML.setFeatureState({source:"prov",id:i},{oc:col,cq:true});
+    else ML.setFeatureState({source:"prov",id:i},{cq:false});}
+  // Belize (3167) absent des tuiles cuites : toujours visible
+  const bc=useFill?fillOf(3167,owner(3167)):null;ML.setFeatureState({source:"prov",id:3167},{oc:(bc&&bc!=="rgba(0,0,0,0)")?bc:mlColor(owner(3167)),cq:true});}
 // capitales (étoiles) — discret, se met à jour avec les propriétaires
 let MLCAP=[];
-function mlDrawCaps(){if(!MLready)return;for(const m of MLCAP)m.remove();MLCAP=[];
-  const me=(typeof myCode==="function")&&myCode();const cs=[];
-  try{if(GS){for(const c in MAP.countries){const d=(c===me&&GS.capital!=null)?GS.capital:((typeof SL==="function"&&SL(c)?.capital)??capOf(c));if(d!=null&&d>=0&&owner(d)===c)cs.push([c,d]);}}
-    else for(const c in MAP.countries){const d=capOf(c);if(d>=0)cs.push([c,d]);}}catch(e){return;}
-  for(const[c,d]of cs){const p=PV[d];if(!p)continue;const el=document.createElement("div");el.className="mlcap"+(c===me?" me":"");el.style.color=mlColor(c);el.textContent="★";el.title="Capitale · "+((typeof CN!=="undefined"&&CN[c])||c);
-    MLCAP.push(new maplibregl.Marker({element:el,anchor:"center",offset:[0,-1]}).setLngLat([mlLon(p.x),mlLat(p.y)]).addTo(ML));}}
+function mlDrawCaps(){if(!MLready)return;for(const m of MLCAP)m.remove();MLCAP=[];} // etoiles de capitale retirees
+// --- noms de villes + capitales (marqueurs HTML, geres par zoom) ---
+let MLLBL=[],mlLblBuilt=false;
+function mlBuildLabels(){if(!MLready||typeof PV==="undefined"||typeof NLAND==="undefined")return;
+  for(const m of MLLBL)m.remove();MLLBL=[];
+  for(let i=0;i<NLAND;i++){const p=PV[i];if(!p||!p.n)continue;const cap=p.f&2,city=p.f&4;if(!cap&&!city)continue;
+    const el=document.createElement("div");el.className="mllbl "+(cap?"cap":"city");el.textContent=p.n;el.dataset.minz=cap?3.4:5.2;
+    MLLBL.push(new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([mlLon(p.x),mlLat(p.y)]).addTo(ML));}
+  mlLblBuilt=true;mlLabelZoom();}
+function mlLabelZoom(){if(!MLready)return;const z=ML.getZoom();for(const m of MLLBL){const el=m.getElement();el.style.display=(z>=+el.dataset.minz)?"":"none";}}
 // --- projection svg -> lon/lat (depuis MAP.proj) ---
 function mlLon(x){const p=MAP.proj.lon;let L=p[0]*x+p[1];if(L>180)L-=360;if(L<-180)L+=360;return L;}
 function mlLat(y){let r=0;for(const c of MAP.proj.lat)r=r*y+c;return r;}
@@ -5039,14 +5055,20 @@ function mlDrawUnits(){
   for(const[id,e]of MLUN)if(!alive.has(id)){e.mk.remove();MLUN.delete(id);}
 }
 function mlDrawRoute(){if(!MLready)return;const src=ML.getSource("route");if(!src)return;const empty={type:"FeatureCollection",features:[]};
-  const s=GS&&GS.units.find(u=>u.id===state.selU);
-  if(!s||((!s.path||!s.path.length)&&!s.end)){src.setData(empty);return;}
-  const air=(typeof umode==="function")&&umode(s)==="air";const sh=shown(s);const pts=[[sh[0],sh[1]]];
-  if(air&&s.end)pts.push([s.end.x,s.end.y]);
-  else{for(const n of(s.path||[]))pts.push([PV[n].x,PV[n].y]);if(s.end)pts.push([s.end.x,s.end.y]);}
-  for(let k=1;k<pts.length;k++)if(Math.abs(pts[k][0]-pts[k-1][0])>2000){src.setData(empty);return;} // évite un trait à travers la couture est-ouest
-  const coords=pts.map(p=>[mlLon(p[0]),mlLat(p[1])]);if(coords.length<2){src.setData(empty);return;}
-  src.setData({type:"Feature",geometry:{type:"LineString",coordinates:coords}});}
+  if(!GS){src.setData(empty);return;}
+  const me=(typeof myCode==="function")&&myCode();const feats=[];
+  for(const s of GS.units){
+    if(!seen(s))continue;const sel=state.selU===s.id;
+    if(s.o!==me&&!sel)continue;                       // routes de MES armees (+ celle selectionnee)
+    if((!s.path||!s.path.length)&&!s.end)continue;
+    const air=(typeof umode==="function")&&umode(s)==="air";const sh=shown(s);const pts=[[sh[0],sh[1]]];
+    if(air&&s.end)pts.push([s.end.x,s.end.y]);
+    else{for(const n of(s.path||[]))pts.push([PV[n].x,PV[n].y]);if(s.end)pts.push([s.end.x,s.end.y]);}
+    let bad=pts.length<2;for(let k=1;k<pts.length;k++)if(Math.abs(pts[k][0]-pts[k-1][0])>2000)bad=true;
+    if(bad)continue;
+    feats.push({type:"Feature",properties:{sel:sel?1:0},geometry:{type:"LineString",coordinates:pts.map(p=>[mlLon(p[0]),mlLat(p[1])])}});
+  }
+  src.setData({type:"FeatureCollection",features:feats});}
 const _drawUnits=drawUnits;drawUnits=function(){const r=_drawUnits.apply(this,arguments);try{mlDrawUnits();mlDrawRoute();}catch(e){}return r;};
 // --- projection inverse (lon/lat -> svg) pour les clics ---
 function mlInvLon(L){const p=MAP.proj.lon;return (L-p[1])/p[0];}
