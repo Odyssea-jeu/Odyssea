@@ -1070,6 +1070,8 @@ svg.flag{overflow:hidden}
 .mlu .n{background:rgba(0,0,0,.35);border-radius:3px;padding:0 3px;font-size:9px}
 .mlu.en{opacity:.85;border-style:dashed}
 .mlu.sel{border-color:#ffd24a;border-width:2.5px;box-shadow:0 0 0 2px rgba(255,210,74,.5),0 1px 4px rgba(0,0,0,.6);z-index:4}
+.mlu.ft{animation:mlfight 1s infinite}.mlu.ft::after{content:"⚔";margin-left:2px;font-size:9px}
+@keyframes mlfight{0%,100%{box-shadow:0 0 0 1px rgba(255,60,40,.9),0 1px 3px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 3px rgba(255,60,40,.6),0 1px 3px rgba(0,0,0,.5)}}
 .mlcap{position:absolute;top:0;left:0;font-size:12px;line-height:1;text-shadow:0 0 2px #000,0 1px 1px #000;pointer-events:none;opacity:.9;transform-origin:center}
 .mlcap.me{font-size:15px;filter:drop-shadow(0 0 3px rgba(255,210,74,.9))}
 .mllbl{position:absolute;font:600 11px/1 system-ui,Arial;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 6px #000;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);letter-spacing:.2px}
@@ -4987,7 +4989,7 @@ function mlInit(){
       ML.addLayer({id:"pfill",type:"fill",source:"prov",paint:{"fill-color":["coalesce",["feature-state","oc"],["get","col"]],"fill-opacity":["case",["boolean",["feature-state","move"],false],0.6,["boolean",["feature-state","atk"],false],0.6,["boolean",["feature-state","cq"],false],0.72,0]}});
       ML.addLayer({id:"pline",type:"line",source:"prov",paint:{"line-color":"#14120a","line-width":0.5,"line-opacity":0}});
       // provinces absentes des tuiles cuites (ex. Belize) : on les dessine en vecteur (bordure visible)
-      ML.addLayer({id:"newbord",type:"line",source:"prov",filter:["in",["id"],["literal",[3167]]],paint:{"line-color":"#14120a","line-width":1.1,"line-opacity":0.8}});
+      ML.addLayer({id:"newbord",type:"line",source:"prov",filter:["in",["id"],["literal",[3167,2115]]],paint:{"line-color":"#14120a","line-width":1.1,"line-opacity":0.8}});
       // zones maritimes (cliquables pour le naval)
       try{const seaData=await (await fetch("sea.geojson")).json();ML.addSource("sea",{type:"geojson",data:seaData,promoteId:"id"});
         ML.addLayer({id:"seafill",type:"fill",source:"sea",paint:{"fill-color":"#2aa0d8","fill-opacity":0.001}});}catch(e){console.log("sea load",e&&e.message);}
@@ -5011,8 +5013,8 @@ function mlPaintOwners(){if(!MLready||typeof NLAND==="undefined")return;const us
   for(let i=0;i<NLAND;i++){const o=owner(i);let col=useFill?fillOf(i,o):((o&&o!==(PV[i]&&PV[i].o))?mlColor(o):null);
     if(col&&col!=="rgba(0,0,0,0)")ML.setFeatureState({source:"prov",id:i},{oc:col,cq:true});
     else ML.setFeatureState({source:"prov",id:i},{cq:false});}
-  // Belize (3167) absent des tuiles cuites : toujours visible
-  const bc=useFill?fillOf(3167,owner(3167)):null;ML.setFeatureState({source:"prov",id:3167},{oc:(bc&&bc!=="rgba(0,0,0,0)")?bc:mlColor(owner(3167)),cq:true});}
+  // Belize (3167) + Gibraltar (2115) : toujours visibles en overlay (tuiles cuites incompletes/trop petites)
+  for(const id of [3167,2115]){const fc=useFill?fillOf(id,owner(id)):null;ML.setFeatureState({source:"prov",id},{oc:(fc&&fc!=="rgba(0,0,0,0)")?fc:mlColor(owner(id)),cq:true});}}
 // capitales (étoiles) — discret, se met à jour avec les propriétaires
 let MLCAP=[];
 function mlDrawCaps(){if(!MLready)return;for(const m of MLCAP)m.remove();MLCAP=[];} // etoiles de capitale retirees
@@ -5043,11 +5045,11 @@ function mlDrawUnits(){
    arr.forEach((u,i)=>{
     alive.add(u.id);
     const info=mlInfo(u),mine=u.o===me,self=state.selU===u.id;
-    const sig=u.o+"|"+info.abbr+"|"+info.str+"|"+info.mode+"|"+(mine?1:0)+"|"+(self?1:0);
+    const ft=!!u.fight;const sig=u.o+"|"+info.abbr+"|"+info.str+"|"+info.mode+"|"+(mine?1:0)+"|"+(self?1:0)+"|"+(ft?1:0);
     let offX=0,offY=0;if(n>1){const PER=6,col=Math.floor(i/PER),row=i%PER,colN=Math.ceil(n/PER),rowN=Math.min(n-col*PER,PER);offX=(col-(colN-1)/2)*60;offY=(row-(rowN-1)/2)*18;}
     let e=MLUN.get(u.id);
     if(!e){const el=document.createElement("div");el.dataset.uid=u.id;el.dataset.o=u.o;const mk=new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([0,0]).addTo(ML);e={el,mk,sig:"",x:NaN,y:NaN,ox:99,oy:99};MLUN.set(u.id,e);el.addEventListener("click",ev=>{ev.stopPropagation();if(typeof mlUnitClick==="function")mlUnitClick(u);});}
-    if(e.sig!==sig){e.el.className="mlu"+(mine?"":" en")+(self?" sel":"");e.el.style.background=mlColor(u.o);e.el.innerHTML=`<span class="g" style="background:${MLMODECOL[info.mode]}"></span>${info.abbr}<span class="n">×${info.str}</span>`;e.sig=sig;}
+    if(e.sig!==sig){e.el.className="mlu"+(mine?"":" en")+(self?" sel":"")+(ft?" ft":"");e.el.style.background=mlColor(u.o);e.el.innerHTML=`<span class="g" style="background:${MLMODECOL[info.mode]}"></span>${info.abbr}<span class="n">×${info.str}</span>`;e.sig=sig;}
     if(e.ox!==offX||e.oy!==offY){e.mk.setOffset([offX,offY]);e.ox=offX;e.oy=offY;}
     const sh=shown(u),sx=sh[0],sy=sh[1];if(e.x!==sx||e.y!==sy){e.mk.setLngLat([mlLon(sx),mlLat(sy)]);e.x=sx;e.y=sy;}
    });
