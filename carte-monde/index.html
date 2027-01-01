@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odyssea — Monde 1939 (carte jouable)</title>
+<link href="maplibre-gl.css" rel="stylesheet">
+<script src="maplibre-gl.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#223642;font-family:"EB Garamond",Georgia,serif}
+  #map{position:absolute;inset:0}
+  .ttl{position:absolute;top:12px;left:12px;z-index:5;background:rgba(18,24,30,.85);border:1px solid #b08d57;border-radius:4px;padding:10px 14px;color:#efe3c6;max-width:330px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .ttl h1{margin:0 0 3px;font-size:17px;letter-spacing:1px;color:#f3e9d2}.ttl p{margin:0;font-size:12px;color:#cdbd98;line-height:1.35}
+  .cap{color:#fff;font:700 11px "EB Garamond",Georgia,serif;text-shadow:0 1px 2px #000,0 0 5px #000;white-space:nowrap;pointer-events:none;display:none}
+  .z4 .cap{display:block}
+  .plabel{color:#f6efdc;font:600 10.5px "EB Garamond",Georgia,serif;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 3px #000;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);opacity:.94}
+  .plabel.city{font-weight:700;font-size:11.5px;color:#fff}
+  .unit{display:none;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;background:rgba(14,20,26,.92);color:#fff;font:700 12px "EB Garamond",serif;border:2px solid #b08d57;box-shadow:0 2px 6px rgba(0,0,0,.6);cursor:pointer;transform:translate(-11px,-11px)}
+  .z3 .unit{display:flex}
+  .unit.sel{box-shadow:0 0 0 3px #fff6da,0 2px 8px rgba(0,0,0,.7)}
+  .tgl{position:absolute;top:12px;right:52px;z-index:5;display:flex;gap:6px}
+  .tgl button{background:rgba(18,24,30,.85);color:#e8d9b0;border:1px solid #b08d57;border-radius:4px;padding:6px 10px;font:600 12px "EB Garamond",serif;cursor:pointer}
+  .tgl button.on{background:#a5281f;color:#fff}
+  .hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(18,24,30,.85);border:1px solid #b08d57;border-radius:20px;padding:7px 16px;color:#efe3c6;font-size:12.5px;max-width:86%;text-align:center}
+  .maplibregl-popup-content{background:#141b22;color:#efe3c6;border:1px solid #b08d57;border-radius:4px;font-family:inherit;padding:8px 12px}
+  .maplibregl-popup-content b{color:#f3e9d2}.pp small{color:#cdbd98}
+  .maplibregl-popup-tip{border-top-color:#141b22!important;border-bottom-color:#141b22!important}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="ttl"><h1>Odyssea — Monde · 1939 (jouable)</h1>
+<p>Phase 2 : unités, déplacement par adjacence, conquête. Clique une unité, puis une province voisine surlignée pour t'y déplacer (et conquérir si ennemie).</p></div>
+<div class="tgl"><button id="bTerr" class="on">Terrain</button><button id="bPol">Politique</button><button id="bTour">Fin de tour ▸</button></div>
+<div class="hint" id="hint">Clique une unité (pastille) pour voir ses déplacements possibles.</div>
+<script>
+const map=new maplibregl.Map({container:"map",
+  style:{version:8,sources:{
+    terrain:{type:"raster",tiles:["tiles/{z}/{x}/{y}.webp"],tileSize:1024,minzoom:0,maxzoom:5,attribution:""}
+  },layers:[{id:"bg",type:"background",paint:{"background-color":"#223642"}},
+    {id:"terrain",type:"raster",source:"terrain",paint:{"raster-fade-duration":0}}]},
+  center:[16,40], zoom:2.1, maxZoom:7, minZoom:1.3, renderWorldCopies:true, attributionControl:false});
+map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
+map.addControl(new maplibregl.ScaleControl({unit:"metric"}),"bottom-left");
+let FID={}, U={}, markers={}, selId=null, moveSet=[], navSet=[], pol=false;
+const hint=(t)=>document.getElementById("hint").textContent=t;
+map.on("load",async()=>{
+  const prov=await (await fetch("world.geojson")).json();
+  map.addSource("prov",{type:"geojson",data:prov});
+  map.addLayer({id:"fill",type:"fill",source:"prov",paint:{
+    "fill-color":["coalesce",["feature-state","oc"],["get","col"]],
+    "fill-opacity":["case",
+      ["boolean",["feature-state","sel"],false],0.62,
+      ["boolean",["feature-state","move"],false],0.5,
+      ["boolean",["feature-state","nav"],false],0.42,
+      ["boolean",["feature-state","conq"],false],0.5,
+      ["boolean",["feature-state","hover"],false],0.3, 0.0]}});
+  // sea mask (aligned to provinces) — hides coastal overhang; shown in Politique, hidden over terrain
+  map.addSource("sea",{type:"geojson",data:await (await fetch("sea.geojson")).json()});
+  map.addLayer({id:"sea",type:"fill",source:"sea",paint:{"fill-color":"#223642","fill-opacity":0}});
+  map.addLayer({id:"seab",type:"line",source:"sea",paint:{"line-color":"#3f5668","line-width":["interpolate",["linear"],["zoom"],2,0.3,6,1.1],"line-opacity":0.5}});
+  map.addLayer({id:"moveln",type:"line",source:"prov",paint:{"line-color":"#ffe08a","line-width":2,"line-opacity":["case",["boolean",["feature-state","move"],false],0.95,0]}});
+  map.addLayer({id:"navln",type:"line",source:"prov",paint:{"line-color":"#6cc6ff","line-width":1.8,"line-dasharray":[2,1.5],"line-opacity":["case",["boolean",["feature-state","nav"],false],0.9,0]}});
+  map.addLayer({id:"sel",type:"line",source:"prov",paint:{"line-color":"#fff6da","line-width":2.6,"line-opacity":0.95},filter:["==",["get","id"],-1]});
+  for(const f of prov.features){
+    FID[f.id]=f.properties;
+    if(f.properties.t===7){
+      const el=document.createElement("div");el.className="cap";el.textContent=f.properties.n;
+      new maplibregl.Marker({element:el,anchor:"bottom",offset:[0,-13]}).setLngLat([f.properties.cx,f.properties.cy]).addTo(map);
+      // a garrison unit at each capital (demo)
+      U[f.id]={cc:f.properties.cc,col:f.properties.col,str:3+Math.floor(Math.random()*6)};
+    }
+  }
+  const drawUnit=(id)=>{
+    const u=U[id], p=FID[id];
+    const el=document.createElement("div");el.className="unit";el.textContent=u.str;
+    el.style.borderColor=u.col;
+    el.onclick=(ev)=>{ev.stopPropagation();pickUnit(id);};
+    const m=new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([p.cx,p.cy]).addTo(map);
+    markers[id]={m,el};
+  };
+  for(const id in U) drawUnit(+id);
+  const mc=map.getContainer();
+  const upd=()=>{mc.classList.toggle("z4",map.getZoom()>=3.4);mc.classList.toggle("z3",map.getZoom()>=2.6);};upd();map.on("zoom",upd);
+  // viewport-culled province/city name labels (appear when zoomed in)
+  const labelM={};
+  const updLabels=()=>{
+    const z=map.getZoom();
+    if(z<4.3){for(const k in labelM){labelM[k].remove();delete labelM[k];}return;}
+    const bb=map.getBounds();
+    const cands=[];const seenId={};
+    for(const f of map.querySourceFeatures("prov")){
+      const id=f.id;if(id==null||seenId[id])continue;const p=f.properties;if(p.t===7)continue;
+      if(p.cx==null||p.cy==null)continue;if(!bb.contains([p.cx,p.cy]))continue;
+      seenId[id]=1;cands.push(p);
+    }
+    // cities first, then provinces; cap to keep it readable
+    cands.sort((a,b)=>(b.t===5?1:0)-(a.t===5?1:0));
+    const keep={};
+    for(const p of cands.slice(0,180)){
+      keep[p.id]=1;
+      if(!labelM[p.id]){const el=document.createElement("div");el.className="plabel"+(p.t===5?" city":"");el.textContent=p.n;
+        labelM[p.id]=new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([p.cx,p.cy]).addTo(map);}
+    }
+    for(const k in labelM){if(!keep[k]){labelM[k].remove();delete labelM[k];}}
+  };
+  map.on("moveend",updLabels);map.on("sourcedata",e=>{if(e.sourceId==="prov"&&e.isSourceLoaded)updLabels();});updLabels();
+  const clearSel=()=>{
+    if(selId!==null){map.setFeatureState({source:"prov",id:selId},{sel:false});if(markers[selId])markers[selId].el.classList.remove("sel");}
+    for(const n of moveSet)map.setFeatureState({source:"prov",id:n},{move:false});
+    for(const n of navSet)map.setFeatureState({source:"prov",id:n},{nav:false});
+    moveSet=[];navSet=[];selId=null;map.setFilter("sel",["==",["get","id"],-1]);
+  };
+  const pickUnit=(id)=>{
+    clearSel();selId=id;map.setFeatureState({source:"prov",id},{sel:true});
+    map.setFilter("sel",["==",["get","id"],id]);if(markers[id])markers[id].el.classList.add("sel");
+    moveSet=(FID[id].a||[]).slice();
+    navSet=(FID[id].sa||[]).filter(n=>moveSet.indexOf(n)<0);
+    for(const n of moveSet)map.setFeatureState({source:"prov",id:n},{move:true});
+    for(const n of navSet)map.setFeatureState({source:"prov",id:n},{nav:true});
+    hint(`Unité de ${FID[id].cn} (force ${U[id].str}) — or = voisins terrestres, bleu = débarquement naval.`);
+  };
+  const removeUnit=(id)=>{if(markers[id]){markers[id].m.remove();delete markers[id];}delete U[id];};
+  const conquer=(id,u)=>{FID[id].cc=u.cc;FID[id].ocol=u.col;map.setFeatureState({source:"prov",id},{oc:u.col,conq:true});};
+  const moveUnit=(target)=>{
+    const u=U[selId];const from=selId;const def=U[target];
+    let msg;
+    if(def && def.cc===u.cc){ // merge friendly stacks
+      def.str+=u.str; removeUnit(from); markers[target].el.textContent=def.str;
+      msg=`Renfort : ${FID[target].n} (force ${def.str}).`; clearSel(); pickUnit(target); hint(msg); return;
+    }
+    if(def){ // COMBAT
+      if(u.str>def.str){ u.str-=def.str; removeUnit(target); removeUnit(from); U[target]=u; conquer(target,u); drawUnit(target);
+        msg=`Victoire ! ${FID[target].n} prise (force restante ${u.str}).`; clearSel(); pickUnit(target); hint(msg); return; }
+      else { def.str-=u.str; removeUnit(from); if(def.str<=0){removeUnit(target);msg=`Égalité : les deux unités sont détruites.`;}
+        else{markers[target].el.textContent=def.str;msg=`Attaque repoussée ! Défenseur restant : ${def.str}.`;} clearSel(); hint(msg); return; }
+    }
+    // empty province: move (and conquer if enemy territory)
+    const conq = FID[target].cc!==u.cc;
+    removeUnit(from); U[target]=u; if(conq) conquer(target,u); drawUnit(target);
+    clearSel(); pickUnit(target); hint(conq?`Province conquise (force ${u.str}).`:`Unité déplacée.`);
+  };
+  let turn=1;
+  const endTurn=()=>{
+    turn++;
+    for(const id in U){U[id].str+=1; if(markers[id])markers[id].el.textContent=U[id].str;}
+    // production: each capital without a unit spawns one for its current owner
+    for(const id in FID){ if(FID[id].t===7 && !U[id]){ const p=FID[id]; U[id]={cc:p.cc,col:(p.ocol||p.col),str:2}; drawUnit(+id); } }
+    hint(`Tour ${turn} — production : unités renforcées (+1), capitales réapprovisionnées.`);
+  };
+  map.on("mousemove","fill",e=>{map.getCanvas().style.cursor="pointer";const id=e.features[0].id;
+    if(window._h!==id){if(window._h!=null)map.setFeatureState({source:"prov",id:window._h},{hover:false});window._h=id;map.setFeatureState({source:"prov",id},{hover:true});}});
+  map.on("mouseleave","fill",()=>{map.getCanvas().style.cursor="";if(window._h!=null)map.setFeatureState({source:"prov",id:window._h},{hover:false});window._h=null;});
+  map.on("click","fill",e=>{const id=e.features[0].id;
+    if(selId!==null && (moveSet.indexOf(id)>=0 || navSet.indexOf(id)>=0)){moveUnit(id);return;}
+    if(U[id]){pickUnit(id);return;}
+    clearSel();const p=FID[id];const t=p.t===7?"Capitale":p.t===5?"Ville":"Province";
+    new maplibregl.Popup({closeButton:false,offset:8}).setLngLat(e.lngLat)
+      .setHTML(`<div class="pp"><b>${p.n}</b><br><small>${p.cn} · ${t}</small></div>`).addTo(map);
+    hint("Clique une unité (pastille) pour voir ses déplacements possibles.");});
+  map.on("click","sea",e=>{if(selId!==null)return;const p=e.features[0].properties;
+    new maplibregl.Popup({closeButton:false,offset:8}).setLngLat(e.lngLat)
+      .setHTML(`<div class="pp"><b>${p.n}</b><br><small>Zone maritime</small></div>`).addTo(map);});
+  const setPol=p=>{pol=p;bTerr.classList.toggle("on",!p);bPol.classList.toggle("on",p);
+    map.setPaintProperty("sea","fill-opacity",p?1:0);
+    map.setPaintProperty("fill","fill-opacity",["case",
+      ["boolean",["feature-state","sel"],false],p?0.8:0.62,
+      ["boolean",["feature-state","move"],false],p?0.65:0.5,
+      ["boolean",["feature-state","nav"],false],p?0.55:0.42,
+      ["boolean",["feature-state","conq"],false],p?0.7:0.5,
+      ["boolean",["feature-state","hover"],false],p?0.6:0.3,p?0.5:0.0]);};
+  bTerr.onclick=()=>setPol(false);bPol.onclick=()=>setPol(true);
+  document.getElementById("bTour").onclick=endTurn;
+  window.__pick=pickUnit;window.__move=moveUnit;window.__U=U;window.__FID=FID;window.__end=endTurn;
+});
+</script>
+</body>
+</html>
