@@ -4990,6 +4990,8 @@ function mlInit(){
       ML.addLayer({id:"pline",type:"line",source:"prov",paint:{"line-color":"#14120a","line-width":0.5,"line-opacity":0}});
       // provinces absentes des tuiles cuites (ex. Belize) : on les dessine en vecteur (bordure visible)
       ML.addLayer({id:"newbord",type:"line",source:"prov",filter:["in",["id"],["literal",[3167,2115]]],paint:{"line-color":"#14120a","line-width":1.1,"line-opacity":0.8}});
+      // brouillard de guerre : assombrit legerement les provinces non vues
+      ML.addLayer({id:"fog",type:"fill",source:"prov",paint:{"fill-color":"#0a0f14","fill-opacity":["case",["boolean",["feature-state","fog"],false],0.33,0]}});
       // zones maritimes (cliquables pour le naval)
       try{const seaData=await (await fetch("sea.geojson")).json();ML.addSource("sea",{type:"geojson",data:seaData,promoteId:"id"});
         ML.addLayer({id:"seafill",type:"fill",source:"sea",paint:{"fill-color":"#2aa0d8","fill-opacity":0.001}});}catch(e){console.log("sea load",e&&e.message);}
@@ -5071,7 +5073,8 @@ function mlDrawRoute(){if(!MLready)return;const src=ML.getSource("route");if(!sr
     feats.push({type:"Feature",properties:{sel:sel?1:0},geometry:{type:"LineString",coordinates:pts.map(p=>[mlLon(p[0]),mlLat(p[1])])}});
   }
   src.setData({type:"FeatureCollection",features:feats});}
-const _drawUnits=drawUnits;drawUnits=function(){const r=_drawUnits.apply(this,arguments);try{mlDrawUnits();mlDrawRoute();}catch(e){}return r;};
+function mlFog(){if(!MLready||typeof NLAND==="undefined")return;if(typeof VIS==="undefined"||!(VIS instanceof Set))return;for(let i=0;i<NLAND;i++)ML.setFeatureState({source:"prov",id:i},{fog:!VIS.has(i)});}
+const _drawUnits=drawUnits;drawUnits=function(){const r=_drawUnits.apply(this,arguments);try{mlDrawUnits();mlDrawRoute();mlFog();}catch(e){}return r;};
 // --- projection inverse (lon/lat -> svg) pour les clics ---
 function mlInvLon(L){const p=MAP.proj.lon;return (L-p[1])/p[0];}
 function mlInvLat(lat){let lo=0,hi=(MAP.H||1857.5);for(let k=0;k<42;k++){const mid=(lo+hi)/2;if(mlLat(mid)>lat)lo=mid;else hi=mid;}return (lo+hi)/2;}
