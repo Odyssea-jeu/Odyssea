@@ -6,11 +6,13 @@
 <title>Odyssea — Monde 1939 (carte jouable)</title>
 <link href="maplibre-gl.css" rel="stylesheet">
 <script src="maplibre-gl.js"></script>
+<script src="supabase.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#223642;font-family:"EB Garamond",Georgia,serif}
   #map{position:absolute;inset:0}
   .ttl{position:absolute;top:12px;left:12px;z-index:5;background:rgba(18,24,30,.85);border:1px solid #b08d57;border-radius:4px;padding:10px 14px;color:#efe3c6;max-width:330px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
   .ttl h1{margin:0 0 3px;font-size:17px;letter-spacing:1px;color:#f3e9d2}.ttl p{margin:0;font-size:12px;color:#cdbd98;line-height:1.35}
+  .ttl .who{margin-top:6px;font-size:12px;color:#ffe08a}
   .cap{color:#fff;font:700 11px "EB Garamond",Georgia,serif;text-shadow:0 1px 2px #000,0 0 5px #000;white-space:nowrap;pointer-events:none;display:none}
   .z4 .cap{display:block}
   .plabel{color:#f6efdc;font:600 10.5px "EB Garamond",Georgia,serif;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 3px #000;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);opacity:.94}
@@ -18,22 +20,90 @@
   .unit{display:none;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;background:rgba(14,20,26,.92);color:#fff;font:700 12px "EB Garamond",serif;border:2px solid #b08d57;box-shadow:0 2px 6px rgba(0,0,0,.6);cursor:pointer;transform:translate(-11px,-11px)}
   .z3 .unit{display:flex}
   .unit.sel{box-shadow:0 0 0 3px #fff6da,0 2px 8px rgba(0,0,0,.7)}
+  .unit.mine{border-width:2px}
   .tgl{position:absolute;top:12px;right:52px;z-index:5;display:flex;gap:6px}
   .tgl button{background:rgba(18,24,30,.85);color:#e8d9b0;border:1px solid #b08d57;border-radius:4px;padding:6px 10px;font:600 12px "EB Garamond",serif;cursor:pointer}
   .tgl button.on{background:#a5281f;color:#fff}
+  .tgl button:disabled{opacity:.4;cursor:default}
   .hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(18,24,30,.85);border:1px solid #b08d57;border-radius:20px;padding:7px 16px;color:#efe3c6;font-size:12.5px;max-width:86%;text-align:center}
   .maplibregl-popup-content{background:#141b22;color:#efe3c6;border:1px solid #b08d57;border-radius:4px;font-family:inherit;padding:8px 12px}
   .maplibregl-popup-content b{color:#f3e9d2}.pp small{color:#cdbd98}
   .maplibregl-popup-tip{border-top-color:#141b22!important;border-bottom-color:#141b22!important}
+  /* overlays */
+  .ov{position:absolute;inset:0;z-index:20;background:rgba(10,14,18,.72);display:none;align-items:center;justify-content:center}
+  .ov.show{display:flex}
+  .panel{background:#161e26;border:1px solid #b08d57;border-radius:8px;max-width:440px;width:92%;max-height:86%;overflow:auto;padding:22px 22px 18px;color:#efe3c6;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .panel h2{margin:0 0 4px;font-size:20px;color:#f3e9d2;letter-spacing:.5px}
+  .panel p.sub{margin:0 0 14px;font-size:13px;color:#cdbd98}
+  .panel label{display:block;font-size:12px;color:#cdbd98;margin:10px 0 3px}
+  .panel input{width:100%;box-sizing:border-box;background:#0f151b;border:1px solid #3c5060;border-radius:5px;color:#f3e9d2;padding:9px 11px;font:15px "EB Garamond",serif}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#a5281f;color:#fff;border:1px solid #b08d57;border-radius:5px;padding:10px 16px;font:600 14px "EB Garamond",serif;cursor:pointer;margin-top:12px}
+  .btn.sec{background:#26323c;color:#e8d9b0}
+  .btn:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .plist{margin:6px 0 0;border-top:1px solid #2a3a46}
+  .pitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid #26323c}
+  .pitem b{color:#f3e9d2}.pitem small{color:#9fb0bd}
+  .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;max-height:280px;overflow:auto}
+  .cbtn{display:flex;align-items:center;gap:7px;background:#0f151b;border:1px solid #2a3a46;border-radius:5px;padding:7px 9px;color:#e8d9b0;font:13px "EB Garamond",serif;cursor:pointer;text-align:left}
+  .cbtn:hover{border-color:#b08d57}.cbtn:disabled{opacity:.34;cursor:default}
+  .cbtn .sw{width:13px;height:13px;border-radius:3px;border:1px solid rgba(0,0,0,.4);flex:none}
+  .err{color:#ff9b85;font-size:12.5px;margin-top:8px;min-height:1em}
+  .lk{color:#ffe08a;cursor:pointer;text-decoration:underline;font-size:12.5px}
+  .mut{color:#9fb0bd;font-size:12px}
 </style>
 </head>
 <body>
 <div id="map"></div>
-<div class="ttl"><h1>Odyssea — Monde · 1939 (jouable)</h1>
-<p>Phase 2 : unités, déplacement par adjacence, conquête. Clique une unité, puis une province voisine surlignée pour t'y déplacer (et conquérir si ennemie).</p></div>
-<div class="tgl"><button id="bTerr" class="on">Terrain</button><button id="bPol">Politique</button><button id="bTour">Fin de tour ▸</button></div>
+<div class="ttl"><h1>Odyssea — Monde · 1939</h1>
+<p id="ttlp">Clique une unité, puis une province voisine surlignée pour t'y déplacer (et conquérir si ennemie).</p>
+<div class="who" id="who"></div></div>
+<div class="tgl"><button id="bTerr" class="on">Terrain</button><button id="bPol">Politique</button><button id="bStart" style="display:none">Démarrer</button><button id="bTour">Fin de tour ▸</button><button id="bLobby">Parties</button></div>
 <div class="hint" id="hint">Clique une unité (pastille) pour voir ses déplacements possibles.</div>
+
+<!-- mode chooser -->
+<div class="ov" id="ovMode"><div class="panel">
+  <h2>Odyssea — Carte monde</h2>
+  <p class="sub">Comment veux-tu jouer ?</p>
+  <button class="btn" id="goMulti">Multijoueur (compte Odyssea)</button>
+  <button class="btn sec" id="goSolo">Solo — bac à sable</button>
+  <p class="mut" style="margin-top:14px">Le multijoueur utilise ton compte du jeu. Chaque joueur dirige un pays, les coups sont synchronisés et la partie continue d'exister même quand personne n'est connecté.</p>
+</div></div>
+
+<!-- auth -->
+<div class="ov" id="ovAuth"><div class="panel">
+  <h2>Connexion</h2>
+  <p class="sub">Même compte que le jeu Odyssea.</p>
+  <label>Adresse e-mail</label><input id="aMail" type="email" autocomplete="username">
+  <label>Mot de passe</label><input id="aPass" type="password" autocomplete="current-password">
+  <div class="err" id="aErr"></div>
+  <button class="btn" id="aGo">Se connecter</button>
+  <button class="btn sec" id="aBack">Retour</button>
+</div></div>
+
+<!-- lobby -->
+<div class="ov" id="ovLobby"><div class="panel">
+  <h2>Parties</h2>
+  <p class="sub" id="lobWho"></p>
+  <div class="row"><input id="newName" placeholder="Nom de la nouvelle partie"><button class="btn" id="newGo" style="margin-top:0">Créer</button></div>
+  <div class="err" id="lobErr"></div>
+  <div id="plist" class="plist"></div>
+  <button class="btn sec" id="lobClose">Fermer</button>
+</div></div>
+
+<!-- country picker -->
+<div class="ov" id="ovPick"><div class="panel">
+  <h2>Choisis ton pays</h2>
+  <p class="sub" id="pickSub"></p>
+  <div class="err" id="pickErr"></div>
+  <div class="cgrid" id="cgrid"></div>
+  <button class="btn sec" id="pickBack" style="margin-top:14px">Retour</button>
+</div></div>
+
 <script>
+const SBURL="https://bwfixzpgdaqlptrhivql.supabase.co", SBKEY="sb_publishable_PlBqYhuM9cWXEfm54u3RyA_tWbn47M4";
+const SB=(globalThis.supabase&&globalThis.supabase.createClient)?globalThis.supabase.createClient(SBURL,SBKEY):null;
+const $=id=>document.getElementById(id);
 const map=new maplibregl.Map({container:"map",
   style:{version:8,sources:{
     terrain:{type:"raster",tiles:["tiles/{z}/{x}/{y}.webp"],tileSize:1024,minzoom:0,maxzoom:5,attribution:""}
@@ -42,8 +112,13 @@ const map=new maplibregl.Map({container:"map",
   center:[16,40], zoom:2.1, maxZoom:7, minZoom:1.3, renderWorldCopies:true, attributionControl:false});
 map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
 map.addControl(new maplibregl.ScaleControl({unit:"metric"}),"bottom-left");
+
 let FID={}, U={}, markers={}, selId=null, moveSet=[], navSet=[], pol=false;
-const hint=(t)=>document.getElementById("hint").textContent=t;
+let COUNTRYCOL={}, COUNTRYNAME={}, CAPS=[];
+const MP={on:false, party:null, pays:null, host:false, tour:1, chan:null, me:null, pseudo:null, statut:null};
+const hint=t=>$("hint").textContent=t;
+const show=(id,on)=>$(id).classList.toggle("show",on);
+
 map.on("load",async()=>{
   const prov=await (await fetch("world.geojson")).json();
   map.addSource("prov",{type:"geojson",data:prov});
@@ -55,7 +130,6 @@ map.on("load",async()=>{
       ["boolean",["feature-state","nav"],false],0.42,
       ["boolean",["feature-state","conq"],false],0.5,
       ["boolean",["feature-state","hover"],false],0.3, 0.0]}});
-  // sea mask (aligned to provinces) — hides coastal overhang; shown in Politique, hidden over terrain
   map.addSource("sea",{type:"geojson",data:await (await fetch("sea.geojson")).json()});
   map.addLayer({id:"sea",type:"fill",source:"sea",paint:{"fill-color":"#223642","fill-opacity":0}});
   map.addLayer({id:"seab",type:"line",source:"sea",paint:{"line-color":"#3f5668","line-width":["interpolate",["linear"],["zoom"],2,0.3,6,1.1],"line-opacity":0.5}});
@@ -63,55 +137,37 @@ map.on("load",async()=>{
   map.addLayer({id:"navln",type:"line",source:"prov",paint:{"line-color":"#6cc6ff","line-width":1.8,"line-dasharray":[2,1.5],"line-opacity":["case",["boolean",["feature-state","nav"],false],0.9,0]}});
   map.addLayer({id:"sel",type:"line",source:"prov",paint:{"line-color":"#fff6da","line-width":2.6,"line-opacity":0.95},filter:["==",["get","id"],-1]});
   for(const f of prov.features){
-    FID[f.id]=f.properties;
-    if(f.properties.t===7){
-      const el=document.createElement("div");el.className="cap";el.textContent=f.properties.n;
-      new maplibregl.Marker({element:el,anchor:"bottom",offset:[0,-13]}).setLngLat([f.properties.cx,f.properties.cy]).addTo(map);
-      // a garrison unit at each capital (demo)
-      U[f.id]={cc:f.properties.cc,col:f.properties.col,str:3+Math.floor(Math.random()*6)};
+    FID[f.id]=f.properties; const p=f.properties;
+    if(p.cc && COUNTRYCOL[p.cc]==null){COUNTRYCOL[p.cc]=p.col;COUNTRYNAME[p.cc]=p.cn;}
+    if(p.t===7){
+      const el=document.createElement("div");el.className="cap";el.textContent=p.n;
+      new maplibregl.Marker({element:el,anchor:"bottom",offset:[0,-13]}).setLngLat([p.cx,p.cy]).addTo(map);
+      CAPS.push(+f.id);
     }
   }
-  const drawUnit=(id)=>{
+  const colOf=cc=>COUNTRYCOL[cc]||"#888";
+
+  // ---------- unit rendering (shared solo/online) ----------
+  const drawUnit=id=>{
     const u=U[id], p=FID[id];
-    const el=document.createElement("div");el.className="unit";el.textContent=u.str;
-    el.style.borderColor=u.col;
-    el.onclick=(ev)=>{ev.stopPropagation();pickUnit(id);};
-    const m=new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([p.cx,p.cy]).addTo(map);
-    markers[id]={m,el};
+    const el=document.createElement("div");el.className="unit"+(MP.on&&u.cc===MP.pays?" mine":"");
+    el.textContent=u.str; el.style.borderColor=u.col||colOf(u.cc);
+    el.onclick=ev=>{ev.stopPropagation();pickUnit(id);};
+    markers[id]={m:new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([p.cx,p.cy]).addTo(map),el};
   };
-  for(const id in U) drawUnit(+id);
-  const mc=map.getContainer();
-  const upd=()=>{mc.classList.toggle("z4",map.getZoom()>=3.4);mc.classList.toggle("z3",map.getZoom()>=2.6);};upd();map.on("zoom",upd);
-  // viewport-culled province/city name labels (appear when zoomed in)
-  const labelM={};
-  const updLabels=()=>{
-    const z=map.getZoom();
-    if(z<4.3){for(const k in labelM){labelM[k].remove();delete labelM[k];}return;}
-    const bb=map.getBounds();
-    const cands=[];const seenId={};
-    for(const f of map.querySourceFeatures("prov")){
-      const id=f.id;if(id==null||seenId[id])continue;const p=f.properties;if(p.t===7)continue;
-      if(p.cx==null||p.cy==null)continue;if(!bb.contains([p.cx,p.cy]))continue;
-      seenId[id]=1;cands.push(p);
-    }
-    // cities first, then provinces; cap to keep it readable
-    cands.sort((a,b)=>(b.t===5?1:0)-(a.t===5?1:0));
-    const keep={};
-    for(const p of cands.slice(0,180)){
-      keep[p.id]=1;
-      if(!labelM[p.id]){const el=document.createElement("div");el.className="plabel"+(p.t===5?" city":"");el.textContent=p.n;
-        labelM[p.id]=new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([p.cx,p.cy]).addTo(map);}
-    }
-    for(const k in labelM){if(!keep[k]){labelM[k].remove();delete labelM[k];}}
-  };
-  map.on("moveend",updLabels);map.on("sourcedata",e=>{if(e.sourceId==="prov"&&e.isSourceLoaded)updLabels();});updLabels();
+  const removeUnit=id=>{if(markers[id]){markers[id].m.remove();delete markers[id];}delete U[id];};
+  const clearAllUnits=()=>{for(const id in markers){markers[id].m.remove();}markers={};U={};};
+  const conquer=(id,cc)=>{FID[id].cc=cc;FID[id].ocol=colOf(cc);map.setFeatureState({source:"prov",id},{oc:colOf(cc),conq:true});};
+
   const clearSel=()=>{
     if(selId!==null){map.setFeatureState({source:"prov",id:selId},{sel:false});if(markers[selId])markers[selId].el.classList.remove("sel");}
     for(const n of moveSet)map.setFeatureState({source:"prov",id:n},{move:false});
     for(const n of navSet)map.setFeatureState({source:"prov",id:n},{nav:false});
     moveSet=[];navSet=[];selId=null;map.setFilter("sel",["==",["get","id"],-1]);
   };
-  const pickUnit=(id)=>{
+  const pickUnit=id=>{
+    if(MP.on && U[id] && U[id].cc!==MP.pays){ // can't move others' armies
+      hint(`Armée de ${COUNTRYNAME[U[id].cc]||U[id].cc} (force ${U[id].str}) — tu ne diriges que ${COUNTRYNAME[MP.pays]}.`);return;}
     clearSel();selId=id;map.setFeatureState({source:"prov",id},{sel:true});
     map.setFilter("sel",["==",["get","id"],id]);if(markers[id])markers[id].el.classList.add("sel");
     moveSet=(FID[id].a||[]).slice();
@@ -120,34 +176,33 @@ map.on("load",async()=>{
     for(const n of navSet)map.setFeatureState({source:"prov",id:n},{nav:true});
     hint(`Unité de ${FID[id].cn} (force ${U[id].str}) — or = voisins terrestres, bleu = débarquement naval.`);
   };
-  const removeUnit=(id)=>{if(markers[id]){markers[id].m.remove();delete markers[id];}delete U[id];};
-  const conquer=(id,u)=>{FID[id].cc=u.cc;FID[id].ocol=u.col;map.setFeatureState({source:"prov",id},{oc:u.col,conq:true});};
-  const moveUnit=(target)=>{
-    const u=U[selId];const from=selId;const def=U[target];
-    let msg;
-    if(def && def.cc===u.cc){ // merge friendly stacks
-      def.str+=u.str; removeUnit(from); markers[target].el.textContent=def.str;
-      msg=`Renfort : ${FID[target].n} (force ${def.str}).`; clearSel(); pickUnit(target); hint(msg); return;
+
+  // ---------- SOLO move / turn ----------
+  const moveSolo=target=>{
+    const u=U[selId];const from=selId;const def=U[target];let msg;
+    if(def && def.cc===u.cc){def.str+=u.str;removeUnit(from);markers[target].el.textContent=def.str;
+      clearSel();pickUnit(target);hint(`Renfort : ${FID[target].n} (force ${def.str}).`);return;}
+    if(def){
+      if(u.str>def.str){u.str-=def.str;removeUnit(target);removeUnit(from);U[target]=u;conquer(target,u.cc);drawUnit(target);
+        clearSel();pickUnit(target);hint(`Victoire ! ${FID[target].n} prise (force ${u.str}).`);return;}
+      else{def.str-=u.str;removeUnit(from);if(def.str<=0){removeUnit(target);hint("Égalité : les deux unités sont détruites.");}
+        else{markers[target].el.textContent=def.str;hint(`Attaque repoussée ! Défenseur restant : ${def.str}.`);}clearSel();return;}
     }
-    if(def){ // COMBAT
-      if(u.str>def.str){ u.str-=def.str; removeUnit(target); removeUnit(from); U[target]=u; conquer(target,u); drawUnit(target);
-        msg=`Victoire ! ${FID[target].n} prise (force restante ${u.str}).`; clearSel(); pickUnit(target); hint(msg); return; }
-      else { def.str-=u.str; removeUnit(from); if(def.str<=0){removeUnit(target);msg=`Égalité : les deux unités sont détruites.`;}
-        else{markers[target].el.textContent=def.str;msg=`Attaque repoussée ! Défenseur restant : ${def.str}.`;} clearSel(); hint(msg); return; }
-    }
-    // empty province: move (and conquer if enemy territory)
-    const conq = FID[target].cc!==u.cc;
-    removeUnit(from); U[target]=u; if(conq) conquer(target,u); drawUnit(target);
-    clearSel(); pickUnit(target); hint(conq?`Province conquise (force ${u.str}).`:`Unité déplacée.`);
+    const conq=FID[target].cc!==u.cc;removeUnit(from);U[target]=u;if(conq)conquer(target,u.cc);drawUnit(target);
+    clearSel();pickUnit(target);hint(conq?`Province conquise (force ${u.str}).`:"Unité déplacée.");
   };
-  let turn=1;
-  const endTurn=()=>{
-    turn++;
-    for(const id in U){U[id].str+=1; if(markers[id])markers[id].el.textContent=U[id].str;}
-    // production: each capital without a unit spawns one for its current owner
-    for(const id in FID){ if(FID[id].t===7 && !U[id]){ const p=FID[id]; U[id]={cc:p.cc,col:(p.ocol||p.col),str:2}; drawUnit(+id); } }
-    hint(`Tour ${turn} — production : unités renforcées (+1), capitales réapprovisionnées.`);
+  const endSolo=()=>{
+    MP.tour++;for(const id in U){U[id].str+=1;if(markers[id])markers[id].el.textContent=U[id].str;}
+    for(const id of CAPS){if(!U[id]){const p=FID[id];U[id]={cc:p.cc,col:colOf(p.cc),str:2};drawUnit(+id);}}
+    hint(`Tour ${MP.tour} — unités renforcées (+1), capitales réapprovisionnées.`);
   };
+  const seedSolo=()=>{clearAllUnits();for(const id of CAPS){const p=FID[id];U[id]={cc:p.cc,col:colOf(p.cc),str:3+Math.floor(Math.random()*6)};drawUnit(+id);}};
+
+  // ---------- dispatch ----------
+  const moveUnit=target=>{ if(MP.on) doMove(selId,target); else moveSolo(target); };
+  const endTurn=()=>{ if(MP.on) doEndTurn(); else endSolo(); };
+
+  // ---------- interactions ----------
   map.on("mousemove","fill",e=>{map.getCanvas().style.cursor="pointer";const id=e.features[0].id;
     if(window._h!==id){if(window._h!=null)map.setFeatureState({source:"prov",id:window._h},{hover:false});window._h=id;map.setFeatureState({source:"prov",id},{hover:true});}});
   map.on("mouseleave","fill",()=>{map.getCanvas().style.cursor="";if(window._h!=null)map.setFeatureState({source:"prov",id:window._h},{hover:false});window._h=null;});
@@ -161,7 +216,8 @@ map.on("load",async()=>{
   map.on("click","sea",e=>{if(selId!==null)return;const p=e.features[0].properties;
     new maplibregl.Popup({closeButton:false,offset:8}).setLngLat(e.lngLat)
       .setHTML(`<div class="pp"><b>${p.n}</b><br><small>Zone maritime</small></div>`).addTo(map);});
-  const setPol=p=>{pol=p;bTerr.classList.toggle("on",!p);bPol.classList.toggle("on",p);
+
+  const setPol=p=>{pol=p;$("bTerr").classList.toggle("on",!p);$("bPol").classList.toggle("on",p);
     map.setPaintProperty("sea","fill-opacity",p?1:0);
     map.setPaintProperty("fill","fill-opacity",["case",
       ["boolean",["feature-state","sel"],false],p?0.8:0.62,
@@ -169,9 +225,197 @@ map.on("load",async()=>{
       ["boolean",["feature-state","nav"],false],p?0.55:0.42,
       ["boolean",["feature-state","conq"],false],p?0.7:0.5,
       ["boolean",["feature-state","hover"],false],p?0.6:0.3,p?0.5:0.0]);};
-  bTerr.onclick=()=>setPol(false);bPol.onclick=()=>setPol(true);
-  document.getElementById("bTour").onclick=endTurn;
-  window.__pick=pickUnit;window.__move=moveUnit;window.__U=U;window.__FID=FID;window.__end=endTurn;
+  $("bTerr").onclick=()=>setPol(false);$("bPol").onclick=()=>setPol(true);
+  $("bTour").onclick=endTurn;
+
+  // labels + zoom classes
+  const mc=map.getContainer();
+  const upd=()=>{mc.classList.toggle("z4",map.getZoom()>=3.4);mc.classList.toggle("z3",map.getZoom()>=2.6);};upd();map.on("zoom",upd);
+  const labelM={};
+  const updLabels=()=>{
+    const z=map.getZoom();
+    if(z<4.3){for(const k in labelM){labelM[k].remove();delete labelM[k];}return;}
+    const bb=map.getBounds();const cands=[];const seenId={};
+    for(const f of map.querySourceFeatures("prov")){
+      const id=f.id;if(id==null||seenId[id])continue;const p=f.properties;if(p.t===7)continue;
+      if(p.cx==null||p.cy==null)continue;if(!bb.contains([p.cx,p.cy]))continue;seenId[id]=1;cands.push(p);}
+    cands.sort((a,b)=>(b.t===5?1:0)-(a.t===5?1:0));const keep={};
+    for(const p of cands.slice(0,180)){keep[p.id]=1;
+      if(!labelM[p.id]){const el=document.createElement("div");el.className="plabel"+(p.t===5?" city":"");el.textContent=p.n;
+        labelM[p.id]=new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([p.cx,p.cy]).addTo(map);}}
+    for(const k in labelM){if(!keep[k]){labelM[k].remove();delete labelM[k];}}
+  };
+  map.on("moveend",updLabels);map.on("sourcedata",e=>{if(e.sourceId==="prov"&&e.isSourceLoaded)updLabels();});updLabels();
+
+  // =====================================================================
+  //  MULTIJOUEUR (Supabase)
+  // =====================================================================
+  const setWho=()=>{
+    const w=$("who");
+    if(!MP.on){w.textContent="";$("bTour").textContent="Fin de tour ▸";return;}
+    w.innerHTML=`Partie : <b>${esc(MP.name||"")}</b> — tu joues <b>${COUNTRYNAME[MP.pays]||MP.pays}</b> · Tour ${MP.tour}`
+      +(MP.host?' · <span class="mut">hôte</span>':'');
+    $("bTour").textContent=MP.host?`Fin de tour ▸`:`Tour ${MP.tour}`;
+    $("bTour").disabled=!MP.host;
+    $("bStart").style.display=(MP.host && MP.statut!=="encours")?"":"none";
+  };
+  const esc=s=>(s||"").replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+
+  const resetTerr=()=>{ // clear all conquest overrides back to default map colours
+    for(const id in FID){ if(FID[id].ocol){ FID[id].cc=FID[id]._cc0!=null?FID[id]._cc0:FID[id].cc; delete FID[id].ocol;
+      map.setFeatureState({source:"prov",id},{oc:null,conq:false}); } }
+  };
+  // remember original ownership once
+  for(const id in FID){ FID[id]._cc0=FID[id].cc; }
+
+  async function loadOnlineState(){
+    if(!MP.party)return;
+    clearSel(); clearAllUnits(); resetTerr();
+    const [{data:terr},{data:unites},{data:pj}]=await Promise.all([
+      SB.from("carte_territoires").select("prov_id,pays").eq("partie_id",MP.party),
+      SB.from("carte_unites").select("node_id,pays,force").eq("partie_id",MP.party),
+      SB.from("carte_parties").select("tour,statut,nom").eq("id",MP.party).single()
+    ]);
+    if(pj){MP.tour=pj.tour||1;MP.statut=pj.statut;MP.name=pj.nom;}
+    (terr||[]).forEach(t=>{ if(FID[t.prov_id]){FID[t.prov_id].cc=t.pays;FID[t.prov_id].ocol=colOf(t.pays);
+      map.setFeatureState({source:"prov",id:t.prov_id},{oc:colOf(t.pays),conq:true});} });
+    (unites||[]).forEach(u=>{ if(FID[u.node_id]){U[u.node_id]={cc:u.pays,col:colOf(u.pays),str:u.force};drawUnit(u.node_id);} });
+    setWho();
+    if(MP.statut!=="encours" && MP.host) hint("Partie prête. Clique « Démarrer » dans Parties pour placer les armées de départ.");
+    else if(MP.statut!=="encours") hint("En attente que l'hôte démarre la partie.");
+    else hint(`À toi de jouer ${COUNTRYNAME[MP.pays]} — clique une de tes unités.`);
+  }
+
+  function subscribe(){
+    if(MP.chan){SB.removeChannel(MP.chan);MP.chan=null;}
+    const f=`partie_id=eq.${MP.party}`;
+    MP.chan=SB.channel("carte-"+MP.party)
+      .on("postgres_changes",{event:"*",schema:"public",table:"carte_unites",filter:f},()=>loadOnlineState())
+      .on("postgres_changes",{event:"*",schema:"public",table:"carte_territoires",filter:f},()=>loadOnlineState())
+      .on("postgres_changes",{event:"*",schema:"public",table:"carte_parties",filter:`id=eq.${MP.party}`},()=>loadOnlineState())
+      .subscribe();
+  }
+
+  async function doMove(from,to){
+    clearSel();
+    const {error}=await SB.rpc("carte_jouer_coup",{p_partie:MP.party,p_from:from,p_to:to});
+    if(error){hint("Coup refusé : "+error.message);}
+    // realtime refresh will redraw; also refresh now for snappiness
+    loadOnlineState();
+  }
+  async function doEndTurn(){
+    const {error}=await SB.rpc("carte_fin_tour",{p_partie:MP.party});
+    if(error){hint("Fin de tour refusée : "+error.message);return;}
+    loadOnlineState();
+  }
+  async function hostStart(){
+    const units=CAPS.map(id=>({node:id,pays:FID[id].cc,force:3}));
+    const {error}=await SB.rpc("carte_demarrer",{p_partie:MP.party,p_unites:units});
+    if(error){alert("Démarrage impossible : "+error.message);return;}
+    loadOnlineState();
+  }
+
+  async function enterParty(id,name,host){
+    MP.on=true;MP.party=id;MP.name=name;MP.host=host;
+    show("ovLobby",false);show("ovPick",false);show("ovMode",false);
+    $("ttlp").textContent="Multijoueur — tu diriges un pays. Clique une de tes unités, puis une province voisine surlignée.";
+    await loadOnlineState(); subscribe();
+  }
+
+  // ---------- auth ----------
+  async function currentUser(){ if(!SB)return null; const {data}=await SB.auth.getUser(); return data?data.user:null; }
+  async function ensurePseudo(){ if(MP.pseudo)return; try{const {data}=await SB.from("profiles").select("pseudo").eq("id",MP.me).single(); MP.pseudo=data?data.pseudo:null;}catch(e){} }
+
+  // ---------- lobby ----------
+  async function openLobby(){
+    if(!SB){alert("Le multijoueur n'est pas disponible ici.");return;}
+    const u=await currentUser();
+    if(!u){show("ovAuth",true);return;}
+    MP.me=u.id; await ensurePseudo();
+    $("lobWho").textContent=MP.pseudo?`Connecté : ${MP.pseudo}`:"Connecté.";
+    $("lobErr").textContent="";
+    show("ovMode",false);show("ovLobby",true);
+    await refreshParties();
+  }
+  async function refreshParties(){
+    const {data,error}=await SB.from("carte_parties").select("id,nom,hote,tour,statut").in("statut",["ouverte","encours"]).order("creee",{ascending:false}).limit(40);
+    const box=$("plist");box.innerHTML="";
+    if(error){$("lobErr").textContent=error.message;return;}
+    if(!data||!data.length){box.innerHTML='<p class="mut" style="padding:10px 0">Aucune partie. Crée la première !</p>';return;}
+    // which ones I'm already in + my country
+    const {data:mine}=await SB.from("carte_joueurs").select("partie_id,pays").eq("user_id",MP.me);
+    const mineMap={};(mine||[]).forEach(m=>mineMap[m.partie_id]=m.pays);
+    data.forEach(p=>{
+      const div=document.createElement("div");div.className="pitem";
+      const inIt=mineMap[p.id];
+      const right=inIt
+        ? `<button class="btn" style="margin:0;padding:6px 12px" data-go="${p.id}">Reprendre (${COUNTRYNAME[inIt]||inIt})</button>`
+        : `<button class="btn sec" style="margin:0;padding:6px 12px" data-join="${p.id}">Rejoindre</button>`;
+      div.innerHTML=`<span><b>${esc(p.nom)}</b><br><small>${p.statut==='encours'?'En cours':'Ouverte'} · tour ${p.tour}${p.hote===MP.me?' · hôte':''}</small></span>`;
+      const wrap=document.createElement("span");wrap.innerHTML=right;div.appendChild(wrap);
+      box.appendChild(div);
+    });
+    box.querySelectorAll("[data-join]").forEach(b=>b.onclick=()=>openPick(b.getAttribute("data-join")));
+    box.querySelectorAll("[data-go]").forEach(b=>b.onclick=async()=>{
+      const id=b.getAttribute("data-go");const p=data.find(x=>x.id===id);
+      MP.pays=mineMap[id]; await enterParty(id,p.nom,p.hote===MP.me);
+    });
+  }
+  async function createParty(){
+    const nom=($("newName").value||"").trim(); if(!nom){$("lobErr").textContent="Donne un nom.";return;}
+    const {data,error}=await SB.from("carte_parties").insert({nom,hote:MP.me}).select().single();
+    if(error){$("lobErr").textContent=error.message;return;}
+    $("newName").value="";
+    openPick(data.id,true,nom); // host picks country first
+  }
+
+  // ---------- country picker ----------
+  let pickCtx=null;
+  async function openPick(partyId,isHost,name){
+    pickCtx={partyId,isHost:!!isHost,name:name||""};
+    const {data:taken}=await SB.from("carte_joueurs").select("pays").eq("partie_id",partyId);
+    const takenSet={};(taken||[]).forEach(t=>takenSet[t.pays]=1);
+    if(!pickCtx.name){const {data:pp}=await SB.from("carte_parties").select("nom,hote").eq("id",partyId).single();if(pp){pickCtx.name=pp.nom;pickCtx.isHost=pp.hote===MP.me;}}
+    $("pickSub").textContent=`Partie « ${pickCtx.name} » — un pays = un joueur.`;
+    $("pickErr").textContent="";
+    const grid=$("cgrid");grid.innerHTML="";
+    Object.keys(COUNTRYNAME).sort((a,b)=>COUNTRYNAME[a].localeCompare(COUNTRYNAME[b])).forEach(cc=>{
+      const b=document.createElement("button");b.className="cbtn";b.disabled=!!takenSet[cc];
+      b.innerHTML=`<span class="sw" style="background:${colOf(cc)}"></span><span>${esc(COUNTRYNAME[cc])}${takenSet[cc]?' · pris':''}</span>`;
+      b.onclick=()=>choose(cc);grid.appendChild(b);
+    });
+    show("ovLobby",false);show("ovPick",true);
+  }
+  async function choose(cc){
+    $("pickErr").textContent="";
+    const {error}=await SB.from("carte_joueurs").insert({partie_id:pickCtx.partyId,user_id:MP.me,pays:cc,pseudo:MP.pseudo});
+    if(error){$("pickErr").textContent=(error.code==="23505")?"Ce pays vient d'être pris.":error.message;return;}
+    MP.pays=cc;
+    await enterParty(pickCtx.partyId,pickCtx.name,pickCtx.isHost);
+    if(pickCtx.isHost) hint("Tu es l'hôte. Ouvre « Parties » puis « Démarrer » pour lancer les armées de départ.");
+  }
+
+  // ---------- wire overlays ----------
+  $("bLobby").onclick=openLobby;
+  $("goMulti").onclick=openLobby;
+  $("goSolo").onclick=()=>{show("ovMode",false);seedSolo();hint("Bac à sable : bouge n'importe quelle unité. Rien n'est sauvegardé.");};
+  $("aGo").onclick=async()=>{
+    $("aErr").textContent="";
+    const {error}=await SB.auth.signInWithPassword({email:$("aMail").value.trim(),password:$("aPass").value});
+    if(error){$("aErr").textContent="Connexion refusée : "+error.message;return;}
+    show("ovAuth",false);openLobby();
+  };
+  $("aBack").onclick=()=>{show("ovAuth",false);show("ovMode",true);};
+  $("newGo").onclick=createParty;
+  $("lobClose").onclick=()=>show("ovLobby",false);
+  $("pickBack").onclick=()=>{show("ovPick",false);show("ovLobby",true);refreshParties();};
+
+  $("bStart").onclick=()=>{ if(MP.host) hostStart(); };
+
+  // ---------- boot ----------
+  window.__pick=pickUnit;window.__move=moveUnit;window.__U=U;window.__FID=FID;window.__MP=MP;
+  if(SB){ show("ovMode",true); /* choose solo or multi; solo seeds on demand */ }
+  else { seedSolo(); hint("Mode hors-ligne : bac à sable. Bouge n'importe quelle unité."); }
 });
 </script>
 </body>
