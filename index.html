@@ -4989,8 +4989,6 @@ function mlInit(){
       ML.addSource("prov",{type:"geojson",data:prov,promoteId:"id"});
       ML.addLayer({id:"pfill",type:"fill",source:"prov",paint:{"fill-color":["coalesce",["feature-state","oc"],["get","col"]],"fill-opacity":["case",["boolean",["feature-state","move"],false],0.6,["boolean",["feature-state","atk"],false],0.6,["boolean",["feature-state","cq"],false],0.72,0]}});
       ML.addLayer({id:"pline",type:"line",source:"prov",paint:{"line-color":"#14120a","line-width":0.5,"line-opacity":0}});
-      // provinces absentes des tuiles cuites (ex. Belize) : on les dessine en vecteur (bordure visible)
-      ML.addLayer({id:"newbord",type:"line",source:"prov",filter:["in",["id"],["literal",[3167,2115]]],paint:{"line-color":"#14120a","line-width":1.1,"line-opacity":0.8}});
       // brouillard de guerre : assombrit legerement les provinces non vues
       ML.addLayer({id:"fog",type:"fill",source:"prov",paint:{"fill-color":"#0a0f14","fill-opacity":["case",["boolean",["feature-state","fog"],false],0.33,0]}});
       // zones maritimes (cliquables pour le naval)
@@ -5021,9 +5019,7 @@ function mlInit(){
 function mlPaintOwners(){if(!MLready||typeof NLAND==="undefined")return;const useFill=typeof fillOf==="function";
   for(let i=0;i<NLAND;i++){const o=owner(i);let col=useFill?fillOf(i,o):((o&&o!==(PV[i]&&PV[i].o))?mlColor(o):null);
     if(col&&col!=="rgba(0,0,0,0)")ML.setFeatureState({source:"prov",id:i},{oc:col,cq:true});
-    else ML.setFeatureState({source:"prov",id:i},{cq:false});}
-  // Belize (3167) + Gibraltar (2115) : toujours visibles en overlay (tuiles cuites incompletes/trop petites)
-  for(const id of [3167,2115]){const fc=useFill?fillOf(id,owner(id)):null;ML.setFeatureState({source:"prov",id},{oc:(fc&&fc!=="rgba(0,0,0,0)")?fc:mlColor(owner(id)),cq:true});}}
+    else ML.setFeatureState({source:"prov",id:i},{cq:false});}}
 // capitales (étoiles) — discret, se met à jour avec les propriétaires
 let MLCAP=[];
 function mlDrawCaps(){if(!MLready)return;for(const m of MLCAP)m.remove();MLCAP=[];} // etoiles de capitale retirees
