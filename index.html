@@ -1063,6 +1063,20 @@ svg.flag{overflow:hidden}
 </style>
 <script src="lib/supabase-2.121.0.js"></script>
 <script data-boot="era">try{document.documentElement.dataset.era=localStorage.getItem("ody-era")||"antique"}catch(e){document.documentElement.dataset.era="antique"}</script>
+<link href="carte-monde/maplibre-gl.css" rel="stylesheet"><script src="carte-monde/maplibre-gl.js"></script>
+<style>#mlmap{position:absolute;inset:0;z-index:0}#mlmap .maplibregl-canvas{outline:none}
+.mlu{position:absolute;top:0;left:0;display:flex;align-items:center;gap:3px;width:max-content;font:700 10px/1 system-ui,Arial;color:#fff;background:#888;border:1.5px solid rgba(255,255,255,.85);border-radius:4px;padding:2px 4px;white-space:nowrap;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.5);text-shadow:0 1px 1px rgba(0,0,0,.6)}
+.mlu .g{width:7px;height:7px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,.4)}
+.mlu .n{background:rgba(0,0,0,.35);border-radius:3px;padding:0 3px;font-size:9px}
+.mlu.en{opacity:.85;border-style:dashed}
+.mlu.sel{border-color:#ffd24a;border-width:2.5px;box-shadow:0 0 0 2px rgba(255,210,74,.5),0 1px 4px rgba(0,0,0,.6);z-index:4}
+.mlu.ft{animation:mlfight 1s infinite}.mlu.ft::after{content:"⚔";margin-left:2px;font-size:9px}
+@keyframes mlfight{0%,100%{box-shadow:0 0 0 1px rgba(255,60,40,.9),0 1px 3px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 3px rgba(255,60,40,.6),0 1px 3px rgba(0,0,0,.5)}}
+.mlcap{position:absolute;top:0;left:0;font-size:12px;line-height:1;text-shadow:0 0 2px #000,0 1px 1px #000;pointer-events:none;opacity:.9;transform-origin:center}
+.mlcap.me{font-size:15px;filter:drop-shadow(0 0 3px rgba(255,210,74,.9))}
+.mllbl{position:absolute;font:600 11px/1 system-ui,Arial;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 6px #000;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);letter-spacing:.2px}
+.mllbl.cap{font-size:12.5px;font-weight:700}
+.mllbl.city::before{content:"◦ ";opacity:.85}</style>
 </head>
 <body>
 
@@ -1718,7 +1732,7 @@ function focus(code){const ps=GS?.custom?.[code]?PV.filter(p=>p.i<NLAND&&owner(p
   const home=ps.filter(p=>p.r===COUNTRY_NAME(code)),s=home.length?home:ps;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of s){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}
   const{a}=aspect();vb.w=Math.max(160,(x1-x0)*1.8,(y1-y0)*1.8/a);vb.x=(x0+x1)/2-vb.w/2;vb.y=(y0+y1)/2-vb.w*a/2;clamp();schedule()}
-const toMapRaw=(cx,cy)=>{const r=$("stage").getBoundingClientRect();return[vb.x+(cx-r.left)/r.width*vb.w,vb.y+(cy-r.top)/r.height*vb.h]};
+let toMapRaw=(cx,cy)=>{const r=$("stage").getBoundingClientRect();return[vb.x+(cx-r.left)/r.width*vb.w,vb.y+(cy-r.top)/r.height*vb.h]};
 const toMap=(cx,cy)=>{const[x,y]=toMapRaw(cx,cy);return[wrapX(x),y]};
 svg.addEventListener("wheel",e=>{e.preventDefault();const[mx,my]=toMapRaw(e.clientX,e.clientY);zoomAt(mx,my,Math.exp(e.deltaY*.0015))},{passive:false});
 const ptrs=new Map();let moved=0,downT=null;
@@ -4958,7 +4972,150 @@ async function start(d){
   if(state.tab==="map")state.tab="games";
   render();if(state.user)loadMap().catch(()=>{})}
 window.claude?.hot?.snapshot?.(()=>snap());
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+/* ===== Couche d'affichage MapLibre (remplace le SVG ; greffée sans toucher au reste) ===== */
+let ML=null,MLready=false;
+const mlColor=cc=>(MAP.countries[cc]&&MAP.countries[cc].c)||"#8a8a8a";
+function mlInit(){
+  if(ML||typeof maplibregl==="undefined")return;
+  const stage=document.getElementById("stage");if(!stage)return;
+  const d=document.createElement("div");d.id="mlmap";stage.insertBefore(d,stage.firstChild);
+  const w=document.getElementById("world");if(w)w.style.display="none";
+  const ov=document.getElementById("ov");if(ov)ov.style.display="none";
+  ML=new maplibregl.Map({container:"mlmap",style:{version:8,sources:{relief:{type:"raster",tiles:["carte-monde/tiles/{z}/{x}/{y}.webp"],tileSize:1024,minzoom:0,maxzoom:5}},layers:[{id:"bg",type:"background",paint:{"background-color":"#223642"}},{id:"relief",type:"raster",source:"relief"}]},center:[8,42],zoom:3.2,attributionControl:false,dragRotate:false});
+  ML.on("load",async()=>{
+    try{
+      const prov=await (await fetch("world2.geojson")).json();
+      ML.addSource("prov",{type:"geojson",data:prov,promoteId:"id"});
+      ML.addLayer({id:"pfill",type:"fill",source:"prov",paint:{"fill-color":["coalesce",["feature-state","oc"],["get","col"]],"fill-opacity":["case",["boolean",["feature-state","move"],false],0.6,["boolean",["feature-state","atk"],false],0.6,["boolean",["feature-state","cq"],false],0.72,0]}});
+      ML.addLayer({id:"pline",type:"line",source:"prov",paint:{"line-color":"#14120a","line-width":0.5,"line-opacity":0}});
+      // provinces absentes des tuiles cuites (ex. Belize) : on les dessine en vecteur (bordure visible)
+      ML.addLayer({id:"newbord",type:"line",source:"prov",filter:["in",["id"],["literal",[3167,2115]]],paint:{"line-color":"#14120a","line-width":1.1,"line-opacity":0.8}});
+      // brouillard de guerre : assombrit legerement les provinces non vues
+      ML.addLayer({id:"fog",type:"fill",source:"prov",paint:{"fill-color":"#0a0f14","fill-opacity":["case",["boolean",["feature-state","fog"],false],0.33,0]}});
+      // zones maritimes (cliquables pour le naval)
+      try{const seaData=await (await fetch("sea.geojson")).json();ML.addSource("sea",{type:"geojson",data:seaData,promoteId:"id"});
+        ML.addLayer({id:"seafill",type:"fill",source:"sea",paint:{"fill-color":"#2aa0d8","fill-opacity":0.001}});}catch(e){console.log("sea load",e&&e.message);}
+      // tracé de route de l'unité sélectionnée
+      ML.addSource("route",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+      ML.addLayer({id:"routeln",type:"line",source:"route",paint:{"line-color":["case",["==",["get","sel"],1],"#ffd24a","#e6a828"],"line-width":["case",["==",["get","sel"],1],2.8,1.8],"line-opacity":0.9,"line-dasharray":[2,1]}});
+      MLready=true;mlPaintOwners();window.__ML=ML;
+      try{mlBuildLabels();}catch(e){console.log("labels",e&&e.message);}
+      ML.on("zoom",mlLabelZoom);
+      setTimeout(()=>{try{const me=(typeof myCode==="function")&&myCode();if(me)focus(me);else fit();}catch(e){}},120);
+      ML.on("click",ev=>{const cx=ev.originalEvent.clientX,cy=ev.originalEvent.clientY;
+        let fs=ML.queryRenderedFeatures(ev.point,{layers:["pfill"]});
+        let i=fs.length?fs[0].id:null;
+        if(i==null){const ss=ML.queryRenderedFeatures(ev.point,{layers:["seafill"]});if(ss.length)i=ss[0].id;}
+        const t=i!=null?{dataset:{i:String(i)}}:null;
+        try{tap(t,cx,cy);}catch(e){console.log("tap err",e&&e.message);}});
+    }catch(e){console.log("ML load err",e&&e.message);}
+  });
+}
+function mlPaintOwners(){if(!MLready||typeof NLAND==="undefined")return;const useFill=typeof fillOf==="function";
+  for(let i=0;i<NLAND;i++){const o=owner(i);let col=useFill?fillOf(i,o):((o&&o!==(PV[i]&&PV[i].o))?mlColor(o):null);
+    if(col&&col!=="rgba(0,0,0,0)")ML.setFeatureState({source:"prov",id:i},{oc:col,cq:true});
+    else ML.setFeatureState({source:"prov",id:i},{cq:false});}
+  // Belize (3167) + Gibraltar (2115) : toujours visibles en overlay (tuiles cuites incompletes/trop petites)
+  for(const id of [3167,2115]){const fc=useFill?fillOf(id,owner(id)):null;ML.setFeatureState({source:"prov",id},{oc:(fc&&fc!=="rgba(0,0,0,0)")?fc:mlColor(owner(id)),cq:true});}}
+// capitales (étoiles) — discret, se met à jour avec les propriétaires
+let MLCAP=[];
+function mlDrawCaps(){if(!MLready)return;for(const m of MLCAP)m.remove();MLCAP=[];} // etoiles de capitale retirees
+// --- noms de villes + capitales (marqueurs HTML, geres par zoom) ---
+let MLLBL=[],mlLblBuilt=false;
+function mlBuildLabels(){if(!MLready||typeof PV==="undefined"||typeof NLAND==="undefined")return;
+  for(const m of MLLBL)m.remove();MLLBL=[];
+  for(let i=0;i<NLAND;i++){const p=PV[i];if(!p||!p.n)continue;const cap=p.f&2,city=p.f&4;if(!cap&&!city)continue;
+    const el=document.createElement("div");el.className="mllbl "+(cap?"cap":"city");el.textContent=p.n;el.dataset.minz=cap?3.4:5.2;
+    MLLBL.push(new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([mlLon(p.x),mlLat(p.y)]).addTo(ML));}
+  mlLblBuilt=true;mlLabelZoom();}
+function mlLabelZoom(){if(!MLready)return;const z=ML.getZoom();for(const m of MLLBL){const el=m.getElement();el.style.display=(z>=+el.dataset.minz)?"":"none";}}
+// --- projection svg -> lon/lat (depuis MAP.proj) ---
+function mlLon(x){const p=MAP.proj.lon;let L=p[0]*x+p[1];if(L>180)L-=360;if(L<-180)L+=360;return L;}
+function mlLat(y){let r=0;for(const c of MAP.proj.lat)r=r*y+c;return r;}
+// --- badges d'armées ---
+const MLAIR=new Set(["ftr","tb","atk","sb","nb"]),MLSEA=new Set(["dd","ss","ml","cl","bb","cv"]);
+const MLABBR={gar:"GAR",mil:"MIL",inf:"INF",mot:"MOT",com:"CDO",eng:"GÉN",para:"PARA",at:"AT",art:"ART",aa:"DCA",sp:"SP",rkt:"RKT",ac:"REC",lt:"LT",mt:"MT",ht:"HT",td:"TD",ftr:"CHA",tb:"BOM",atk:"AVA",sb:"BS",nb:"BN",dd:"DD",ss:"SM",ml:"ML",cl:"CL",bb:"BB",cv:"PA"};
+const MLMODECOL={land:"#5aa832",air:"#37a0e6",sea:"#22406e"};
+function mlInfo(u){const cnt={};for(const r of(u.k||[]))cnt[r.t]=(cnt[r.t]||0)+1;let dom=(u.k&&u.k[0]&&u.k[0].t)||"inf",mx=0;for(const t in cnt)if(cnt[t]>mx){mx=cnt[t];dom=t;}const mode=MLAIR.has(dom)?"air":MLSEA.has(dom)?"sea":"land";return{mode,abbr:MLABBR[dom]||dom.toUpperCase(),str:(u.k||[]).length};}
+let MLUN=new Map();
+function mlDrawUnits(){
+  if(!MLready||!GS){for(const[id,e]of MLUN){e.mk.remove();}MLUN.clear();return;}
+  const me=myCode(),alive=new Set();
+  const groups={};
+  for(const u of GS.units){if(!seen(u)||!u.k.length)continue;const key=(u.path&&u.path.length)?("m"+u.id):("p"+u.p);(groups[key]??=[]).push(u);}
+  for(const key in groups){const arr=groups[key],n=arr.length;
+   arr.forEach((u,i)=>{
+    alive.add(u.id);
+    const info=mlInfo(u),mine=u.o===me,self=state.selU===u.id;
+    const ft=!!u.fight;const sig=u.o+"|"+info.abbr+"|"+info.str+"|"+info.mode+"|"+(mine?1:0)+"|"+(self?1:0)+"|"+(ft?1:0);
+    let offX=0,offY=0;if(n>1){const PER=6,col=Math.floor(i/PER),row=i%PER,colN=Math.ceil(n/PER),rowN=Math.min(n-col*PER,PER);offX=(col-(colN-1)/2)*60;offY=(row-(rowN-1)/2)*18;}
+    let e=MLUN.get(u.id);
+    if(!e){const el=document.createElement("div");el.dataset.uid=u.id;el.dataset.o=u.o;const mk=new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([0,0]).addTo(ML);e={el,mk,sig:"",x:NaN,y:NaN,ox:99,oy:99};MLUN.set(u.id,e);el.addEventListener("click",ev=>{ev.stopPropagation();if(typeof mlUnitClick==="function")mlUnitClick(u);});}
+    if(e.sig!==sig){e.el.className="mlu"+(mine?"":" en")+(self?" sel":"")+(ft?" ft":"");e.el.style.background=mlColor(u.o);e.el.innerHTML=`<span class="g" style="background:${MLMODECOL[info.mode]}"></span>${info.abbr}<span class="n">×${info.str}</span>`;e.sig=sig;}
+    if(e.ox!==offX||e.oy!==offY){e.mk.setOffset([offX,offY]);e.ox=offX;e.oy=offY;}
+    const sh=shown(u),sx=sh[0],sy=sh[1];if(e.x!==sx||e.y!==sy){e.mk.setLngLat([mlLon(sx),mlLat(sy)]);e.x=sx;e.y=sy;}
+   });
+  }
+  for(const[id,e]of MLUN)if(!alive.has(id)){e.mk.remove();MLUN.delete(id);}
+}
+function mlDrawRoute(){if(!MLready)return;const src=ML.getSource("route");if(!src)return;const empty={type:"FeatureCollection",features:[]};
+  if(!GS){src.setData(empty);return;}
+  const me=(typeof myCode==="function")&&myCode();const feats=[];
+  for(const s of GS.units){
+    if(!seen(s))continue;const sel=state.selU===s.id;
+    if(s.o!==me&&!sel)continue;                       // routes de MES armees (+ celle selectionnee)
+    if((!s.path||!s.path.length)&&!s.end)continue;
+    const air=(typeof umode==="function")&&umode(s)==="air";const sh=shown(s);const pts=[[sh[0],sh[1]]];
+    if(air&&s.end)pts.push([s.end.x,s.end.y]);
+    else{for(const n of(s.path||[]))pts.push([PV[n].x,PV[n].y]);if(s.end)pts.push([s.end.x,s.end.y]);}
+    let bad=pts.length<2;for(let k=1;k<pts.length;k++)if(Math.abs(pts[k][0]-pts[k-1][0])>2000)bad=true;
+    if(bad)continue;
+    feats.push({type:"Feature",properties:{sel:sel?1:0},geometry:{type:"LineString",coordinates:pts.map(p=>[mlLon(p[0]),mlLat(p[1])])}});
+  }
+  src.setData({type:"FeatureCollection",features:feats});}
+function mlFog(){if(!MLready||typeof NLAND==="undefined")return;if(typeof VIS==="undefined"||!(VIS instanceof Set))return;for(let i=0;i<NLAND;i++)ML.setFeatureState({source:"prov",id:i},{fog:!VIS.has(i)});}
+const _drawUnits=drawUnits;drawUnits=function(){const r=_drawUnits.apply(this,arguments);try{mlDrawUnits();mlDrawRoute();mlFog();}catch(e){}return r;};
+// --- projection inverse (lon/lat -> svg) pour les clics ---
+function mlInvLon(L){const p=MAP.proj.lon;return (L-p[1])/p[0];}
+function mlInvLat(lat){let lo=0,hi=(MAP.H||1857.5);for(let k=0;k<42;k++){const mid=(lo+hi)/2;if(mlLat(mid)>lat)lo=mid;else hi=mid;}return (lo+hi)/2;}
+// surcharge : pixel écran -> coord carte svg, via MapLibre (au lieu du viewBox SVG)
+toMapRaw=(cx,cy)=>{const rect=ML.getContainer().getBoundingClientRect();const ll=ML.unproject([cx-rect.left,cy-rect.top]);return [mlInvLon(ll.lng),mlInvLat(ll.lat)];};
+// surcharge : armée sous le pixel, via projection MapLibre
+unitNear=function(cx,cy){if(!GS||!MLready)return null;const rect=ML.getContainer().getBoundingClientRect();let best=null,bd=22;
+  for(const u of GS.units){if(!seen(u))continue;const sh=shown(u);const pt=ML.project([mlLon(sh[0]),mlLat(sh[1])]);const dx=pt.x+rect.left-cx,dy=pt.y+rect.top-cy,d=Math.hypot(dx,dy);if(d<bd){bd=d;best=u;}}return best;};
+// surcharge : toutes les armées proches du pixel (pour le menu contextuel), via MapLibre
+unitsNear=function(cx,cy){if(!GS||!MLready)return[];const rect=ML.getContainer().getBoundingClientRect();const L=[];
+  for(const u of GS.units){if(!seen(u))continue;const sh=shown(u);const pt=ML.project([mlLon(sh[0]),mlLat(sh[1])]);const d=Math.hypot(pt.x+rect.left-cx,pt.y+rect.top-cy);if(d<26)L.push([d,u]);}
+  L.sort((a,b)=>a[0]-b[0]);return L.map(x=>x[1]);};
+// clic sur un badge -> même chemin que tap, à la position de l'unité
+function mlUnitClick(u){const sh=shown(u);const pt=ML.project([mlLon(sh[0]),mlLat(sh[1])]);const rect=ML.getContainer().getBoundingClientRect();
+  try{tap({dataset:{i:String(u.p)}},pt.x+rect.left,pt.y+rect.top);}catch(e){console.log("tap err",e&&e.message);}}
+// --- caméra MapLibre (zoom + recentrage) ---
+function mlBounds(ps){let w=1e9,e=-1e9,s=1e9,n=-1e9;for(const p of ps){const lo=mlLon(p.x),la=mlLat(p.y);if(lo<w)w=lo;if(lo>e)e=lo;if(la<s)s=la;if(la>n)n=la;}if(e-w>200){return null;}return[[w,s],[e,n]];}
+focus=function(code){if(!MLready)return;const ps=(GS&&GS.custom&&GS.custom[code])?PV.filter(p=>p.i<NLAND&&owner(p.i)===code):PV.filter(p=>p.o===code);if(!ps.length)return;
+  // cadrer sur la capitale (drapeau f&2), puis sur la métropole autour d'elle
+  const cap=ps.find(p=>p.f&2)||ps[0];
+  const near=ps.filter(p=>Math.abs(p.x-cap.x)<300&&Math.abs(p.y-cap.y)<300);const s=near.length?near:[cap];
+  const bb=mlBounds(s);if(!bb){try{ML.flyTo({center:[mlLon(cap.x),mlLat(cap.y)],zoom:5,duration:600});}catch(e){}return;}
+  try{ML.fitBounds(bb,{padding:80,duration:600,maxZoom:6});}catch(e){}};
+fit=function(){if(!MLready)return;try{ML.fitBounds([[-168,-55],[190,75]],{padding:8,duration:600});}catch(e){}};
+(function(){const z=id=>document.getElementById(id);if(z("zin"))z("zin").onclick=()=>ML&&ML.zoomIn();if(z("zout"))z("zout").onclick=()=>ML&&ML.zoomOut();if(z("zfit"))z("zfit").onclick=()=>fit();})();
+window.__dbg={unitsNear:(x,y)=>unitsNear(x,y),unitNear:(x,y)=>unitNear(x,y),choiceItems:(t,x,y)=>choiceItems(t,x,y),callTap:(i,x,y)=>tap(i!=null?{dataset:{i:String(i)}}:null,x,y),get PANEL(){return typeof PANEL!=="undefined"?!!PANEL:"?"},get CH(){return typeof CH!=="undefined"?!!CH:"?"},get MODK(){return typeof MODK!=="undefined"?MODK:"?"},get cmd(){return state.cmd},setupOn:()=>typeof setupOn!=="undefined"?setupOn():"?"};
+// wrappers : on garde le comportement d'origine (données + SVG caché) et on met MapLibre à jour
+const _buildMap=buildMap;buildMap=function(){const r=_buildMap.apply(this,arguments);try{mlInit();}catch(e){console.log("mlInit err",e&&e.message);}return r;};
+const _paintOwners=paintOwners;paintOwners=function(){const r=_paintOwners.apply(this,arguments);try{mlPaintOwners();}catch(e){}return r;};
+
+async function devBoot(){
+  state.user={pseudo:"Dev",role:"admin",id:"dev"};
+  try{localStorage.setItem("ody-acc","1")}catch(e){}
+  const g={id:1,nom:"Dev",carte:"1939 · 30 joueurs",mapv:"v4",statut:"live",jour:1,max:30,vitesse:"x1",idle:0,seed:1,pris:{FRA:"Dev"},by:"Dev",cree:Date.now(),pw:null};
+  GAMES.length=0;GAMES.push(g);
+  state.joined={1:"FRA"};state.tab="map";state.game=1;state.mode="play";
+  try{await openMap(1,"play");}catch(e){console.log("DEVBOOT ERR",e&&e.message,e&&e.stack);}
+  window.__DEV={get GS(){return typeof GS!=="undefined"?GS:null},get MAP(){return typeof MAP!=="undefined"?MAP:null},myCode:()=>myCode(),state};
+}
+if(new URLSearchParams(location.search).get("dev")==="1"){devBoot();}
+else{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});}
 /* ---------- Online play: accounts, games and the shared game state live on the server (Supabase). ---------- */
 const NET={game:null,v:0,last:0,busy:false,again:false,chan:null,flying:null,timer:0};
 const ERRS={PAS_JOUEUR:"Ce joueur n'est plus dans la partie.",PAYS_INCONNU:"Ce pays n'existe pas.",CONNEXION_REQUISE:"Ta session a expiré : reconnecte-toi.",PAYS_PRIS:"Ce pays vient d'être pris par un autre joueur.",DEJA_DANS_LA_PARTIE:"Tu joues déjà dans cette partie.",
