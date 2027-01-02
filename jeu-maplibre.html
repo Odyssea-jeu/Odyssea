@@ -1076,7 +1076,8 @@ svg.flag{overflow:hidden}
 .mlcap.me{font-size:15px;filter:drop-shadow(0 0 3px rgba(255,210,74,.9))}
 .mllbl{position:absolute;font:600 11px/1 system-ui,Arial;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 6px #000;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);letter-spacing:.2px}
 .mllbl.cap{font-size:12.5px;font-weight:700}
-.mllbl.city::before{content:"◦ ";opacity:.85}</style>
+.mllbl.city::before{content:"◦ ";opacity:.85}
+.mllbl.prov{font:600 9px/1 system-ui,Arial;color:#f3ecda;opacity:.82;text-shadow:0 0 2px #000,0 1px 2px #000;letter-spacing:.1px}</style>
 </head>
 <body>
 
@@ -4997,16 +4998,22 @@ function mlInit(){
         ML.addLayer({id:"seafill",type:"fill",source:"sea",paint:{"fill-color":"#2aa0d8","fill-opacity":0.001}});}catch(e){console.log("sea load",e&&e.message);}
       // tracé de route de l'unité sélectionnée
       ML.addSource("route",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
-      ML.addLayer({id:"routeln",type:"line",source:"route",paint:{"line-color":["case",["==",["get","sel"],1],"#ffd24a","#e6a828"],"line-width":["case",["==",["get","sel"],1],2.8,1.8],"line-opacity":0.9,"line-dasharray":[2,1]}});
+      // surveillance : province cliquée mise en évidence
+      ML.addLayer({id:"watchfill",type:"fill",source:"prov",filter:["==",["id"],-1],paint:{"fill-color":"#ffd24a","fill-opacity":0.16}});
+      ML.addLayer({id:"watchln",type:"line",source:"prov",filter:["==",["id"],-1],paint:{"line-color":"#ffd23a","line-width":3,"line-opacity":0.95}});
+      // tracé de déplacement : liseré sombre + ligne dorée bien visible
+      ML.addLayer({id:"routecase",type:"line",source:"route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#1a1205","line-width":["case",["==",["get","sel"],1],6,4.5],"line-opacity":0.55}});
+      ML.addLayer({id:"routeln",type:"line",source:"route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":["case",["==",["get","sel"],1],"#ffe14d","#ffb52e"],"line-width":["case",["==",["get","sel"],1],3.2,2.4],"line-opacity":1,"line-dasharray":[2,1.3]}});
       MLready=true;mlPaintOwners();window.__ML=ML;
-      try{mlBuildLabels();}catch(e){console.log("labels",e&&e.message);}
-      ML.on("zoom",mlLabelZoom);
+      try{mlLabels();}catch(e){console.log("labels",e&&e.message);}
+      ML.on("zoom",mlLabels);ML.on("moveend",mlLabels);
       setTimeout(()=>{try{const me=(typeof myCode==="function")&&myCode();if(me)focus(me);else fit();}catch(e){}},120);
       ML.on("click",ev=>{const cx=ev.originalEvent.clientX,cy=ev.originalEvent.clientY;
         let fs=ML.queryRenderedFeatures(ev.point,{layers:["pfill"]});
         let i=fs.length?fs[0].id:null;
         if(i==null){const ss=ML.queryRenderedFeatures(ev.point,{layers:["seafill"]});if(ss.length)i=ss[0].id;}
         const t=i!=null?{dataset:{i:String(i)}}:null;
+        try{mlSetWatch(i!=null&&i<NLAND?i:null);}catch(e){}
         try{tap(t,cx,cy);}catch(e){console.log("tap err",e&&e.message);}});
     }catch(e){console.log("ML load err",e&&e.message);}
   });
@@ -5020,15 +5027,28 @@ function mlPaintOwners(){if(!MLready||typeof NLAND==="undefined")return;const us
 // capitales (étoiles) — discret, se met à jour avec les propriétaires
 let MLCAP=[];
 function mlDrawCaps(){if(!MLready)return;for(const m of MLCAP)m.remove();MLCAP=[];} // etoiles de capitale retirees
-// --- noms de villes + capitales (marqueurs HTML, geres par zoom) ---
-let MLLBL=[],mlLblBuilt=false;
-function mlBuildLabels(){if(!MLready||typeof PV==="undefined"||typeof NLAND==="undefined")return;
+// --- surveillance : mise en évidence de la province cliquée ---
+let mlWatch=-1;
+function mlSetWatch(i){if(!MLready)return;mlWatch=(i==null?-1:i);const f=["==",["id"],mlWatch];if(ML.getLayer("watchln"))ML.setFilter("watchln",f);if(ML.getLayer("watchfill"))ML.setFilter("watchfill",f);}
+// --- noms de provinces + villes + capitales (marqueurs HTML, limités à la zone visible) ---
+let MLLBL=[];
+function mlLabels(){if(!MLready||typeof PV==="undefined"||typeof NLAND==="undefined")return;
   for(const m of MLLBL)m.remove();MLLBL=[];
-  for(let i=0;i<NLAND;i++){const p=PV[i];if(!p||!p.n)continue;const cap=p.f&2,city=p.f&4;if(!cap&&!city)continue;
-    const el=document.createElement("div");el.className="mllbl "+(cap?"cap":"city");el.textContent=p.n;el.dataset.minz=cap?3.4:5.2;
-    MLLBL.push(new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([mlLon(p.x),mlLat(p.y)]).addTo(ML));}
-  mlLblBuilt=true;mlLabelZoom();}
-function mlLabelZoom(){if(!MLready)return;const z=ML.getZoom();for(const m of MLLBL){const el=m.getElement();el.style.display=(z>=+el.dataset.minz)?"":"none";}}
+  const z=ML.getZoom();
+  const O=(typeof OPTS!=="undefined"&&OPTS)?OPTS:{pr:true,vi:true};
+  const showVi=z>=3.2&&O.vi!==false;               // villes + capitales
+  const showPr=z>=4.4&&O.pr!==false;               // noms de provinces
+  if(!showVi&&!showPr)return;
+  const b=ML.getBounds(),W=b.getWest(),E=b.getEast(),S=b.getSouth(),N=b.getNorth();
+  let cnt=0;
+  for(let i=0;i<NLAND&&cnt<600;i++){const p=PV[i];if(!p||!p.n)continue;
+    const cap=p.f&2,city=p.f&4,big=cap||city;
+    if(big){if(!showVi)continue;}else{if(!showPr)continue;}
+    const lon=mlLon(p.x),lat=mlLat(p.y);
+    if(lon<W||lon>E||lat<S||lat>N)continue;
+    const el=document.createElement("div");el.className="mllbl "+(cap?"cap":city?"city":"prov");el.textContent=p.n;
+    MLLBL.push(new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([lon,lat]).addTo(ML));cnt++;}
+}
 // --- projection svg -> lon/lat (depuis MAP.proj) ---
 function mlLon(x){const p=MAP.proj.lon;let L=p[0]*x+p[1];if(L>180)L-=360;if(L<-180)L+=360;return L;}
 function mlLat(y){let r=0;for(const c of MAP.proj.lat)r=r*y+c;return r;}
@@ -5089,6 +5109,7 @@ unitsNear=function(cx,cy){if(!GS||!MLready)return[];const rect=ML.getContainer()
   L.sort((a,b)=>a[0]-b[0]);return L.map(x=>x[1]);};
 // clic sur un badge -> même chemin que tap, à la position de l'unité
 function mlUnitClick(u){const sh=shown(u);const pt=ML.project([mlLon(sh[0]),mlLat(sh[1])]);const rect=ML.getContainer().getBoundingClientRect();
+  try{mlSetWatch(u.p<NLAND?u.p:null);}catch(e){}
   try{tap({dataset:{i:String(u.p)}},pt.x+rect.left,pt.y+rect.top);}catch(e){console.log("tap err",e&&e.message);}}
 // --- caméra MapLibre (zoom + recentrage) ---
 function mlBounds(ps){let w=1e9,e=-1e9,s=1e9,n=-1e9;for(const p of ps){const lo=mlLon(p.x),la=mlLat(p.y);if(lo<w)w=lo;if(lo>e)e=lo;if(la<s)s=la;if(la>n)n=la;}if(e-w>200){return null;}return[[w,s],[e,n]];}
@@ -5100,7 +5121,7 @@ focus=function(code){if(!MLready)return;const ps=(GS&&GS.custom&&GS.custom[code]
   try{ML.fitBounds(bb,{padding:80,duration:600,maxZoom:6});}catch(e){}};
 fit=function(){if(!MLready)return;try{ML.fitBounds([[-168,-55],[190,75]],{padding:8,duration:600});}catch(e){}};
 (function(){const z=id=>document.getElementById(id);if(z("zin"))z("zin").onclick=()=>ML&&ML.zoomIn();if(z("zout"))z("zout").onclick=()=>ML&&ML.zoomOut();if(z("zfit"))z("zfit").onclick=()=>fit();})();
-window.__dbg={unitsNear:(x,y)=>unitsNear(x,y),unitNear:(x,y)=>unitNear(x,y),choiceItems:(t,x,y)=>choiceItems(t,x,y),callTap:(i,x,y)=>tap(i!=null?{dataset:{i:String(i)}}:null,x,y),get PANEL(){return typeof PANEL!=="undefined"?!!PANEL:"?"},get CH(){return typeof CH!=="undefined"?!!CH:"?"},get MODK(){return typeof MODK!=="undefined"?MODK:"?"},get cmd(){return state.cmd},setupOn:()=>typeof setupOn!=="undefined"?setupOn():"?"};
+window.__dbg={unitsNear:(x,y)=>unitsNear(x,y),unitNear:(x,y)=>unitNear(x,y),choiceItems:(t,x,y)=>choiceItems(t,x,y),callTap:(i,x,y)=>tap(i!=null?{dataset:{i:String(i)}}:null,x,y),get PANEL(){return typeof PANEL!=="undefined"?!!PANEL:"?"},get CH(){return typeof CH!=="undefined"?!!CH:"?"},get MODK(){return typeof MODK!=="undefined"?MODK:"?"},get cmd(){return state.cmd},setupOn:()=>typeof setupOn!=="undefined"?setupOn():"?",setWatch:i=>mlSetWatch(i),labels:()=>mlLabels(),get watch(){return typeof mlWatch!=="undefined"?mlWatch:"?"}};
 // wrappers : on garde le comportement d'origine (données + SVG caché) et on met MapLibre à jour
 const _buildMap=buildMap;buildMap=function(){const r=_buildMap.apply(this,arguments);try{mlInit();}catch(e){console.log("mlInit err",e&&e.message);}return r;};
 const _paintOwners=paintOwners;paintOwners=function(){const r=_paintOwners.apply(this,arguments);try{mlPaintOwners();}catch(e){}return r;};
@@ -5112,7 +5133,7 @@ async function devBoot(){
   GAMES.length=0;GAMES.push(g);
   state.joined={1:"FRA"};state.tab="map";state.game=1;state.mode="play";
   try{await openMap(1,"play");}catch(e){console.log("DEVBOOT ERR",e&&e.message,e&&e.stack);}
-  window.__DEV={get GS(){return typeof GS!=="undefined"?GS:null},get MAP(){return typeof MAP!=="undefined"?MAP:null},myCode:()=>myCode(),state};
+  window.__DEV={get GS(){return typeof GS!=="undefined"?GS:null},get MAP(){return typeof MAP!=="undefined"?MAP:null},myCode:()=>myCode(),state,get PV(){return PV},get NLAND(){return NLAND},get OPTS(){return OPTS},route:(a,bb,m,o)=>route(a,bb,m,o),umode:u=>umode(u),drawUnits:()=>drawUnits(),mlLabels:()=>typeof mlLabels==="function"?mlLabels():null};
 }
 if(new URLSearchParams(location.search).get("dev")==="1"){devBoot();}
 else{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});}
